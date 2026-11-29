@@ -96,6 +96,7 @@ const server = http.createServer(async (req, res) => {
       const sims = db.prepare('SELECT sim_id, model FROM sims WHERE aid=?').all(m[1]);
       return json(res, 200, { ...summarize(JSON.parse(r.lesson), ev), topic: r.topic, level: r.level, sims });
     }
+    if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (p === '/api/llm-log') return json(res, 200, llmLog.slice(-50));
     // pages
     const pages = { '/': 'index.html' };

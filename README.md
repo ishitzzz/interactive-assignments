@@ -26,3 +26,11 @@ Free OpenRouter models, tried in order (`IA_MODELS` overrides). Every fallback i
     npm i && npm test
 
 Runs the real server, generates a real lesson with the real model, plays it as a student in headless Chrome and screenshots the teacher page.
+
+## Status (v0.1)
+
+Works end to end on two real topics (Newton's second law, photosynthesis) with free OpenRouter models. Generated sims are run in headless Chrome at creation time and sent back to the model for repair if they throw errors, never move, or never report. If Chrome is missing the sim ships unverified and the server logs it.
+
+Not built yet: hosting, teacher login (results are behind an unguessable key link), editing a generated lesson, a second question-variant after a wrong answer, export of results.
+
+Screenshots in `docs/`.
