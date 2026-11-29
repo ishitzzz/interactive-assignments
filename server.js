@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from './lib/db.js';
-import { generateLesson, generateSim, wrapSim } from './lib/generate.js';
+import { generateLesson, buildSim, wrapSim } from './lib/generate.js';
 import { llmLog } from './lib/llm.js';
 import { summarize } from './lib/results.js';
 
@@ -23,7 +23,7 @@ async function runGeneration(id, input) {
     let done = 0;
     setP(`Building ${sims.length} simulation${sims.length === 1 ? '' : 's'}`);
     await Promise.all(sims.map(async (b) => {
-      const { html, model } = await generateSim(b, lesson);
+      const { html, model } = await buildSim(b, lesson);
       db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, wrapSim(html), model);
       setP(`Built ${++done} of ${sims.length} simulations`);
     }));

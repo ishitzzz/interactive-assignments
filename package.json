@@ -5,5 +5,5 @@
   "type": "module",
   "scripts": { "start": "node server.js", "test": "node test/e2e.js" },
   "engines": { "node": ">=22.5" },
-  "devDependencies": { "puppeteer-core": "^23.0.0" }
+  "optionalDependencies": { "puppeteer-core": "^23.0.0" }
 }
