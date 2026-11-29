@@ -1,0 +1,9 @@
+{
+  "name": "interactive-assignments",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.js", "test": "node test/e2e.js" },
+  "engines": { "node": ">=22.5" },
+  "devDependencies": { "puppeteer-core": "^23.0.0" }
+}

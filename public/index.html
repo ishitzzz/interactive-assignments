@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive assignments</title><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<p class="sans mute" style="margin:0">Interactive assignments</p>
+<h1>One link that teaches, tests, and shows you where each student went wrong.</h1>
+<form id="f" class="card">
+<label>Topic</label><input id="topic" required placeholder="e.g. Projectile motion, Fractions, Photosynthesis">
+<label>Student level</label><input id="level" required placeholder="e.g. Class 11, Grade 6, first-year B.Tech">
+<label>Board or syllabus (optional)</label><input id="board" placeholder="e.g. CBSE, Maharashtra State Board, IGCSE">
+<label>Language</label><input id="language" value="English">
+<label>Anything specific for this class (optional)</label><textarea id="notes" rows="2" placeholder="e.g. they confuse speed and velocity"></textarea>
+<p><button id="go">Create assignment</button></p>
+</form>
+<div id="st" class="card sans" style="display:none"></div>
+<div id="out" class="card sans" style="display:none"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('f').onsubmit=async e=>{
+  e.preventDefault(); $('go').disabled=true;
+  const r=await fetch('/api/assignments',{method:'POST',body:JSON.stringify({topic:$('topic').value,level:$('level').value,board:$('board').value,language:$('language').value,notes:$('notes').value})});
+  const {id,teacher_key,error}=await r.json();
+  if(error){alert(error);$('go').disabled=false;return;}
+  $('st').style.display='block'; const t0=Date.now();
+  const poll=async()=>{
+    const s=await (await fetch(`/api/assignments/${id}/status`)).json();
+    if(s.status==='ready'){
+      $('st').style.display='none'; $('out').style.display='block';
+      const o=location.origin;
+      $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p>Your results page (keep this private):<br><a href="/t/${id}?key=${teacher_key}">${o}/t/${id}?key=${teacher_key}</a></p>`;
+      return;
+    }
+    if(s.status==='failed'){ $('st').innerHTML='Generation failed: '+s.error; $('go').disabled=false; return; }
+    $('st').innerHTML=`${s.progress||'Working'}... <span class="mute">${Math.round((Date.now()-t0)/1000)}s</span>`;
+    setTimeout(poll,2000);
+  };
+  poll();
+};
+</script></body></html>

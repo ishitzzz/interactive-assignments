@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Results</title><link rel="stylesheet" href="/style.css"></head>
+<body><main style="max-width:960px" id="m"><p class="mute sans">Loading...</p></main>
+<script>
+const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',not_reached:'-'};
+async function load(){
+  const r=await fetch(`/api/assignments/${AID}/results?key=${encodeURIComponent(KEY)}`);
+  if(!r.ok){document.getElementById('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
+  const d=await r.json(); const qs=d.questions;
+  let h=`<p class="sans mute" style="margin:0">Results</p><h1>${esc(d.title)}</h1>
+  <p class="sans"><b>${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b>${d.completed}</b> finished. Student link: <a href="/a/${AID}">/a/${AID}</a></p>`;
+  if(d.top_misconceptions.length) h+=`<div class="card sans"><b>Most common wrong ideas</b><ul>${d.top_misconceptions.map(m=>`<li>${esc(m.misconception)} <span class="mute">(${m.times} wrong answer${m.times==1?'':'s'})</span></li>`).join('')}</ul></div>`;
+  h+=`<h2>Who got stuck where</h2><div class="card" style="overflow-x:auto"><table><tr><th>Student</th>${qs.map((q,i)=>`<th title="${esc(q.concept)}">Q${i+1}</th>`).join('')}<th>Sim use</th><th>Done</th></tr>`;
+  for(const s of d.students){
+    h+=`<tr><td>${esc(s.name)}</td>`+s.questions.map(c=>`<td><span class="cell c-${c.status}" title="${c.attempts?c.attempts+' attempt(s), '+c.seconds+'s':''}${c.wrong&&c.wrong.length?' | wrong ideas: '+esc(c.wrong.join('; ')):''}">${SYM[c.status]}${c.hint?' *':''}</span></td>`).join('')
+    +`<td>${Object.entries(s.sims).map(([k,v])=>`${esc(k)}: ${v.changes} changes`).join(', ')||'<span class="mute">none</span>'}${s.sim_errors?` <span style="color:var(--bad)">(${s.sim_errors} errors)</span>`:''}</td><td>${s.completed?'yes':'no'}</td></tr>`;
+  }
+  h+=`</table><p class="sans mute" style="font-size:13px">1st = right first try, retry = right after a wrong answer, stuck = has not got it, * = hint was shown after a long pause. Hover a cell for the wrong ideas.</p></div><h2>Question by question</h2>`;
+  qs.forEach((q,i)=>{
+    const tot=q.options.reduce((a,o)=>a+o.picks,0)||1;
+    h+=`<div class="card sans"><b>Q${i+1}. ${esc(q.stem)}</b><div class="mute" style="font-size:13px;margin:4px 0 8px">${esc(q.concept)} | ${q.first_try} of ${q.answered} right first try${q.hints?`, ${q.hints} needed a hint`:''}</div>`;
+    h+=q.options.map(o=>`<div class="row"><span style="width:40%">${esc(o.text)}${o.correct?' <b style="color:var(--ok)">(correct)</b>':`<br><span class="mute" style="font-size:12.5px">${esc(o.misconception)}</span>`}</span><div class="pbar"><i style="width:${o.picks/tot*100}%;background:${o.correct?'#12b76a':'#f04438'}"></i></div><span>${o.picks}</span></div>`).join('')+'</div>';
+  });
+  document.getElementById('m').innerHTML=h;
+}
+load(); setInterval(load,6000);
+</script></body></html>
