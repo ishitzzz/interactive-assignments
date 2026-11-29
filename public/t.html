@@ -9,7 +9,8 @@ async function load(){
   if(!r.ok){document.getElementById('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
   const d=await r.json(); const qs=d.questions;
   let h=`<p class="sans mute" style="margin:0">Results</p><h1>${esc(d.title)}</h1>
-  <p class="sans"><b>${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b>${d.completed}</b> finished. Student link: <a href="/a/${AID}">/a/${AID}</a></p>`;
+  <p class="sans"><b>${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b>${d.completed}</b> finished. Student link: <a href="/a/${AID}">/a/${AID}</a> | <a href="/e/${AID}?key=${encodeURIComponent(KEY)}">Edit simulation and resources</a></p>`;
+  if(d.resource_clicks.length) h+=`<div class="card sans"><b>Resources students opened</b><ul>${d.resource_clicks.map(x=>`<li><a href="${esc(x.url)}" target="_blank">${esc(x.url)}</a> (${x.n})</li>`).join('')}</ul></div>`;
   if(d.top_misconceptions.length) h+=`<div class="card sans"><b>Most common wrong ideas</b><ul>${d.top_misconceptions.map(m=>`<li>${esc(m.misconception)} <span class="mute">(${m.times} wrong answer${m.times==1?'':'s'})</span></li>`).join('')}</ul></div>`;
   h+=`<h2>Who got stuck where</h2><div class="card" style="overflow-x:auto"><table><tr><th>Student</th>${qs.map((q,i)=>`<th title="${esc(q.concept)}">Q${i+1}</th>`).join('')}<th>Sim use</th><th>Done</th></tr>`;
   for(const s of d.students){

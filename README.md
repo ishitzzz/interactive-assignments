@@ -27,6 +27,11 @@ Free OpenRouter models, tried in order (`IA_MODELS` overrides). Every fallback i
 
 Runs the real server, generates a real lesson with the real model, plays it as a student in headless Chrome and screenshots the teacher page.
 
+## v0.2: teacher sim editing and resources
+
+- `/e/<id>?key=...` (link on the results page): preview the simulation, describe a change in words ("add a friction slider"), get a new version that is tested in headless Chrome and repaired if it breaks, then Publish it to students. Every version is kept; any old one can be republished. There is also a code box with a live preview that saves as a new version.
+- Resources: for each question the app finds videos (YouTube Data API, same API-first pattern as playlist-forge: search, then durations and views, 2-25 min only, rotating `YOUTUBE_API_KEY`, `YOUTUBE_API_KEY_2`...) plus a Wikipedia article (keyless fallback, logged when no YouTube key). Shown on a wrong answer and with the stuck hint. Teachers can remove or add links in the editor page; the results page lists which resources students opened.
+
 ## Status (v0.1)
 
 Works end to end on two real topics (Newton's second law, photosynthesis) with free OpenRouter models. Generated sims are run in headless Chrome at creation time and sent back to the model for repair if they throw errors, never move, or never report. If Chrome is missing the sim ships unverified and the server logs it.

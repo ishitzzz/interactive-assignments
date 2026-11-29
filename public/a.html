@@ -56,13 +56,17 @@ function question(el,b,advance){
       if(r.correct){ done=true; clearTimeout(timer); btn.classList.add('right'); box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
         extra.insertAdjacentHTML('beforeend',`<div class="good"><b>Correct.</b> ${esc(r.explanation)}</div>`); nextBtn('Continue',advance);
       } else { btn.classList.add('wrong');
-        extra.insertAdjacentHTML('beforeend',`<div class="remedial"><b class="t">${esc(r.remedial.title)}</b>${esc(r.remedial.body)}</div>`);
+        extra.insertAdjacentHTML('beforeend',`<div class="remedial"><b class="t">${esc(r.remedial.title)}</b>${esc(r.remedial.body)}${resHtml(r.resources,b.id)}</div>`);
         ev('remedial_read',b.id,{option:i}); extra.lastElementChild.scrollIntoView({block:'nearest'}); }
     };
   });
   const timer=setTimeout(()=>{ if(done||hintShown) return; hintShown=true; ev('hint',b.id,{after:b.hint_after_seconds});
-    extra.insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}</div>`);
+    fetch(`/api/resources/${AID}/${b.id}`).then(r=>r.json()).then(rs=>extra.insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}${resHtml(rs,b.id)}</div>`));
   }, b.hint_after_seconds*1000);
+}
+function resHtml(rs,qid){
+  if(!rs||!rs.length) return '';
+  return '<div style="margin-top:8px"><b>Learn it another way</b><ul style="margin:4px 0;padding-left:20px">'+rs.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener" onclick="ev('resource_click','${qid}',{url:this.href})">${esc(x.title)}</a> <span class="mute">${x.kind==='video'?'video, '+esc(x.duration)+', ':''}${esc(x.channel)}</span></li>`).join('')+'</ul></div>';
 }
 function finish(){
   $('barf').style.width='100%'; $('barl').textContent='Done'; ev('complete');
