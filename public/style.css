@@ -100,3 +100,41 @@ body.watch .nxt{display:none}
 @media(max-width:860px){#app.on{display:block}.tabs{display:flex}.side{display:none;position:static;padding:10px 0}.side.show{display:block}.hidepane{display:none}.hero h1{font-size:40px;letter-spacing:-1.4px}.hero{padding-top:36px}.grid3{grid-template-columns:1fr}.split{padding:0 16px}.card{padding:18px}h1{font-size:27px}}
 .room .pb{height:3px;background:#eceef8}.room .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
 .nav a.logo{color:var(--ink);padding:0}.nav a.logo:hover{background:none}
+.vz{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0;box-shadow:var(--sh)}
+.vz-title{font-weight:650;letter-spacing:-.2px;margin-bottom:10px}
+.vz-svg{width:100%;height:auto;display:block;background:#fcfcff;border-radius:12px}
+.vz-note{color:var(--ink2);font-size:14px;margin:10px 0;min-height:20px}
+.vz-sub{color:var(--mute);font-size:13px}
+.vz-info{font-size:14px;margin:8px 0;display:grid;gap:2px}
+.vz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.vz-b{padding:8px 14px;font-size:14px}
+.vz-num{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.vz-inl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.vz-val{font-size:12px;font-weight:600;color:var(--ink2)}
+.vz-stat{font-size:13px;color:var(--mute)}
+.vz-bars{display:flex;align-items:flex-end;gap:6px;height:190px;padding:8px;background:#fcfcff;border-radius:12px}
+.vz-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.vz-bar-fill{width:100%;border-radius:6px 6px 0 0;background:#c7cbf5;transition:height .25s}
+.m-cmp{background:#f5b942}.m-swap{background:#db2777}.m-sorted{background:#0f9d6b}.m-pivot{background:#7c3aed}.m-found{background:#0f9d6b}.m-dim{opacity:.3}
+.vz-ptr{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.vz-struct{min-height:90px;padding:8px 0}
+.vz-stack{display:flex;flex-direction:column;gap:4px;align-items:center;max-width:140px;margin:auto}
+.vz-queue{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vz-cell{min-width:46px;padding:10px 12px;text-align:center;font-weight:700;border:2px solid var(--acc);border-radius:10px;background:#fff;width:100%}
+.vz-queue .vz-cell{width:auto}.vz-cell.top{background:var(--acc);color:#fff}
+.vz-arrow{color:var(--mute)}
+.vz-hist{display:flex;gap:8px;align-items:flex-end;height:170px}
+.vz-hcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.vz-hbox{position:relative;flex:1;width:100%;display:flex;align-items:flex-end;background:#fcfcff;border-radius:8px}
+.vz-hfill{width:100%;background:var(--acc);border-radius:6px 6px 0 0;transition:height .2s}
+.vz-htheory{position:absolute;left:0;right:0;height:2px;background:var(--ink)}
+.vz-last{font-weight:600;font-size:14px;margin-top:6px}
+.vz-fracs{display:flex;gap:16px;flex-wrap:wrap}.vz-fcard{flex:1;min-width:200px;display:grid;gap:8px;justify-items:center}
+.vz-frac{display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:22px;line-height:1.1}.vz-frac hr{width:34px;border:0;border-top:2.5px solid var(--ink);margin:3px 0}
+.vz-pie{width:140px}.vz-fbar{display:flex;gap:3px;width:100%;height:36px}.vz-fbar i{flex:1;border-radius:5px}
+.vz-mcol{display:grid;gap:8px;flex:1}.vz-match{display:flex;gap:16px}
+.vz-mb,.vz-chip{padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer;text-align:left}
+.vz-mb.sel,.vz-chip.sel{border-color:var(--acc);background:var(--accbg)}.vz-mb.ok,.vz-chip.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.vz-order{display:grid;gap:6px;margin-bottom:8px}.vz-orow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px}
+.vz-pool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.vz-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.vz-bucket{min-height:90px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;cursor:pointer}.vz-bucket b{width:100%;font-size:13px}
