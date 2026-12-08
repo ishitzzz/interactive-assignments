@@ -1,14 +1,24 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account</title><link rel="stylesheet" href="/style.css"></head>
-<body><div class="nav" id="nav"></div>
-<div class="authbox"><form id="f" class="card sans"><h2 id="h" style="margin-top:0"></h2>
-<div id="nmw"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-<label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
-<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
-<div class="err" id="er"></div><button class="btn" style="width:100%">Continue</button>
-<p class="mute" style="font-size:14px;margin-bottom:0" id="alt"></p></form></div>
-<script src="/nav.js"></script><script>
+<body><div class="ahd"><a href="/">AssignLoop</a></div>
+<main class="am"><h1 id="h"></h1>
+<form id="f" novalidate>
+<div id="nmw"><label for="nm"><span>Name</span><i>required</i></label><input id="nm" autocomplete="name"></div>
+<label for="em"><span>Email</span><i>required</i></label><input id="em" type="email" autocomplete="email">
+<label for="pw"><span>Password</span><i>required</i></label><input id="pw" type="password" autocomplete="current-password">
+<div class="err" id="er" role="alert"></div><button id="go" class="go" disabled>Log in</button>
+<p id="alt"></p></form></main>
+<style>
+body{margin:0;background:#fff;font-family:Lato,system-ui,sans-serif;color:#21242c}
+.ahd{background:#0b2149;height:64px;display:flex;align-items:center;justify-content:center}.ahd a{color:#fff;font-weight:700;font-size:22px;text-decoration:none}
+.am{max-width:400px;margin:0 auto;padding:48px 20px 80px}.am h1{font-size:32px;font-weight:700;text-align:center;margin:0 0 28px}
+.am label{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin:18px 0 6px}.am label i{font-style:normal;font-weight:400;color:#626569;font-size:14px}
+.am input{width:100%;box-sizing:border-box;height:44px;border:1px solid #888;border-radius:4px;padding:0 12px;font:inherit;font-size:16px}.am input:focus{outline:2px solid #1865f2;border-color:#1865f2}
+.go{width:100%;height:44px;margin-top:24px;border:0;border-radius:4px;background:#1865f2;color:#fff;font:700 16px Lato,system-ui,sans-serif;cursor:pointer}.go:hover:not(:disabled){background:#0b5bd3}.go:disabled{background:#dcdee0;color:#626569;cursor:default}
+.err{color:#b02020;font-size:14px;margin-top:12px;min-height:1em}#alt{text-align:center;margin-top:20px;font-size:16px}#alt a{color:#1865f2;font-weight:700}
+</style>
+<script>
 const su=location.pathname==='/signup'; const $=id=>document.getElementById(id);
-$('h').textContent=su?'Create your teacher account':'Log in'; $('nmw').style.display=su?'block':'none';
+$('h').textContent=su?'Create your teacher account':'Log in now!'; $('go').textContent=su?'Sign up':'Log in'; const chk=()=>{ $('go').disabled=!($('em').value.includes('@')&&$('pw').value.length>=8&&(!su||$('nm').value.trim())); }; ['nm','em','pw'].forEach(i=>$(i).addEventListener('input',chk)); $('nmw').style.display=su?'block':'none';
 $('alt').innerHTML=su?'Already have an account? <a href="/login">Log in</a>':'New here? <a href="/signup">Create an account</a>';
 $('f').onsubmit=async e=>{e.preventDefault();$('er').textContent='';
  const r=await fetch(su?'/api/signup':'/api/login',{method:'POST',body:JSON.stringify({name:$('nm').value,email:$('em').value,password:$('pw').value})});
