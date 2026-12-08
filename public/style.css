@@ -33,7 +33,7 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin:16px
 .remedial{background:var(--warnbg);border:1px solid #f6e2b3}.remedial b.t{display:block;margin-bottom:3px;color:#7a4f0a}
 .hint{background:var(--accbg);border:1px solid #d8dcff}
 .good{background:var(--okbg);border:1px solid #bfeadb}
-iframe.sim{width:100%;height:640px;border:1px solid var(--line);border-radius:14px;background:#fff}
+iframe.sim{width:100%;height:440px;border:1px solid var(--line);border-radius:8px;background:#fff;display:block;opacity:0;transition:opacity .25s}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--accbg);color:var(--acc);margin-right:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-weight:600;color:var(--mute);font-size:12.5px;text-transform:uppercase;letter-spacing:.4px}
@@ -258,5 +258,11 @@ body.wb #side.side{display:block}
 #app.on{display:block}
 #wbx{font-size:0!important}#wbx:before,#wbx:after{font-size:16px}
 
-.dg{margin-top:12px}.dgb{font:700 14px Lato,system-ui,sans-serif;min-height:36px;padding:0 14px;background:#fff;color:#1865f2;border:1px solid #dcdee0;border-radius:4px;cursor:pointer}.dgb:hover{border-color:#1865f2}
-.simpler{margin-top:10px;background:#eef4ff;border:1px solid #c5d7fb;border-radius:8px;padding:12px 14px;font-size:16px;line-height:1.5}.simpler p{margin:.4em 0 0}
+
+.simw{position:relative;min-height:440px;border-radius:8px;background:#f7f8fa}.simw.on iframe.sim{opacity:1}
+.siml{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#21242c;font-family:Lato,system-ui,sans-serif;border:1px solid #dcdee0;border-radius:8px;background:#f7f8fa;transition:opacity .25s}.siml span{color:#626569;font-size:14px}.siml b{font-size:16px}
+.simw.on .siml{opacity:0;pointer-events:none}
+.spin{width:32px;height:32px;border:3px solid #dcdee0;border-top-color:#1865f2;border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:600px){iframe.sim{height:440px}.simw{min-height:440px}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+.simw,iframe.sim{transition:opacity .25s,height .2s,min-height .2s}

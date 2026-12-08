@@ -22,6 +22,7 @@ const css = `
 .cs{align-self:center;color:#626569;font-size:13px}
 #cde{display:none;flex-wrap:wrap;gap:2px;padding:6px 8px;border-top:1px solid #dfe1e5;background:#fff;flex:none}
 #cde.show{display:flex}#cde button{border:0;background:transparent;font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:4px}#cde button:hover{background:#eef2fe}
+#cch{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 0;background:#fff;border-top:1px solid #dfe1e5;flex:none;scrollbar-width:none}#cch button{flex:none;min-height:32px;padding:0 12px;border:1px solid #dcdee0;border-radius:16px;background:#fff;color:#1865f2;font:700 13px Lato,system-ui,sans-serif;cursor:pointer}#cch button:hover{border-color:#1865f2;background:#eef4ff}
 #cdf{display:flex;gap:6px;padding:8px;border-top:1px solid #dfe1e5;background:#fff;flex:none}
 #cdf input{flex:1;height:44px;border:1px solid #626569;border-radius:4px;padding:0 12px;font:inherit;font-size:16px;min-width:0}
 #cdf input:focus{outline:2px solid #1865f2;border-color:#1865f2}
@@ -35,8 +36,8 @@ export function initChat({ post, me, rid }) {
   const root = document.createElement('div'); root.id = 'cd';
   root.innerHTML = `<button id="cdb" aria-label="Open chat">Chat <b id="cdn" hidden>0</b></button>
 <div id="cdp" role="dialog" aria-label="Chat"><div id="cdh"><h3>Chat</h3><button id="cinv" title="Copy invite link">Invite</button><button id="cva" title="Voice call">Voice</button><button id="cvv" title="Video call">Video</button><button id="cdx" aria-label="Close chat">✕</button></div>
-<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Type @helper to ask the study helper.</div><div id="cde"></div>
-<form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="Message" autocomplete="off"><button class="go" type="submit">Send</button></form></div>`;
+<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Ask the study helper anything, or tap a suggestion. In a group, start with @helper.</div><div id="cde"></div>
+<div id="cch" aria-label="Ask the helper"></div><form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="Message" autocomplete="off"><button class="go" type="submit">Send</button></form></div>`;
   document.body.appendChild(root);
   const $ = (id) => root.querySelector('#' + id);
   const seen = new Set(); let unread = 0;
@@ -47,7 +48,17 @@ export function initChat({ post, me, rid }) {
   $('cde').innerHTML = EMOJI.map((e) => `<button type="button">${e}</button>`).join('');
   $('cdj').onclick = () => $('cde').classList.toggle('show');
   $('cde').onclick = (e) => { if (e.target.tagName === 'BUTTON') { $('cdi').value += e.target.textContent; $('cdi').focus(); } };
-  $('cdf').onsubmit = (e) => { e.preventDefault(); const v = $('cdi').value.trim(); if (!v) return; $('cdi').value = ''; post('chat', { text: v }); };
+  $('cdf').onsubmit = (e) => { e.preventDefault(); const v = $('cdi').value.trim(); if (!v) return; $('cdi').value = ''; post('chat', { text: v, bid: cur.bid }); };
+  let cur = {}; let chipKey = '';
+  const chips = (st) => {
+    cur = st || {}; const key = [st.type, st.answered, st.wrong, st.done].join(); if (key === chipKey) return; chipKey = key;
+    let list;
+    if (st.type === 'question') list = st.wrong ? ['Why is this wrong?', 'Explain simpler', 'Give an example'] : st.answered ? ['Explain simpler', 'Give an example'] : ['Give me a hint', 'Explain simpler', 'Give an example'];
+    else if (st.type === 'sim' || st.type === 'graph') list = ['What should I notice?', 'Explain simpler', 'Give an example'];
+    else list = ['Explain simpler', 'Give an example', 'Make it shorter'];
+    $('cch').innerHTML = list.map((t) => `<button type="button">${t}</button>`).join('');
+  };
+  $('cch').onclick = (e) => { if (e.target.tagName !== 'BUTTON') return; const text = e.target.textContent; post('chat', { text, bid: cur.bid, helper: true }); };
   const add = (m, quiet) => {
     if (seen.has(m.id)) return; seen.add(m.id);
     const d = document.createElement('div'); const mine = m.from === me();
@@ -107,5 +118,5 @@ export function initChat({ post, me, rid }) {
     else if (m.kind === 'bye') { drop(m.from); note(m.from + ' left the call'); }
   }
   window.addEventListener('beforeunload', () => { if (inCall) post('rtc', { kind: 'bye' }); });
-  return { onState, onChat, onRtc, open, show: (v) => { if (v) open(); else root.classList.remove('open'); } };
+  return { onState, onChat, onRtc, open, chips, show: (v) => { if (v) open(); else root.classList.remove('open'); } };
 }
