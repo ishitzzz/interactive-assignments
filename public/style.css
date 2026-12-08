@@ -159,3 +159,13 @@ textarea{field-sizing:content;min-height:3em;max-height:60vh;resize:vertical}
 .btools{flex-wrap:nowrap}.btools button{padding:10px 14px;font-size:15px;white-space:nowrap;flex:1}
 @media(min-width:861px){body.wb .side{position:fixed;right:16px;top:64px;bottom:16px;width:min(820px,calc(100vw - 32px));z-index:30;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 30px 80px -20px rgba(20,24,60,.35);overflow:auto}}
 .side[hidden]{display:none!important}
+.seg{display:flex;gap:4px;background:#eef0f7;border-radius:12px;padding:4px;margin-bottom:14px}.seg button{flex:1;background:transparent;color:var(--ink2);border:0;box-shadow:none;padding:10px 8px;min-height:44px;font-weight:600}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,24,60,.12)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px;padding:18px;border:2px dashed #cfd3e6;border-radius:14px;color:var(--ink2);cursor:pointer;text-align:center}.drop:hover{border-color:var(--acc);background:var(--accbg)}
+.more{margin:12px 0 4px}.more summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--ink2)}
+[hidden]{display:none!important}
+@media(max-width:520px){.nav{gap:10px}.nav a{white-space:nowrap;font-size:14px}.nav .btn.sm{padding:8px 12px}}
+.vz-mb,.vz-chip{color:var(--ink);min-height:44px;font-size:15px}
+.vz-mb.sel,.vz-chip.sel{color:var(--ink)}
+.vz-mb.ok,.vz-chip.ok{color:#0b6b43}
+.vz-mb.bad,.vz-chip.bad{border-color:#d6402f;background:#fdecea;color:#8c2418}
+.vz button,.vz-ctl button{min-height:44px}

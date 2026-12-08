@@ -3,13 +3,15 @@
 <p class="sans mute" style="margin:0">Interactive assignments</p>
 <h1>One link that teaches, tests, and shows you where each student went wrong.</h1>
 <form id="f" class="card">
-<label>Topic (or leave blank and paste or upload your own assignment below)</label><input id="topic" placeholder="e.g. Projectile motion, Fractions, Photosynthesis">
-<label>Student level</label><input id="level" required placeholder="e.g. Class 11, Grade 6, first-year B.Tech">
-<label>Board or syllabus (optional)</label><input id="board" placeholder="e.g. CBSE, Maharashtra State Board, IGCSE">
-<label>Your own assignment text (optional)</label><textarea id="source" rows="5" placeholder="Paste questions or notes here, or upload a .txt or .md file"></textarea>
-<input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" style="margin-top:6px">
-<label>Language</label><input id="language" value="English">
-<label>Anything specific for this class (optional)</label><textarea id="notes" rows="2" placeholder="e.g. they confuse speed and velocity"></textarea>
+<div class="seg" role="tablist"><button type="button" class="on" id="tabT">Start from a topic</button><button type="button" id="tabP">Paste my assignment</button></div>
+<div id="paneT"><label for="topic">Topic</label><input id="topic" placeholder="Projectile motion"></div>
+<div id="paneP" hidden><label for="source">Your assignment</label><textarea id="source" rows="9" placeholder="Paste questions or notes"></textarea>
+<label class="drop" for="file"><b>Drop a .txt or .md file</b><span>or tap to choose</span></label><input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" hidden></div>
+<label for="level">Student level</label><input id="level" required placeholder="Class 9">
+<details class="more"><summary>More options</summary>
+<label for="board">Board or syllabus</label><input id="board" placeholder="CBSE">
+<label for="language">Language</label><input id="language" value="English">
+<label for="notes">Notes for this class</label><textarea id="notes" rows="2" placeholder="They mix up speed and velocity"></textarea></details>
 <p><button id="go">Create assignment</button></p>
 </form>
 <div id="st" class="card sans" style="display:none"></div>
@@ -17,12 +19,14 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
-$('file').onchange=async()=>{const f=$('file').files[0]; if(f) $('source').value=(await f.text()).slice(0,20000);};
+const tab=t=>{ $('paneT').hidden=t!=='T'; $('paneP').hidden=t!=='P'; $('tabT').classList.toggle('on',t==='T'); $('tabP').classList.toggle('on',t==='P'); if(t==='T') $('source').value=''; };
+$('tabT').onclick=()=>tab('T'); $('tabP').onclick=()=>tab('P');
+$('file').onchange=async()=>{const f=$('file').files[0]; if(f) $('source').value=(await f.text()).slice(0,20000); tab('P');};
 $('f').onsubmit=async e=>{
   e.preventDefault(); if(!$('topic').value.trim()&&!$('source').value.trim()){alert('Add a topic or your own assignment text');return;} $('go').disabled=true;
   const r=await fetch('/api/assignments',{method:'POST',body:JSON.stringify({topic:$('topic').value,level:$('level').value,board:$('board').value,language:$('language').value,notes:$('notes').value,source:$('source').value})});
   const {id,teacher_key,error}=await r.json(); if(r.status===401){location.href='/login';return;}
-  if(error){alert(error);$('go').disabled=false;return;}
+  if(error){alert(/key|env|OPENROUTER/i.test(error)?'We could not start building right now. Please try again in a minute.':error);$('go').disabled=false;return;}
   $('st').style.display='block'; const t0=Date.now();
   const poll=async()=>{
     const s=await (await fetch(`/api/assignments/${id}/status`)).json();
@@ -32,7 +36,7 @@ $('f').onsubmit=async e=>{
       $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a></p>`;
       return;
     }
-    if(s.status==='failed'){ $('st').innerHTML='Generation failed: '+s.error; $('go').disabled=false; return; }
+    if(s.status==='failed'){ $('st').innerHTML='<b>'+(s.error||'We could not build this one right now. Please try again in a minute.')+'</b> Your inputs are kept, so you can press the button again.'; $('go').textContent='Try again'; $('go').disabled=false; return; }
     $('st').innerHTML=`${s.progress||'Working'}... <span class="mute">${Math.round((Date.now()-t0)/1000)}s</span>`;
     setTimeout(poll,2000);
   };

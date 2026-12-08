@@ -6,6 +6,7 @@ import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock 
 import { findResources } from './lib/resources.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog } from './lib/llm.js';
+import { seedDemo } from './lib/seed.js';
 import { summarize } from './lib/results.js';
 import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
@@ -48,7 +49,7 @@ async function runGeneration(id, input) {
     db.prepare("UPDATE assignments SET status='ready', lesson=?, progress='Ready' WHERE id=?").run(JSON.stringify(lesson), id);
   } catch (e) {
     console.error('[generation failed]', id, e.message);
-    db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=?").run(String(e.message).slice(0, 400), id);
+    db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=?").run('We could not build this one right now. Please try again in a minute.', id);
   }
 }
 
@@ -108,6 +109,7 @@ const server = http.createServer(async (req, res) => {
       const st = createRoom(m[1], ch); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
       return json(res, 200, { room: st.id });
     }
+    if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); return json(res, 200, r ? { id: r.id, key: r.key, email: r.email, password: r.password } : { error: 'no fixture' }); }
     if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
       const name = String(u.searchParams.get('name') || '').trim().slice(0, 40);
@@ -180,7 +182,7 @@ const server = http.createServer(async (req, res) => {
       if (m[3] === 'improve') {
         if (!String(b.instruction || '').trim()) return json(res, 400, { error: 'say what to change' });
         if (l.blocks[i].type === 'sim') return json(res, 400, { error: 'simulations are edited in the simulation editor' });
-        try { return json(res, 200, { block: await improveBlock(l.blocks[i], String(b.instruction).slice(0, 800), b.pin || null, l) }); } catch (e) { return json(res, 502, { error: e.message }); }
+        try { return json(res, 200, { block: await improveBlock(l.blocks[i], String(b.instruction).slice(0, 800), b.pin || null, l) }); } catch (e) { return (console.error('[improve]', e.message), json(res, 502, { error: 'Could not improve this block right now. Try again.' })); }
       }
       if (m[3] === 'delete') {
         if (l.blocks.length <= 3) return json(res, 400, { error: 'keep at least 3 blocks' });
@@ -250,7 +252,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (p === '/api/llm-log') return json(res, 200, llmLog.slice(-50));
     // pages
-    const pages = { '/': 'landing.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html' };
+    const pages = { '/': 'landing.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html', '/gallery': 'gallery.html' };
     let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/ed\/\w+$/) ? 'ed.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.slice(1));
     const fp = normalize(join(PUB, file));
     if (!fp.startsWith(PUB) || !existsSync(fp)) { res.writeHead(404); return res.end('not found'); }
@@ -258,7 +260,8 @@ const server = http.createServer(async (req, res) => {
     res.end(readFileSync(fp));
   } catch (e) {
     console.error(e);
-    json(res, 500, { error: String(e.message) });
+    (console.error('[500]', e.message), json(res, 500, { error: 'Something went wrong. Please try again.' }));
   }
 });
+if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
 server.listen(PORT, () => console.log('interactive-assignments on', PORT));
