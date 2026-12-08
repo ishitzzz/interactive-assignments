@@ -193,11 +193,15 @@ const server = http.createServer(async (req, res) => {
     if ((m = p.match(/^\/api\/resources\/(\w+)\/(\w+)$/))) return json(res, 200, getRes(m[1], m[2]));
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/lesson$/))) {
       const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
-      const l = JSON.parse(r.lesson); return json(res, 200, { title: l.title, level: l.level, concepts: l.concepts, blocks: l.blocks });
+      const l = JSON.parse(r.lesson); let d2 = false; l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') { x.id = 'b' + (k + 1); d2 = true; } }); if (d2) db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]); return json(res, 200, { title: l.title, level: l.level, concepts: l.concepts, blocks: l.blocks });
     }
-    if ((m = p.match(/^\/api\/assignments\/(\w+)\/block\/(\w+)\/(improve|save|delete)$/)) && req.method === 'POST') {
+    if ((m = p.match(/^\/api\/assignments\/([\w-]+)\/block\/([\w-]+)\/(improve|save|delete)$/)) && req.method === 'POST') {
       const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
-      const l = JSON.parse(a.lesson); const i = l.blocks.findIndex((x) => x.id === m[2]); if (i < 0) return json(res, 404, { error: 'no such block' });
+      const l = JSON.parse(a.lesson); let dirty = false; l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') { x.id = 'b' + (k + 1); dirty = true; } });
+      if (dirty) db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
+      let i = l.blocks.findIndex((x) => x.id === m[2]);
+      if (i < 0 && /^b(\d+)$/.test(m[2])) { const k = Number(m[2].slice(1)) - 1; if (l.blocks[k]) i = k; }
+      if (i < 0) return json(res, 404, { error: 'That block is gone. Reload the editor and try again.' });
       if (m[3] === 'improve') {
         if (!String(b.instruction || '').trim()) return json(res, 400, { error: 'say what to change' });
         if (l.blocks[i].type === 'sim') return json(res, 400, { error: 'use the simulation route' });
