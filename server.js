@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from './lib/db.js';
-import { generateLesson, generateBank, buildSim, wrapSim, editSim } from './lib/generate.js';
+import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from './lib/generate.js';
 import { findResources } from './lib/resources.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog } from './lib/llm.js';
@@ -164,6 +164,30 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ...summarize(JSON.parse(r.lesson), ev), topic: r.topic, level: r.level, sims });
     }
     if ((m = p.match(/^\/api\/resources\/(\w+)\/(\w+)$/))) return json(res, 200, getRes(m[1], m[2]));
+    if ((m = p.match(/^\/api\/assignments\/(\w+)\/lesson$/))) {
+      const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
+      const l = JSON.parse(r.lesson); return json(res, 200, { title: l.title, level: l.level, concepts: l.concepts, blocks: l.blocks });
+    }
+    if ((m = p.match(/^\/api\/assignments\/(\w+)\/block\/(\w+)\/(improve|save|delete)$/)) && req.method === 'POST') {
+      const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+      const l = JSON.parse(a.lesson); const i = l.blocks.findIndex((x) => x.id === m[2]); if (i < 0) return json(res, 404, { error: 'no such block' });
+      if (m[3] === 'improve') {
+        if (!String(b.instruction || '').trim()) return json(res, 400, { error: 'say what to change' });
+        if (l.blocks[i].type === 'sim') return json(res, 400, { error: 'simulations are edited in the simulation editor' });
+        try { return json(res, 200, { block: await improveBlock(l.blocks[i], String(b.instruction).slice(0, 800), b.pin || null, l) }); } catch (e) { return json(res, 502, { error: e.message }); }
+      }
+      if (m[3] === 'delete') {
+        if (l.blocks.length <= 3) return json(res, 400, { error: 'keep at least 3 blocks' });
+        const rest = l.blocks.filter((_, k) => k !== i);
+        if (rest.filter((x) => x.type === 'question').length < 3) return json(res, 400, { error: 'keep at least 3 questions' });
+        l.blocks = rest;
+      } else {
+        const nb = b.block; if (!nb || nb.id !== l.blocks[i].id || nb.type !== l.blocks[i].type) return json(res, 400, { error: 'bad block' });
+        l.blocks[i] = nb;
+      }
+      db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
+      return json(res, 200, { ok: true });
+    }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/sims$/))) {
       if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
       const out = db.prepare('SELECT sim_id, html FROM sims WHERE aid=?').all(m[1]).map((x) => ({
@@ -221,7 +245,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/llm-log') return json(res, 200, llmLog.slice(-50));
     // pages
     const pages = { '/': 'landing.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html' };
-    let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.slice(1));
+    let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/ed\/\w+$/) ? 'ed.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.slice(1));
     const fp = normalize(join(PUB, file));
     if (!fp.startsWith(PUB) || !existsSync(fp)) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': MIME[extname(fp)] || 'application/octet-stream' });

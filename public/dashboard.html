@@ -8,6 +8,6 @@ fetch('/api/my/assignments').then(async r=>{
  const a=await r.json(); const l=document.getElementById('l');
  if(!a.length){l.innerHTML='<p>No assignments yet.</p><p><a class="btn" href="/new">Create your first</a></p>';return;}
  l.innerHTML=a.map(x=>`<div class="arow"><div class="t"><b>${esc(x.title)}</b><span class="m">${esc(x.level)} | ${new Date(x.created_at).toLocaleDateString()} | ${x.status==='ready'?`${x.students} student${x.students==1?'':'s'}, ${x.completed} finished`:esc(x.status)}</span></div>
- ${x.status==='ready'?`<a class="btn ghost sm" href="/t/${x.id}">Results</a><a class="btn ghost sm" href="/e/${x.id}">Edit</a><button class="btn sm" onclick="navigator.clipboard.writeText(location.origin+'/a/${x.id}');this.textContent='Copied'">Copy link</button>`:''}</div>`).join('');
+ ${x.status==='ready'?`<a class="btn ghost sm" href="/t/${x.id}">Results</a><a class="btn ghost sm" href="/ed/${x.id}">Edit</a><button class="btn sm" onclick="navigator.clipboard.writeText(location.origin+'/a/${x.id}');this.textContent='Copied'">Copy link</button>`:''}</div>`).join('');
 });
 </script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit assignment</title><link rel="stylesheet" href="/style.css">
+<style>
+.eb{background:#fff;border:1px solid var(--line);border-radius:18px;margin:16px 0;box-shadow:var(--sh)}
+.eb .top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.eb .top b{color:var(--ink);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.eb .top .sp{flex:1}
+.eb .body{padding:4px 18px 10px;position:relative}.eb .body .vz{box-shadow:none;border:0;padding:0}
+.eb .ask{padding:12px 16px;border-top:1px solid var(--line);background:#fafbff;border-radius:0 0 18px 18px;display:flex;gap:8px;flex-wrap:wrap}
+.eb .ask input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#db2777;border:3px solid #fff;box-shadow:0 0 0 2px #db2777;pointer-events:none}
+.eb .vz-title{display:none}.pinning .body{cursor:crosshair;outline:2px dashed #db2777;outline-offset:-4px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}.cmp>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.cmp h5{margin:0 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase}
+@media(max-width:760px){.cmp{grid-template-columns:1fr}}
+.q .o{padding:6px 10px;border-radius:8px;margin:4px 0;border:1px solid var(--line);font-size:14px}.q .o.c{background:var(--okbg);border-color:var(--ok)}
+.msg{font-size:13px;color:var(--mute)}
+</style></head><body><div class="nav" id="nav"></div><main style="max-width:860px"><div id="m"><p class="mute">Loading...</p></div></main>
+<script src="/nav.js"></script>
+<script type="module">
+import { mountViz } from '/viz/index.js';
+import { mountGraph } from '/graph.js';
+const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key')||'';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
+const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify({key:KEY,...b})}).then(r=>r.json());
+let L;
+function preview(host,b){
+  host.innerHTML='';
+  if(b.type==='text') host.innerHTML=`<h2 style="margin-top:.4em">${esc(b.heading)}</h2>${md(b.body)}`;
+  else if(b.type==='question') host.innerHTML=`<div class="q"><p><b>${esc(b.stem)}</b></p>${b.options.map(o=>`<div class="o ${o.correct?'c':''}">${esc(o.text)}${o.correct?' (correct)':o.misconception?` <span class="mute">- ${esc(o.misconception)}</span>`:''}</div>`).join('')}</div>`;
+  else if(b.type==='graph') mountGraph(host,b,null,()=>{});
+  else if(b.type==='viz'){ host.innerHTML=`<h2 style="margin-top:.4em">${esc(b.title)}</h2>`; const d=document.createElement('div'); host.append(d); mountViz(d,b.kind,b.data,{changed(){},result(){}}); }
+  else if(b.type==='sim') host.innerHTML=`<h2 style="margin-top:.4em">${esc(b.title)}</h2><p class="mute">${esc(b.explore_prompt||'')}</p><p><a class="btn ghost sm" href="/e/${AID}?key=${encodeURIComponent(KEY)}">Edit this simulation</a></p>`;
+}
+function card(b,i){
+  const el=document.createElement('div'); el.className='eb';
+  el.innerHTML=`<div class="top"><b>${esc(b.type==='viz'?'Interactive: '+b.kind:b.type)}</b><span>${esc(L.concepts.find(c=>c.id===b.concept)?.name||'')}</span><span class="sp"></span><button class="ghost sm" data-a="del">Remove</button></div><div class="body"></div><div class="ask"><input placeholder="Ask for a change, e.g. make it easier, use bigger numbers, show it with a pie chart"><button class="ghost" data-a="pin" title="Click the weak spot in the preview, then describe the fix">Point at a weak spot</button><button data-a="go">Improve</button><span class="msg"></span></div><div class="res"></div>`;
+  const body=$('.body',el); preview(body,b); let pin=null;
+  const msg=$('.msg',el);
+  $('[data-a=pin]',el).onclick=()=>{ el.classList.toggle('pinning'); pin=null; $('.pin',el)?.remove(); msg.textContent=el.classList.contains('pinning')?'Click the part that is weak.':''; };
+  body.addEventListener('click',e=>{ if(!el.classList.contains('pinning')) return; e.preventDefault(); e.stopPropagation(); const r=body.getBoundingClientRect(); const near=(e.target.closest('button,input,label,text,circle,rect,[class^=vz]')||e.target).textContent?.trim().slice(0,80)||e.target.tagName; pin={x:+((e.clientX-r.left)/r.width).toFixed(2),y:+((e.clientY-r.top)/r.height).toFixed(2),near,element:e.target.tagName.toLowerCase()+(e.target.className&&e.target.className.baseVal===undefined?'.'+e.target.className:'')}; $('.pin',el)?.remove(); const d=document.createElement('div'); d.className='pin'; d.style.left=(e.clientX-r.left)+'px'; d.style.top=(e.clientY-r.top)+'px'; body.append(d); el.classList.remove('pinning'); msg.textContent='Pinned. Now say what is wrong.'; $('.ask input',el).focus(); },true);
+  $('[data-a=del]',el).onclick=async()=>{ if(!confirm('Remove this block?')) return; const r=await post(`/api/assignments/${AID}/block/${b.id}/delete`,{}); if(r.error) msg.textContent=r.error; else load(); };
+  $('[data-a=go]',el).onclick=async()=>{ const ins=$('.ask input',el).value.trim(); if(!ins&&!pin){msg.textContent='Say what to change.';return;} const btn=$('[data-a=go]',el); btn.disabled=true; msg.textContent='Working, about 20 to 40 seconds...';
+    const r=await post(`/api/assignments/${AID}/block/${b.id}/improve`,{instruction:ins||'Improve the part I pinned.',pin}); btn.disabled=false;
+    if(r.error){msg.textContent=r.error;return;} msg.textContent='';
+    const res=$('.res',el); res.innerHTML=`<div class="cmp"><div><h5>Before</h5><div class="a"></div></div><div><h5>Suggested</h5><div class="b"></div></div></div><div class="ask"><button data-a="ok">Use the suggestion</button><button class="ghost" data-a="no">Keep the original</button></div>`;
+    preview($('.a',res),b); preview($('.b',res),r.block);
+    $('[data-a=no]',res).onclick=()=>{res.innerHTML='';};
+    $('[data-a=ok]',res).onclick=async()=>{ const s=await post(`/api/assignments/${AID}/block/${b.id}/save`,{block:r.block}); if(s.error) msg.textContent=s.error; else load(); };
+  };
+  return el;
+}
+async function load(){
+  const r=await fetch(`/api/assignments/${AID}/lesson?key=${encodeURIComponent(KEY)}`); if(!r.ok){$('#m').innerHTML='<p>Wrong or missing key. Log in as the teacher who made this.</p>';return;}
+  L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1><p class="mute">Changes go live for new students straight away. Each block has its own prompt box.</p>`;
+  L.blocks.forEach((b,i)=>m.append(card(b,i)));
+}
+load();
+</script></body></html>

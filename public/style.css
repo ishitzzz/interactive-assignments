@@ -138,3 +138,4 @@ body.watch .nxt{display:none}
 .vz-order{display:grid;gap:6px;margin-bottom:8px}.vz-orow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px}
 .vz-pool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.vz-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .vz-bucket{min-height:90px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;cursor:pointer}.vz-bucket b{width:100%;font-size:13px}
+.nt .vz{border:0;box-shadow:none;padding:0;margin:6px 0}.nt .vz-title{display:none}
