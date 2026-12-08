@@ -148,4 +148,4 @@ body.watch .nxt{display:none}
 .cm.bad{border-color:#f5c2c0}
 .cmp2{display:flex;gap:8px;align-items:center;font-size:12px;margin-top:5px}.cmp2 .mb{flex:1;margin:0}
 .pc{border-color:#c7cbf5;background:#fbfbff}
-#pcbox:not(:empty){position:sticky;top:64px;z-index:15}#pcbox .card{box-shadow:0 18px 40px -14px rgba(79,70,229,.35);margin-top:0}
+#pcbox .card{box-shadow:0 18px 40px -14px rgba(79,70,229,.3)}
