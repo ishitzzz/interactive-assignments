@@ -181,7 +181,7 @@ const server = http.createServer(async (req, res) => {
       const l = JSON.parse(a.lesson); const i = l.blocks.findIndex((x) => x.id === m[2]); if (i < 0) return json(res, 404, { error: 'no such block' });
       if (m[3] === 'improve') {
         if (!String(b.instruction || '').trim()) return json(res, 400, { error: 'say what to change' });
-        if (l.blocks[i].type === 'sim') return json(res, 400, { error: 'simulations are edited in the simulation editor' });
+        if (l.blocks[i].type === 'sim') return json(res, 400, { error: 'use the simulation route' });
         try { return json(res, 200, { block: await improveBlock(l.blocks[i], String(b.instruction).slice(0, 800), b.pin || null, l) }); } catch (e) { return (console.error('[improve]', e.message), json(res, 502, { error: 'Could not improve this block right now. Try again.' })); }
       }
       if (m[3] === 'delete') {

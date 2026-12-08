@@ -7,7 +7,7 @@
 .eb .ask{padding:12px 16px;border-top:1px solid var(--line);background:#fafbff;border-radius:0 0 18px 18px;display:flex;gap:8px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px 0}.eb .ask textarea{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;resize:none}
 .eb .ask input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
-.mk{position:absolute;border:2px solid #db2777;background:rgba(219,39,119,.10);border-radius:8px;pointer-events:none}.mk span{position:absolute;top:-10px;left:-10px;background:#db2777;color:#fff;width:20px;height:20px;border-radius:50%;font:700 11px/20px system-ui;text-align:center}.mrow{display:flex;gap:6px;align-items:center;padding:4px 16px}.mrow input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}.pinning .body{touch-action:none;user-select:none}
+.pinning .simf{pointer-events:none}.mk{position:absolute;border:2px solid #db2777;background:rgba(219,39,119,.10);border-radius:8px;pointer-events:none}.mk span{position:absolute;top:-10px;left:-10px;background:#db2777;color:#fff;width:20px;height:20px;border-radius:50%;font:700 11px/20px system-ui;text-align:center}.mrow{display:flex;gap:6px;align-items:center;padding:4px 16px}.mrow input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}.pinning .body{touch-action:none;user-select:none}
 .pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#db2777;border:3px solid #fff;box-shadow:0 0 0 2px #db2777;pointer-events:none}
 .eb .vz-title{display:none}.pinning .body{cursor:crosshair;outline:2px dashed #db2777;outline-offset:-4px}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}.cmp>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.cmp h5{margin:0 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase}
@@ -31,7 +31,7 @@ function preview(host,b){
   else if(b.type==='question') host.innerHTML=`<div class="q"><p><b>${esc(b.stem)}</b></p>${b.options.map(o=>`<div class="o ${o.correct?'c':''}">${esc(o.text)}${o.correct?' (correct)':o.misconception?` <span class="mute">- ${esc(o.misconception)}</span>`:''}</div>`).join('')}</div>`;
   else if(b.type==='graph') mountGraph(host,b,null,()=>{});
   else if(b.type==='viz'){ host.innerHTML=`<h2 style="margin-top:.4em">${esc(b.title)}</h2>`; const d=document.createElement('div'); host.append(d); mountViz(d,b.kind,b.data,{changed(){},result(){}}); }
-  else if(b.type==='sim') host.innerHTML=`<h2 style="margin-top:.4em">${esc(b.title)}</h2><p class="mute">${esc(b.explore_prompt||'')}</p><p><a class="btn ghost sm" href="/e/${AID}?key=${encodeURIComponent(KEY)}">Edit this simulation</a></p>`;
+  else if(b.type==='sim'){ const src=b._v?`/api/simver/${AID}/${b.id}/${b._v}?key=${encodeURIComponent(KEY)}`:`/api/sim/${AID}/${b.id}`; host.innerHTML=`<h2 style="margin-top:.4em">${esc(b.title)}</h2><iframe class="simf" sandbox="allow-scripts" src="${src}" style="width:100%;height:480px;border:1px solid var(--line,#e3e5ee);border-radius:10px;background:#fff"></iframe><p><a class="btn ghost sm" href="/e/${AID}?key=${encodeURIComponent(KEY)}">Open the full simulation editor</a></p>`; }
 }
 function card(b,i){
   const el=document.createElement('div'); el.className='eb';
@@ -45,12 +45,14 @@ function card(b,i){
   body.addEventListener('pointerup',e=>{ if(!drag) return; const d=drag; drag=null; d.g.remove(); const x=e.clientX-d.r.left,y=e.clientY-d.r.top; let w=Math.abs(x-d.x0),h=Math.abs(y-d.y0),l=Math.min(x,d.x0),t=Math.min(y,d.y0); if(w<14&&h<14){ w=60;h=40;l=Math.max(0,x-30);t=Math.max(0,y-20); } const near=(d.t.closest('button,input,label,text,circle,rect,[class^=vz]')||d.t).textContent?.trim().slice(0,80)||d.t.tagName; marks.push({x:+(l/d.r.width).toFixed(3),y:+(t/d.r.height).toFixed(3),w:+(w/d.r.width).toFixed(3),h:+(h/d.r.height).toFixed(3),near,note:''}); drawMarks(); msg.textContent='Marked. Draw more boxes, or say what to change.'; });
   $('[data-a=del]',el).onclick=async()=>{ if(!confirm('Remove this block?')) return; const r=await post(`/api/assignments/${AID}/block/${b.id}/delete`,{}); if(r.error) msg.textContent=r.error; else load(); };
   $('[data-a=go]',el).onclick=async()=>{ const ins=$('.ask textarea',el).value.trim(); if(!ins&&!pin){msg.textContent='Say what to change.';return;} const btn=$('[data-a=go]',el); btn.disabled=true; msg.textContent='Working, about 20 to 40 seconds...';
-    const r=await post(`/api/assignments/${AID}/block/${b.id}/improve`,{instruction:ins||'Improve the parts I marked.',pin}); btn.disabled=false;
+    let r;
+    if(b.type==='sim'){ const mk=(pin&&pin.marks||[]).map((m,k)=>`Box ${k+1} (fractions of the simulation width and height from the top left: x ${m.x.toFixed(2)}, y ${m.y.toFixed(2)}, w ${m.w.toFixed(2)}, h ${m.h.toFixed(2)})${m.note?': '+m.note:''}`).join('\n'); const e=await post(`/api/assignments/${AID}/sim/${b.id}/edit`,{instruction:(ins||'Improve the marked parts.')+(mk?'\nThe teacher drew these boxes on the simulation:\n'+mk:'')}); r=e.error?e:{block:{...b,_v:e.v},problems:e.problems}; }
+    else r=await post(`/api/assignments/${AID}/block/${b.id}/improve`,{instruction:ins||'Improve the parts I marked.',pin}); btn.disabled=false;
     if(r.error){msg.textContent=r.error+' Your request and marks are kept. Press Improve to retry.';return;} msg.textContent='';
     const res=$('.res',el); res.innerHTML=`<div class="cmp"><div><h5>Before</h5><div class="a"></div></div><div><h5>Suggested</h5><div class="b"></div></div></div><div class="ask"><button data-a="ok">Use the suggestion</button><button class="ghost" data-a="no">Keep the original</button></div>`;
     preview($('.a',res),b); preview($('.b',res),r.block);
     $('[data-a=no]',res).onclick=()=>{res.innerHTML='';};
-    $('[data-a=ok]',res).onclick=async()=>{ const s=await post(`/api/assignments/${AID}/block/${b.id}/save`,{block:r.block}); if(s.error) msg.textContent=s.error; else load(); };
+    $('[data-a=ok]',res).onclick=async()=>{ if(b.type==='sim'){ const s=await post(`/api/assignments/${AID}/sim/${b.id}/publish`,{v:r.block._v}); if(s.error) msg.textContent=s.error; else load(); return; } const s=await post(`/api/assignments/${AID}/block/${b.id}/save`,{block:r.block}); if(s.error) msg.textContent=s.error; else load(); };
   };
   return el;
 }

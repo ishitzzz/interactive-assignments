@@ -78,7 +78,7 @@ function render(){
   $('mem').innerHTML=S.members.filter(m=>WATCH||m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
   { const people=Object.keys(S.pm||{}); const who=WATCH?people:[me,...people.filter(x=>x!==me)];
     const lvl=v=>v>=0.7?['Strong','ok']:v<0.4?['Needs work','bad']:['Getting there','mid'];
-    $('mast').innerHTML=S.concepts.map(c=>{ const mine=(S.pm&&S.pm[me]&&S.pm[me][c.id]); const v=WATCH||mine===undefined?c.mastery:mine; const [t,k]=lvl(v);
+    $('mast').innerHTML=S.concepts.map(c=>{ const mine=(S.pm&&S.pm[me]&&S.pm[me][c.id]); const v=WATCH||mine===undefined?c.mastery:mine; const [t,k]=(mine===undefined&&!WATCH)?['Not started','mid']:lvl(v);
       return `<div class="cm ${k}"><div class="cmt"><span>${esc(c.name)}</span><em>${t}</em></div><div class="mb"><b style="width:${Math.round(v*100)}%"></b></div>${who.filter(x=>x!==me||WATCH).map(x=>{const pv=S.pm[x]&&S.pm[x][c.id]; return pv===undefined?'':`<div class="cmp2"><span style="color:${colorOf(x)}">${esc(x)}</span><div class="mb"><b style="width:${Math.round(pv*100)}%;background:${colorOf(x)}"></b></div></div>`}).join('')}</div>`; }).join(''); }
   { const mine=((S.pc||{})[me]||[]); const box=$('pcbox'); const it=mine.find(x=>!x.done)||mine.filter(x=>x.done&&!pcDismiss.has(x.qid)).slice(-1)[0];
     const key=it?it.qid+(it.done?'d':'p'):'';
