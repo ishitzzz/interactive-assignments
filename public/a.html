@@ -43,6 +43,7 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   const r=await fetch('/api/assignments/'+AID); if(!r.ok){$('gate').innerHTML='<main><p class="sans">We could not find this assignment. Check the link with your teacher, or ask them to send it again.</p><p><a class="btn" href="/">Go to AssignLoop home</a></p></main>';return;}
   const A=await r.json(); document.title=A.title;
   if(RID){const t=await fetch('/api/room/'+RID+'/state'); if(!t.ok){RID=null;localStorage.removeItem('ia-room-'+AID);}}
+  if(WATCH&&!RID){ $('gate').innerHTML='<main><h1>This attempt is no longer available</h1><p class="mute sans">The room was closed or the server restarted, so there is nothing to replay. Go back to the results page and pick another attempt.</p><p><a class="btn" href="/t/'+AID+(KEYQ?'?key='+encodeURIComponent(KEYQ):'')+'">Back to results</a></p></main>'; return; }
   if(WATCH&&RID) return enter();
   if(me&&RID) return enter();
   const joining=!!RID; document.title=A.title+' | AssignLoop';
