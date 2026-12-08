@@ -111,7 +111,7 @@ function render(){
     if(key!==pcShown){ pcShown=key; box.innerHTML='';
       if(it&&!it.done&&it.q){ box.innerHTML=`<section class="card pc"><span class="tag">Quick check for you</span><p style="margin:.5em 0 .6em"><b>${esc(it.q.stem)}</b></p><div class="ob"></div></section>`; const ob=box.querySelector('.ob'); it.q.options.forEach((o,k)=>{const x=document.createElement('button'); x.className='opt'; x.textContent=o.text; x.onclick=()=>{ ob.querySelectorAll('button').forEach(b=>b.disabled=true); act({type:'pcanswer',qid:it.qid,option:k}); }; ob.append(x);}); }
       else if(it&&it.done){ box.innerHTML=`<section class="card pc"><span class="tag">Quick check for you</span><div class="${it.feedback.correct?'good':'remedial'}" style="margin-top:10px">${it.feedback.correct?'<b>Correct. </b>'+esc(it.feedback.explanation||''):'<b class="t">'+esc(it.feedback.remedial?.title||'Not quite')+'</b>'+esc(it.feedback.remedial?.body||'')}</div><p><button class="ghost" id="pcok">Got it</button></p></section>`; box.querySelector('#pcok').onclick=()=>{pcDismiss.add(it.qid);pcShown='';box.innerHTML='';}; } } }
-  const total=S.blocks.length; $('prog').textContent=S.idx>=total?'Done':`${S.idx+1} / ${total}`; $('pbf').style.width=Math.min(100,S.idx/total*100)+'%';
+  const total=S.blocks.length; $('prog').textContent=S.idx>=total?'Done':''; $('pbf').style.width=Math.min(100,S.idx/total*100)+'%';
   board.update(S.board);
   if(S.ch&&!chInfo){ chInfo=true; $('inv').style.display='none'; if($('chal')) $('chal').style.display='none'; const t=document.createElement('span'); t.className='chip on'; t.id='tmr'; t.innerHTML='<i></i><b id="tv">--:--</b>'; $('mem').after(t);
     const lb=document.createElement('div'); lb.id='lb'; lb.className='lbx'; $('side').prepend(lb);
