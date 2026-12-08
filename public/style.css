@@ -73,4 +73,5 @@ th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
 .ccur{position:absolute;display:none;pointer-events:none;transition:left .08s,top .08s}.ccur i{display:block;width:10px;height:10px;border-radius:50%}.ccur span{color:#fff;font:600 11px system-ui;padding:1px 6px;border-radius:4px;margin-left:8px;position:absolute;top:8px;white-space:nowrap}
 .mast{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.mast div{min-width:120px}.mast .mb{height:6px;background:#e9ecf3;border-radius:3px;overflow:hidden;margin-top:3px}.mast .mb b{display:block;height:100%;background:#2456d6;transition:width .4s}
 .reteach{border-left:4px solid #2456d6;background:#f3f6ff}
-@media(max-width:860px){.split{display:block}.tabs{display:flex}.side{position:static;padding:10px 0}.hidepane{display:none}}
+#app{display:none}#app.on{display:grid}
+@media(max-width:860px){#app.on{display:block}.tabs{display:flex}.side{display:none;position:static;padding:10px 0}.side.show{display:block}.hidepane{display:none}.btools button{padding:6px 10px;font-size:14px}}

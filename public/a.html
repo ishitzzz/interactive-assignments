@@ -6,7 +6,7 @@
 <span class="tabs"><button class="ghost" id="tl">Lesson</button><button class="ghost" id="tb">Shared board</button></span>
 <span class="mute" id="prog" style="margin-left:auto"></span></div></div>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
-<div class="split" id="app" style="display:none">
+<div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div></main>
 <aside class="side" id="side"><div id="board"></div><p class="mute sans" style="font-size:13px">Sim controls inside a simulation are not shared, graph sliders and answers are.</p></aside>
 </div>
@@ -35,10 +35,10 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;con
 })();
 function enter(){
   history.replaceState(null,'','/a/'+AID+'?r='+RID);
-  $('gate').style.display='none'; $('room').style.display='block'; $('app').style.display='grid';
+  $('gate').style.display='none'; $('room').style.display='block'; $('app').classList.add('on');
   $('me').innerHTML=`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span>`;
   $('inv').onclick=async()=>{const url=location.origin+'/a/'+AID+'?r='+RID; try{await navigator.clipboard.writeText(url);$('inv').textContent='Link copied';}catch{prompt('Copy this link',url);} setTimeout(()=>$('inv').textContent='Invite a friend',2500);};
-  const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('hidepane',w!=='b');};
+  const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('show',w==='b');};
   $('tl').onclick=()=>pane('l'); $('tb').onclick=()=>pane('b');
   board=mountBoard($('board'),me,b=>act(b),(x,y)=>post('cursor',{x,y}));
   connect();
