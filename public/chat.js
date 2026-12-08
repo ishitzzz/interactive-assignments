@@ -23,6 +23,7 @@ const css = `
 #cde{display:none;flex-wrap:wrap;gap:2px;padding:6px 8px;border-top:1px solid #dfe1e5;background:#fff;flex:none}
 #cde.show{display:flex}#cde button{border:0;background:transparent;font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:4px}#cde button:hover{background:#eef2fe}
 #cch{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 0;background:#fff;border-top:1px solid #dfe1e5;flex:none;scrollbar-width:none}#cch button{flex:none;min-height:32px;padding:0 12px;border:1px solid #dcdee0;border-radius:16px;background:#fff;color:#1865f2;font:700 13px Lato,system-ui,sans-serif;cursor:pointer}#cch button:hover{border-color:#1865f2;background:#eef4ff}
+#chp{display:flex;gap:8px;align-items:flex-start;padding:6px 12px;font-size:12px;color:#626569;background:#fff;flex:none;line-height:1.3}#chp input{margin-top:1px;flex:none}
 #cdf{display:flex;gap:6px;padding:8px;border-top:1px solid #dfe1e5;background:#fff;flex:none}
 #cdf input{flex:1;height:44px;border:1px solid #626569;border-radius:4px;padding:0 12px;font:inherit;font-size:16px;min-width:0}
 #cdf input:focus{outline:2px solid #1865f2;border-color:#1865f2}
@@ -36,7 +37,7 @@ export function initChat({ post, me, rid }) {
   const root = document.createElement('div'); root.id = 'cd';
   root.innerHTML = `<button id="cdb" aria-label="Open chat">Chat <b id="cdn" hidden>0</b></button>
 <div id="cdp" role="dialog" aria-label="Chat"><div id="cdh"><h3>Chat</h3><button id="cinv" title="Copy invite link">Invite</button><button id="cva" title="Voice call">Voice</button><button id="cvv" title="Video call">Video</button><button id="cdx" aria-label="Close chat">✕</button></div>
-<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Ask the study helper anything, or tap a suggestion. In a group, start with @helper.</div><div id="cde"></div>
+<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Ask the study helper anything, or tap a suggestion. In a group, start with @helper.</div><label id="chp"><input type="checkbox" id="chk" checked> The helper reads this room's chat and can step in when someone is stuck.</label><div id="cde"></div>
 <div id="cch" aria-label="Ask the helper"></div><form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="Message" autocomplete="off"><button class="go" type="submit">Send</button></form></div>`;
   document.body.appendChild(root);
   const $ = (id) => root.querySelector('#' + id);
@@ -70,7 +71,9 @@ export function initChat({ post, me, rid }) {
   };
   let known = null;
   const note = (t) => { const d = document.createElement('div'); d.className = 'cs'; d.textContent = t; $('cdm').appendChild(d); };
+  $('chk').onchange = () => post('chat', { toggle: true, on: $('chk').checked });
   function onState(S) {
+    if (S.hp !== undefined && $('chk') && $('chk').checked !== S.hp) $('chk').checked = S.hp;
     for (const m of S.chat || []) add(m, true);
     const names = (S.members || []).filter((x) => x.online).map((x) => x.name);
     if (known) { for (const n of names) if (!known.has(n) && n !== me()) note(n + ' joined'); for (const n of known) if (!names.includes(n) && n !== me()) note(n + ' left'); }

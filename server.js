@@ -9,7 +9,7 @@ import { llmLog } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
-import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperAnswer } from './lib/room.js';
+import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -132,6 +132,7 @@ const server = http.createServer(async (req, res) => {
       if (!who || (!isT && !st.members[who])) return json(res, 403, { error: 'not in this room' });
       if (m[2] === 'cursor') { ephemeral(st, 'cur', { name: who, x: b.x, y: b.y, tab: b.tab }); return json(res, 200, {}); }
       if (m[2] === 'rtc') { ephemeral(st, 'rtc', { from: who, to: b.to ? String(b.to).slice(0, 40) : null, kind: String(b.kind || '').slice(0, 12), data: b.data ?? null }); return json(res, 200, {}); }
+      if (m[2] === 'chat' && b.toggle) { if (isT) return json(res, 403, { error: 'students only' }); helperSetOn(st, !!b.on); return json(res, 200, { ok: true }); }
       if (m[2] === 'chat') {
         const text = String(b.text || '').trim().slice(0, 500); if (!text) return json(res, 400, { error: 'empty' });
         const msg = { id: newId(4), from: who, text, ts: Date.now() };
@@ -143,6 +144,7 @@ const server = http.createServer(async (req, res) => {
           helperAnswer(st, who, String(b.bid || st.seq[st.idx] || '').slice(0, 40), hm[1] || 'Help me with this lesson.').then((t) => { const r2 = { id: newId(4), from: 'Helper', text: t, ts: Date.now(), bot: true }; st.chat.push(r2); if (st.chat.length > 200) st.chat.shift(); persistRoom(st); ephemeral(st, 'chat', r2); }).catch(() => { const r2 = { id: newId(4), from: 'Helper', text: 'I could not answer just now. Try again in a moment.', ts: Date.now(), bot: true }; st.chat.push(r2); ephemeral(st, 'chat', r2); });
           return;
         }
+        if (!isT && !(b.helper)) { helperHuman(st); if (looksStuck(text)) setTimeout(() => helperStep(st, 'chat', log).catch(() => {}), 2500); }
         return json(res, 200, { ok: true });
       }
       const r = roomAct(st, who, b, (type, block, data) => log(st.aid, who, type, block, data));
@@ -284,4 +286,5 @@ const server = http.createServer(async (req, res) => {
 try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { console.error('[persist] restore', e.message); }
 persist.start();
 if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
+startHelperWatch(log);
 server.listen(PORT, () => console.log('interactive-assignments on', PORT));
