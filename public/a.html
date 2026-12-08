@@ -5,6 +5,15 @@
 <button class="ghost" id="wbt" style="padding:4px 12px;font-size:14px">Whiteboard</button> <button class="ghost" id="inv" style="padding:4px 12px;font-size:14px">Invite a friend</button>
 <span class="tabs"><button class="ghost" id="tl">Lesson</button><button class="ghost" id="tb">Shared board</button></span>
 <span class="mute" id="prog" style="margin-left:auto"></span></div><div class="pb"><i id="pbf"></i></div></div>
+<div id="qbar" hidden><div class="qb-in"><span class="qb-c"><span id="qbn"></span><span id="qbd"></span></span><span class="qb-r"><button id="qbc" class="chk" disabled>Check</button></span></div></div>
+<nav id="rail" aria-label="Tools" hidden>
+<button data-p="board" aria-label="Whiteboard" title="Whiteboard"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Board</span></button>
+<button data-p="chat" aria-label="Chat" title="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span><b id="rcn" hidden></b></button>
+<button data-p="people" aria-label="People and invite" title="People and invite"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><path d="M17 5a3.5 3.5 0 010 7M18 14c2.5.5 3.5 2.5 3.5 6"/></svg><span>People</span></button>
+<button data-p="chal" aria-label="Challenge" title="Challenge"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg><span>Challenge</span></button>
+</nav>
+<section class="tp" id="pp" hidden><header><h3>People</h3><button class="x" data-x aria-label="Close">&#10005;</button></header><div class="tb"><div id="ppl"></div><p><button id="ppi">Copy invite link</button></p><p class="mute" style="font-size:14px">Send the link to a friend. They join this same lesson and see your answers and the board.</p></div></section>
+<section class="tp" id="pc" hidden><header><h3>Challenge</h3><button class="x" data-x aria-label="Close">&#10005;</button></header><div class="tb"><p>Race a friend on this lesson. Points for right answers and speed, with a timer and a leaderboard.</p><p><button id="pci">Start a challenge</button></p></div></section>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div><div id="pcbox"></div></main>
@@ -56,6 +65,17 @@ function enter(){
   const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('show',w==='b');};
   $('tl').onclick=()=>pane('l'); $('tb').onclick=()=>pane('b');
   board=mountBoard($('board'),me,b=>act(b),(x,y)=>{if(!WATCH)post('cursor',{x,y});});
+  { const rl=$('rail'); rl.hidden=false;
+    window.openPanel=name=>{ const cur=document.body.dataset.panel||''; if(name===cur) name=''; document.body.dataset.panel=name; document.body.classList.toggle('wb',name==='board');
+      $('pp').hidden=name!=='people'; $('pc').hidden=name!=='chal'; if(window.IAC) window.IAC.show(name==='chat'); else if(name==='chat') import('/chat.js').then(()=>{});
+      rl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===name)); if(name==='chat'){ const u=$('rcn'); u.hidden=true; } };
+    rl.onclick=e=>{ const b=e.target.closest('button'); if(b) openPanel(b.dataset.p); };
+    document.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>openPanel(''));
+    $('wbx').onclick=()=>openPanel('');
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.dataset.panel) openPanel(''); });
+    $('ppi').onclick=()=>$('inv').click(); $('pci').onclick=()=>{ $('chal')?.click(); };
+    window.peopleUpdate=()=>{ if(!S) return; $('ppl').innerHTML=S.members.map(m=>`<div class="pr"><i class="${m.online?'on':''}"></i>${esc(m.name)}${m.name===me?' (you)':''}</div>`).join(''); };
+    if(WATCH){ rl.querySelector('[data-p=chal]').hidden=true; rl.querySelector('[data-p=people]').hidden=true; } }
   connect();
 }
 document.addEventListener('click',e=>{ if(e.target&&(e.target.id==='wbt'||e.target.id==='wbx'||e.target.id==='wbd')){ document.body.classList.toggle('wb'); } });
@@ -110,10 +130,24 @@ function render(){
     prev=n.el;
     paint(n,b,i);
   });
+  updateBar();
   let fin=$('fin');
   if(S.idx>=total){ if(!fin){fin=document.createElement('section');fin.id='fin';fin.className='card';fin.innerHTML=`<h2 style="margin-top:0">Finished.</h2><p>Your teacher can see how each of you did.</p>`; flow.append(fin); fin.scrollIntoView({behavior:'smooth'});} }
   else if(fin) fin.remove();
   if(S.idx!==shownIdx){shownIdx=S.idx; const cur=els.get(S.blocks[S.idx]?.bid); if(cur) setTimeout(()=>cur.el.scrollIntoView({behavior:'smooth',block:'start'}),50);}
+}
+
+function updateBar(){
+  if(window.peopleUpdate) window.peopleUpdate();
+  const bar=$('qbar'); if(!bar||!S) return;
+  const cur=S.blocks[S.idx]; const n=cur&&els.get(cur.bid);
+  const qs=S.blocks.filter(x=>x.type==='question'&&!x.extra); const done=qs.filter(x=>S.answers[x.bid]?.correct).length;
+  const isQ=cur&&cur.type==='question'&&n&&n.submit; bar.hidden=!isQ; document.body.classList.toggle('qbar',!!isQ); if(!isQ) return;
+  const A=S.answers[cur.bid]||{tries:[],correct:false}; const c=$('qbc');
+  $('qbn').textContent=qs.length?`Question ${Math.min(done+(A.correct?0:1),qs.length)} of ${qs.length}`:'';
+  $('qbd').innerHTML=qs.map(x=>`<i class="${S.answers[x.bid]?.correct?'on':''}"></i>`).join('');
+  if(A.correct){ c.textContent='Next'; c.className='chk next'; c.disabled=false; c.onclick=()=>{ const nb=n.el.querySelector('.nxt button'); if(nb&&!nb.disabled) nb.click(); else act({type:'next'}); }; }
+  else { c.textContent='Check'; c.className='chk'; const pend=()=>[...els.values()].find(x=>x.sel!=null&&x.submit); c.disabled=!pend(); c.onclick=()=>{ const p=pend(); if(p) p.submit(); }; }
 }
 function nextBtn(n,b,i,enabled){
   let w=n.el.querySelector('.nxt'); const isCur=i===S.idx;
@@ -134,7 +168,8 @@ function paint(n,b,i){
     else if(b.type==='viz'){ el.innerHTML=`<h2 style="margin-top:0">${esc(b.title)}</h2>${b.caption?`<p class="sans mute" style="margin-top:0">${esc(b.caption)}</p>`:''}`; const host=document.createElement('div'); host.className='nt'; el.append(host); let mute=false; mountViz(host,b.kind,b.data,{changed(){ if(!mute&&vz&&vz.get) act({type:'viz',bid:b.bid,state:vz.get()}); },result(s){act({type:'vizres',bid:b.bid,score:s});}}).then(v=>{vz=v; vizs.set(b.bid,{v,hold:f=>{mute=true;try{f()}finally{mute=false}}}); const st=(S.viz||{})[b.bid]; if(st!==undefined&&st!==null) vizs.get(b.bid).hold(()=>v.set(st));}); var vz; }
     else if(b.type==='question'){
       el.innerHTML=`<span class="tag">${esc(S.names[b.concept]||'Question')}${b.extra?' , practice':''}</span><p style="margin:.6em 0"><b>${esc(b.stem)}</b></p><div class="ob"></div><div class="fb"></div>`;
-      const box=el.querySelector('.ob'); n.opts=b.options.map((o,k)=>{const x=document.createElement('button');x.className='opt';x.textContent=o.text;x.onclick=()=>{x.disabled=true;act({type:'answer',qid:b.bid,option:k,ms:Date.now()-(n.t0||Date.now())}).then(r=>{if(!r.ok)x.disabled=false;});};box.append(x);return x;});
+      const box=el.querySelector('.ob'); n.opts=b.options.map((o,k)=>{const x=document.createElement('button');x.className='opt';x.textContent=o.text;x.onclick=()=>{ if(x.disabled) return; n.sel=k; n.opts.forEach((y,j)=>y.classList.toggle('sel',j===k)); updateBar(); };box.append(x);return x;});
+      n.submit=()=>{ const k=n.sel; if(k==null) return; const x=n.opts[k]; x.disabled=true; x.classList.remove('sel'); n.sel=null; act({type:'answer',qid:b.bid,option:k,ms:Date.now()-(n.t0||Date.now())}).then(r=>{if(!r.ok)x.disabled=false;updateBar();}); updateBar(); };
       n.t0=Date.now(); n.fbN=0;
       if(i===S.idx) hintT[b.bid]=setTimeout(()=>{ if(S.answers[b.bid]?.correct||n.hint) return; n.hint=true; ev('hint',b.bid,{}); el.querySelector('.fb').insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}</div>`);},b.hint_after_seconds*1000);
     }

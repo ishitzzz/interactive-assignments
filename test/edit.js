@@ -44,7 +44,7 @@ for (let i = 0; i < lesson.blocks.length; i++) {
   await sp.waitForFunction((n) => document.querySelectorAll('section.card').length >= n, { timeout: 8000 }, i + 1);
   if (b.type === 'question') {
     const sec = [...await sp.$$('section.card')].at(-1); const opts = await sec.$$('button.opt');
-    await opts[b.options.findIndex((o) => !o.correct)].click(); await sleep(900);
+    await opts[b.options.findIndex((o) => !o.correct)].click(); await sp.click('#qbc'); await sleep(900);
     await sp.screenshot({ path: OUT + 'student-resources.png' }); break;
   }
   await sp.evaluate(() => [...document.querySelectorAll('button')].filter((x) => /Continue|tried it/.test(x.textContent)).at(-1).click());

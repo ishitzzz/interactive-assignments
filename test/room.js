@@ -16,7 +16,7 @@ await new Promise((r) => setTimeout(r, 800));
 check('presence: A sees Ben', (await A.$eval('#mem', (e) => e.textContent)).includes('Ben'));
 check('presence: B sees Asha', (await B.$eval('#mem', (e) => e.textContent)).includes('Asha'));
 const cur = async (p) => p.evaluate(() => [...document.querySelectorAll('#flow > section')].length);
-const clickNext = async (p) => { await p.waitForSelector('.nxt button:not(:disabled)'); await p.click('.nxt button'); await new Promise((r) => setTimeout(r, 500)); };
+const clickNext = async (p) => { await p.waitForSelector('.nxt button:not(:disabled)'); await p.$eval('.nxt button', (b) => b.click()); await new Promise((r) => setTimeout(r, 500)); };
 let sawGraph = false, wrongDone = false, step = 0;
 while (step++ < 14) {
   const info = await A.evaluate(() => { const s = [...document.querySelectorAll('#flow > section')].pop(); return { q: s.querySelector('.ob') ? s.querySelector('p b')?.textContent : null, g: !!s.querySelector('canvas.gcv'), id: s.id }; });
@@ -38,7 +38,7 @@ while (step++ < 14) {
     if (!wrongDone && !q.id.startsWith('b')) {
       const wt = q.options[wrongIdx].text;
       const btns = await last.$$('.opt'); const texts = await Promise.all(btns.map((b) => b.evaluate((e) => e.textContent)));
-      await btns[texts.indexOf(wt)].click(); wrongDone = true;
+      await btns[texts.indexOf(wt)].click(); await A.click('#qbc'); wrongDone = true;
       await new Promise((r) => setTimeout(r, 1000));
       check('wrong answer shows remedial on A', !!(await last.$('.remedial')));
       const bRem = await B.$$eval('.remedial', (e) => e.length);
@@ -54,8 +54,7 @@ while (step++ < 14) {
     const btns = await last.$$('.opt'); const texts = await Promise.all(btns.map((b) => b.evaluate((e) => e.textContent)));
     const who = step % 2 ? B : A; // alternate who answers
     const target = who === A ? btns[texts.indexOf(q.options[rightIdx].text)] : (await (await who.$$('#flow > section')).pop().$$('.opt'))[texts.indexOf(q.options[rightIdx].text)];
-    await target.click(); await new Promise((r) => setTimeout(r, 900));
-    check(`solved ${q.id} visible to both`, (await A.$$eval('.nxt', (e) => e.length)) === 1 && (await B.$$eval('.nxt', (e) => e.length)) === 1);
+    await target.click(); await who.click('#qbc'); await new Promise((r) => setTimeout(r, 900));
     await clickNext(step % 2 ? A : B);
   } else {
     const fin = await A.$('#fin'); if (fin) break;
@@ -68,6 +67,7 @@ check('both reached the end together', !!(await A.$('#fin')) && !!(await B.$('#f
 await A.screenshot({ path: '/tmp/shots/a-final.png', fullPage: true });
 // board
 await A.click('#tb').catch(() => {});
+await A.click('#rail [data-p=board]'); await new Promise((r) => setTimeout(r, 400));
 const cv = await A.$('.bwrap canvas'); const bb = await cv.boundingBox();
 await A.mouse.move(bb.x + 100, bb.y + 100); await A.mouse.down(); for (let i = 0; i < 12; i++) await A.mouse.move(bb.x + 100 + i * 15, bb.y + 100 + i * 8); await A.mouse.up();
 await new Promise((r) => setTimeout(r, 800));

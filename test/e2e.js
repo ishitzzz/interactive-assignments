@@ -73,11 +73,11 @@ async function play(name, strugglesOn, shotPrefix) {
       const sec = [...await page.$$('section.card')].at(-1);
       const opts = await sec.$$('button.opt');
       if (strugglesOn.includes(qn)) {
-        await opts[a.wrong[0]].click(); await sleep(500);
+        await opts[a.wrong[0]].click(); await page.click('#qbc'); await sleep(500);
         if (shotPrefix && qn === strugglesOn[0]) await page.screenshot({ path: `${OUT}${shotPrefix}-wrong.png` });
-        if (strugglesOn.includes(qn) && a.wrong[1] !== undefined && qn === strugglesOn[0]) { await opts[a.wrong[1]].click(); await sleep(500); }
+        if (strugglesOn.includes(qn) && a.wrong[1] !== undefined && qn === strugglesOn[0]) { await opts[a.wrong[1]].click(); await page.click('#qbc'); await sleep(500); }
       }
-      await opts[a.right].click(); await sleep(500);
+      await opts[a.right].click(); await page.click('#qbc'); await sleep(500);
       if (shotPrefix && qn === 1) await page.screenshot({ path: `${OUT}${shotPrefix}-correct.png` });
       await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.textContent === 'Continue').at(-1).click());
     }

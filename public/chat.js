@@ -40,9 +40,10 @@ export function initChat({ post, me, rid }) {
   document.body.appendChild(root);
   const $ = (id) => root.querySelector('#' + id);
   const seen = new Set(); let unread = 0;
-  const open = () => { root.classList.add('open'); unread = 0; $('cdn').hidden = true; const m = $('cdm'); m.scrollTop = m.scrollHeight; setTimeout(() => $('cdi').focus(), 50); };
+  const rcn = () => document.getElementById('rcn');
+  const open = () => { root.classList.add('open'); unread = 0; $('cdn').hidden = true; if (rcn()) rcn().hidden = true; const m = $('cdm'); m.scrollTop = m.scrollHeight; setTimeout(() => $('cdi').focus(), 50); };
   $('cinv').onclick = async () => { const u = location.origin + location.pathname.replace(/\/$/, '') + '?r=' + rid(); try { await navigator.clipboard.writeText(u); $('cinv').textContent = 'Copied'; } catch { prompt('Copy this invite link', u); } setTimeout(() => { $('cinv').textContent = 'Invite'; }, 1500); };
-  $('cdb').onclick = open; $('cdx').onclick = () => root.classList.remove('open');
+  $('cdb').onclick = open; $('cdx').onclick = () => window.openPanel('');
   $('cde').innerHTML = EMOJI.map((e) => `<button type="button">${e}</button>`).join('');
   $('cdj').onclick = () => $('cde').classList.toggle('show');
   $('cde').onclick = (e) => { if (e.target.tagName === 'BUTTON') { $('cdi').value += e.target.textContent; $('cdi').focus(); } };
@@ -54,7 +55,7 @@ export function initChat({ post, me, rid }) {
     const s = document.createElement('small'); s.textContent = mine ? 'You' : m.from; const sp = document.createElement('span'); sp.textContent = m.text;
     if (!mine) d.appendChild(s); d.appendChild(sp); const box = $('cdm'); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.appendChild(d);
     if (atEnd || mine) box.scrollTop = box.scrollHeight;
-    if (!mine && !quiet && !root.classList.contains('open')) { unread++; $('cdn').textContent = unread; $('cdn').hidden = false; }
+    if (!mine && !quiet && !root.classList.contains('open')) { unread++; if (rcn()) { rcn().textContent = unread; rcn().hidden = false; } }
   };
   let known = null;
   const note = (t) => { const d = document.createElement('div'); d.className = 'cs'; d.textContent = t; $('cdm').appendChild(d); };
@@ -106,5 +107,5 @@ export function initChat({ post, me, rid }) {
     else if (m.kind === 'bye') { drop(m.from); note(m.from + ' left the call'); }
   }
   window.addEventListener('beforeunload', () => { if (inCall) post('rtc', { kind: 'bye' }); });
-  return { onState, onChat, onRtc, open };
+  return { onState, onChat, onRtc, open, show: (v) => { if (v) open(); else root.classList.remove('open'); } };
 }
