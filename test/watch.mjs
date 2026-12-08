@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const B=process.env.BASE, AID=process.env.AID, KEY=process.env.KEY;
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const S=await (await br.createBrowserContext()).newPage(), T=await (await br.createBrowserContext()).newPage();
+await S.setViewport({width:1100,height:850}); await T.setViewport({width:1100,height:850});
+await S.goto(`${B}/a/${AID}`); await S.type('#nm','Mira'); await S.click('#st'); await S.waitForFunction(()=>location.search.includes('r=')&&document.querySelector('#flow .card'));
+const RID=new URL(S.url()).searchParams.get('r');
+const bad=await fetch(`${B}/api/room/${RID}/stream?watch=1`); console.log('watch without key ->',bad.status);
+await T.goto(`${B}/a/${AID}?r=${RID}&watch=1&key=${KEY}`); await T.waitForFunction(()=>document.querySelector('#flow .card'));
+await S.waitForSelector('.nxt button'); await S.click('.nxt button'); await new Promise(r=>setTimeout(r,900));
+const sa=await S.$$eval('#flow > section',e=>e.length), ta=await T.$$eval('#flow > section',e=>e.length);
+console.log('student sections',sa,'teacher sections',ta, sa===ta?'PASS':'FAIL');
+console.log('teacher bar:',await T.$eval('#me',e=>e.textContent), '| nxt visible:', await T.$$eval('.nxt',e=>e.filter(x=>getComputedStyle(x).display!=='none').length));
+await T.screenshot({path:'/tmp/shots/watch.png'});
+const st=await (await fetch(`${B}/api/room/${RID}/state`)).json(); console.log('members',st.members.map(m=>m.name).join(','));
+await br.close();

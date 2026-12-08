@@ -75,3 +75,6 @@ th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
 .reteach{border-left:4px solid #2456d6;background:#f3f6ff}
 #app{display:none}#app.on{display:grid}
 @media(max-width:860px){#app.on{display:block}.tabs{display:flex}.side{display:none;position:static;padding:10px 0}.side.show{display:block}.hidepane{display:none}.btools button{padding:6px 10px;font-size:14px}}
+
+body.watch .opt,body.watch .nxt,body.watch .btools,body.watch .gctl,body.watch .stk textarea,body.watch .stk .sh button,body.watch .bwrap canvas{pointer-events:none}
+body.watch .nxt{display:none}

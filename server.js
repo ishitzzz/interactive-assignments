@@ -110,11 +110,13 @@ const server = http.createServer(async (req, res) => {
       const name = String(u.searchParams.get('name') || '').trim().slice(0, 40);
       if (m[2] === 'state') return json(res, 200, viewOf(st));
       if (m[2] === 'stream') {
-        if (!name) return json(res, 400, { error: 'name' });
-        joinRoom(st, name); log(st.aid, name, 'start', null, { room: st.id, joined: true });
+        const watch = u.searchParams.get('watch');
+        if (watch && !authA(req, st.aid, u.searchParams.get('key'))) return json(res, 403, { error: 'only the teacher can watch' });
+        if (!name && !watch) return json(res, 400, { error: 'name' });
+        if (!watch) { joinRoom(st, name); log(st.aid, name, 'start', null, { room: st.id, joined: true }); }
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
         res.write('retry: 2000\n\n');
-        subscribe(st, name, res);
+        subscribe(st, watch ? '\u0000teacher' : name, res);
         const ka = setInterval(() => res.write(': k\n\n'), 20000); res.on('close', () => clearInterval(ka));
         return;
       }

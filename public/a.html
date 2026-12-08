@@ -17,15 +17,17 @@ const AID=location.pathname.split('/').pop(), $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
 const qs=new URLSearchParams(location.search);
-let me=localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
+const WATCH=qs.get('watch'), KEYQ=qs.get('key')||'';
+let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
 const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...b}),keepalive:true});
-const act=b=>post('act',b);
+const act=b=>WATCH?Promise.resolve({}):post('act',b);
 const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
 window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;const cur=S.blocks[S.idx];if(d.ia==='sim'){if(Date.now()-(window._ls||0)<400)return;window._ls=Date.now();ev('sim',cur?.bid,{k:d.k,v:d.v});}if(d.ia==='simerror')ev('simerror',cur?.bid,{m:d.m});});
 (async()=>{
   const r=await fetch('/api/assignments/'+AID); if(!r.ok){$('gate').innerHTML='<main><p class="sans">This assignment is not available.</p></main>';return;}
   const A=await r.json(); document.title=A.title;
   if(RID){const t=await fetch('/api/room/'+RID+'/state'); if(!t.ok){RID=null;localStorage.removeItem('ia-room-'+AID);}}
+  if(WATCH&&RID) return enter();
   if(me&&RID) return enter();
   const joining=!!RID;
   $('gate').innerHTML=`<main><h1>${esc(A.title)}</h1><p class="mute">${esc(A.summary)}</p><div class="card sans"><p style="margin-top:0">${joining?'You were invited to work on this together. Everyone in the room sees the same questions and board.':'Work alone, or invite a friend after you start.'}</p><label>Your name</label><input id="nm" autocomplete="name" value="${esc(me||'')}"><p><button id="st">${joining?'Join':'Start'}</button></p></div></main>`;
@@ -36,22 +38,23 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;con
 function enter(){
   history.replaceState(null,'','/a/'+AID+'?r='+RID);
   $('gate').style.display='none'; $('room').style.display='block'; $('app').classList.add('on');
-  $('me').innerHTML=`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span>`;
+  if(WATCH){document.body.classList.add('watch'); $('inv').style.display='none';}
+  $('me').innerHTML=WATCH?`<span class="chip on"><i></i>Watching live (read only)</span>`:`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span>`;
   $('inv').onclick=async()=>{const url=location.origin+'/a/'+AID+'?r='+RID; try{await navigator.clipboard.writeText(url);$('inv').textContent='Link copied';}catch{prompt('Copy this link',url);} setTimeout(()=>$('inv').textContent='Invite a friend',2500);};
   const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('show',w==='b');};
   $('tl').onclick=()=>pane('l'); $('tb').onclick=()=>pane('b');
-  board=mountBoard($('board'),me,b=>act(b),(x,y)=>post('cursor',{x,y}));
+  board=mountBoard($('board'),me,b=>act(b),(x,y)=>{if(!WATCH)post('cursor',{x,y});});
   connect();
 }
 function connect(){
-  es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}`);
+  es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}${WATCH?'&watch=1&key='+encodeURIComponent(KEYQ):''}`);
   es.addEventListener('state',e=>{S=JSON.parse(e.data);render();});
   es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));
 }
 const els=new Map(); let hintT={}, graphs={}, shownIdx=-1;
 function render(){
   $('head').innerHTML=`<h1>${esc(S.title)}</h1><p class="mute">${esc(S.summary)}</p>`;
-  $('mem').innerHTML=S.members.filter(m=>m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
+  $('mem').innerHTML=S.members.filter(m=>WATCH||m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
   $('mast').innerHTML=S.concepts.map(c=>`<div>${esc(c.name)}<div class="mb"><b style="width:${Math.round(c.mastery*100)}%"></b></div></div>`).join('');
   const total=S.blocks.length; $('prog').textContent=S.idx>=total?'Done':`Step ${S.idx+1} of ${total}`;
   board.update(S.board);
