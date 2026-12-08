@@ -34,7 +34,7 @@ export function mountBoard(root, me, send, cursor) {
       if (!n) {
         n = document.createElement('div'); n.className = 'stk'; n.dataset.id = s.id;
         n.innerHTML = `<div class="sh"><span></span><button title="Delete">x</button></div><textarea rows="3"></textarea>`;
-        const ta = n.querySelector('textarea'); let t; ta.oninput = () => { clearTimeout(t); t = setTimeout(() => send({ type: 'sticky', id: s.id, text: ta.value }), 350); };
+        const ta = n.querySelector('textarea'); let t; const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }; ta.oninput = () => { grow(); clearTimeout(t); t = setTimeout(() => send({ type: 'sticky', id: s.id, text: ta.value }), 350); };
         n.querySelector('button').onclick = () => send({ type: 'sticky', id: s.id, del: true });
         const sh = n.querySelector('.sh'); let drag = null;
         const mv = (e) => { if (!drag) return; const r = wrap.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; n.style.left = ((t.clientX - r.left - drag[0]) / r.width * 100) + '%'; n.style.top = ((t.clientY - r.top - drag[1]) / r.height * 100) + '%'; drag.moved = true; };
@@ -44,7 +44,7 @@ export function mountBoard(root, me, send, cursor) {
         lay.append(n);
       }
       n.style.left = (s.x / W * 100) + '%'; n.style.top = (s.y / H * 100) + '%'; n.style.borderTopColor = colorOf(s.by); n.querySelector('.sh span').textContent = s.by;
-      const ta = n.querySelector('textarea'); if (document.activeElement !== ta && ta.value !== s.text) ta.value = s.text;
+      const ta = n.querySelector('textarea'); if (document.activeElement !== ta && ta.value !== s.text) ta.value = s.text; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
     }
   }
   return { update(board) { strokes = board.strokes.slice(); stickies = board.stickies; redraw(); renderStickies(); }, cursor: showCursor };
