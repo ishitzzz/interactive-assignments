@@ -7,7 +7,7 @@
 <span class="mute" id="prog" style="margin-left:auto"></span></div><div class="pb"><i id="pbf"></i></div></div>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
-<main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div></main>
+<main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="pcbox"></div><div id="flow"></div></main>
 <aside class="side" id="side"><div id="board"></div><p class="mute sans" style="font-size:13px">Sim controls inside a simulation are not shared, graph sliders and answers are.</p></aside>
 </div>
 <script type="module">
@@ -21,6 +21,7 @@ const md=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$
 const qs=new URLSearchParams(location.search);
 const WATCH=qs.get('watch'), KEYQ=qs.get('key')||'';
 const frames=new WeakMap(), frameEls=new Map();
+let pcShown='',pcDismiss=new Set();
 let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
 const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...b}),keepalive:true});
 const act=b=>WATCH?Promise.resolve({}):post('act',b);
@@ -62,7 +63,15 @@ const els=new Map(); let hintT={}, graphs={}, shownIdx=-1;
 function render(){
   $('head').innerHTML=`<h1>${esc(S.title)}</h1><p class="mute">${esc(S.summary)}</p>`;
   $('mem').innerHTML=S.members.filter(m=>WATCH||m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
-  $('mast').innerHTML=S.concepts.map(c=>`<div>${esc(c.name)}<div class="mb"><b style="width:${Math.round(c.mastery*100)}%"></b></div></div>`).join('');
+  { const people=Object.keys(S.pm||{}); const who=WATCH?people:[me,...people.filter(x=>x!==me)];
+    const lvl=v=>v>=0.7?['Strong','ok']:v<0.4?['Needs work','bad']:['Getting there','mid'];
+    $('mast').innerHTML=S.concepts.map(c=>{ const mine=(S.pm&&S.pm[me]&&S.pm[me][c.id]); const v=WATCH||mine===undefined?c.mastery:mine; const [t,k]=lvl(v);
+      return `<div class="cm ${k}"><div class="cmt"><span>${esc(c.name)}</span><em>${t}</em></div><div class="mb"><b style="width:${Math.round(v*100)}%"></b></div>${who.filter(x=>x!==me||WATCH).map(x=>{const pv=S.pm[x]&&S.pm[x][c.id]; return pv===undefined?'':`<div class="cmp2"><span style="color:${colorOf(x)}">${esc(x)}</span><div class="mb"><b style="width:${Math.round(pv*100)}%;background:${colorOf(x)}"></b></div></div>`}).join('')}</div>`; }).join(''); }
+  { const mine=((S.pc||{})[me]||[]); const box=$('pcbox'); const it=mine.find(x=>!x.done)||mine.filter(x=>x.done&&!pcDismiss.has(x.qid)).slice(-1)[0];
+    const key=it?it.qid+(it.done?'d':'p'):'';
+    if(key!==pcShown){ pcShown=key; box.innerHTML='';
+      if(it&&!it.done&&it.q){ box.innerHTML=`<section class="card pc"><span class="tag">Quick check for you</span><p style="margin:.5em 0 .6em"><b>${esc(it.q.stem)}</b></p><div class="ob"></div></section>`; const ob=box.querySelector('.ob'); it.q.options.forEach((o,k)=>{const x=document.createElement('button'); x.className='opt'; x.textContent=o.text; x.onclick=()=>{ ob.querySelectorAll('button').forEach(b=>b.disabled=true); act({type:'pcanswer',qid:it.qid,option:k}); }; ob.append(x);}); }
+      else if(it&&it.done){ box.innerHTML=`<section class="card pc"><span class="tag">Quick check for you</span><div class="${it.feedback.correct?'good':'remedial'}" style="margin-top:10px">${it.feedback.correct?'<b>Correct. </b>'+esc(it.feedback.explanation||''):'<b class="t">'+esc(it.feedback.remedial?.title||'Not quite')+'</b>'+esc(it.feedback.remedial?.body||'')}</div><p><button class="ghost" id="pcok">Got it</button></p></section>`; box.querySelector('#pcok').onclick=()=>{pcDismiss.add(it.qid);pcShown='';box.innerHTML='';}; } } }
   const total=S.blocks.length; $('prog').textContent=S.idx>=total?'Done':`${S.idx+1} / ${total}`; $('pbf').style.width=Math.min(100,S.idx/total*100)+'%';
   board.update(S.board);
   const flow=$('flow'); const vis=S.blocks.slice(0,Math.min(S.idx+1,total));
