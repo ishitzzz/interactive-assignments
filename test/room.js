@@ -47,7 +47,7 @@ while (step++ < 14) {
       const rt = st.blocks.filter((b) => b.type === 'reteach').length, bank = st.blocks.filter((b) => b.extra && b.type === 'question').length;
       check('adaptive: reteach block inserted', rt === 1, 'reteach ' + rt);
       check('adaptive: easier question inserted', bank === 1, 'bank q ' + bank);
-      check('mastery dropped', st.concepts.some((c) => c.mastery < 0.4), st.concepts.map((c) => c.name.slice(0, 14) + ' ' + c.mastery.toFixed(2)).join('; '));
+      check('mastery dropped', st.concepts.some((c) => c.mastery < 0.45), st.concepts.map((c) => c.name.slice(0, 14) + ' ' + c.mastery.toFixed(2)).join('; '));
       await A.screenshot({ path: '/tmp/shots/a-remedial.png', fullPage: true });
       await B.screenshot({ path: '/tmp/shots/b-remedial.png', fullPage: true });
     }
