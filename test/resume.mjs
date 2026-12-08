@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const B=process.env.BASE, AID=process.env.AID;
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const p=await br.newPage(); await p.setViewport({width:390,height:800});
+await p.goto(`${B}/a/${AID}`); await p.type('#nm','Reload'); await p.click('#st'); await p.waitForFunction(()=>location.search.includes('r=')&&document.querySelector('#flow .card'));
+await p.waitForSelector('.nxt button'); await p.click('.nxt button'); await new Promise(r=>setTimeout(r,700));
+const n1=await p.$$eval('#flow > section',e=>e.length), url=p.url();
+await p.goto(`${B}/a/${AID}`); await p.waitForFunction(()=>document.querySelector('#flow .card'),{timeout:8000});
+await new Promise(r=>setTimeout(r,700)); const n2=await p.$$eval('#flow > section',e=>e.length);
+console.log('before reload',n1,'after reload (bare link)',n2,n1===n2?'PASS':'FAIL'); await br.close();
