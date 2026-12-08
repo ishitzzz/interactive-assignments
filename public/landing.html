@@ -1,14 +1,44 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AssignLoop: assignments that teach back</title><link rel="stylesheet" href="/style.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AssignLoop: assignments that teach back</title><link rel="stylesheet" href="/style.css">
+<style>
+.pv{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:34px 0 10px}
+.pv .card{margin:0}
+.mini{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);font-weight:500}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#e1e4ee}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;border:2px solid #fff;margin-left:-8px}
+.heat{display:grid;grid-template-columns:90px repeat(4,1fr);gap:6px;font-size:12px;align-items:center;margin-top:10px}
+.heat b{font-weight:600;color:var(--ink2)}.heat i{height:22px;border-radius:7px;display:block}
+.band{margin:60px 0 10px;padding:44px;border-radius:24px;background:linear-gradient(135deg,#1e1b4b,#4338ca 60%,#7c3aed);color:#fff;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center}
+.band h2{font-size:32px;letter-spacing:-1px;margin:0 0 10px;color:#fff}.band p{color:#d9d8ff;margin:0}
+.band .lb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 16px;font-size:14px}
+.band .lb div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12)}.band .lb div:last-child{border:0}
+@media(max-width:860px){.pv,.band{grid-template-columns:1fr}.band{padding:26px}}
+</style></head>
 <body><div class="nav" id="nav"></div>
 <div class="wrap">
-<div class="hero"><h1>Send one link. Students learn, practise and get unstuck. You see exactly where.</h1>
-<p>Describe a topic or paste your assignment. AssignLoop turns it into a shareable interactive lesson with live graphs, simulations and questions that adapt to each student. Two friends can work on it together.</p>
-<a class="btn" href="/signup">Create your first assignment</a> <a class="btn ghost" href="/login">Log in</a></div>
+<div class="hero"><span class="eyebrow">Interactive assignments</span>
+<h1>Assignments that <em>teach back</em>.</h1>
+<p>Describe a topic or paste your own questions. Get one shareable link with live visuals, concept-by-concept questions that adapt to each student, and a view of exactly who is stuck on what.</p>
+<a class="btn" href="/signup">Create an assignment</a> <a class="btn ghost" href="/login">Log in</a></div>
+
+<div class="pv">
+ <div class="card"><div class="mini"><div class="dots"><i></i><i></i><i></i></div>Student view, working with Ben</div>
+  <svg viewBox="0 0 400 190" style="width:100%;margin-top:12px;border-radius:12px;background:#fbfbfe;border:1px solid var(--line)"><g stroke="#e8eaf3"><path d="M0 40H400M0 95H400M0 150H400M80 0V190M160 0V190M240 0V190M320 0V190"/></g><path d="M40 8Q200 330 360 8" fill="none" stroke="#4f46e5" stroke-width="3.5"/><path d="M-10 36Q150 350 310 36" fill="none" stroke="#db2777" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="200" cy="158" r="7" fill="#4f46e5"/><circle cx="150" cy="158" r="7" fill="#db2777"/></svg>
+  <p style="margin:14px 0 8px;font-weight:600">Which change moves the vertex to the right?</p>
+  <div class="ob"><div class="opt" style="margin:6px 0">Increase k</div><div class="opt right" style="margin:6px 0">Increase h</div><div class="opt" style="margin:6px 0">Decrease h</div></div></div>
+ <div style="display:grid;gap:16px">
+  <div class="card"><b>Concept mastery</b><div class="heat"><b>Vertex</b><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#34d399"></i><i style="background:#a7f3d0"></i><b>Roots</b><i style="background:#fbbf24"></i><i style="background:#fcd34d"></i><i style="background:#f87171"></i><i style="background:#fde68a"></i><b>Symmetry</b><i style="background:#10b981"></i><i style="background:#6ee7b7"></i><i style="background:#10b981"></i><i style="background:#34d399"></i></div></div>
+  <div class="card"><b>Working together</b><p class="mute" style="margin:6px 0 10px;font-size:14px">Both students are checked, not just the one who clicks.</p><div style="display:flex;padding-left:8px"><span class="av" style="background:#4f46e5">A</span><span class="av" style="background:#db2777">B</span></div></div>
+ </div></div>
+
 <div class="grid3">
-<div class="feat"><h3>Adapts to the student</h3><p>Miss a concept and the next question gets easier, with an explanation aimed at that exact mistake and a video or article to learn it another way. Get it right and they skip ahead.</p></div>
-<div class="feat"><h3>Live graphs and simulations</h3><p>Graphs with sliders and simulations are generated for your topic, and you can change them by typing what you want.</p></div>
-<div class="feat"><h3>Work together</h3><p>A student shares the link with a friend and they solve it together on one shared page, like a whiteboard. You see who did what.</p></div>
+<div class="feat"><div class="ic">&#9678;</div><h3>Questions follow the concept</h3><p>Every question is tied to a concept. Miss it and the student gets a different explanation, a video, and an easier question. Nail it and they move on.</p></div>
+<div class="feat"><div class="ic">&#9654;</div><h3>Visuals for any subject</h3><p>Graphs, sorting and data structure walk-throughs, number lines, geometry and more, each chosen to fit the idea being taught.</p></div>
+<div class="feat"><div class="ic">&#9786;</div><h3>Learn together</h3><p>Share the link with a friend. You both see the same page, a shared whiteboard, and each other's progress.</p></div>
 </div>
-<h2>How it works</h2>
-<ol class="steps"><li>Sign up and describe the topic, or paste your own assignment text.</li><li>Check the lesson, edit the simulation if you like, and copy the link.</li><li>Students open the link on any phone or laptop. No account needed.</li><li>Your dashboard shows mastery per concept, who is stuck where, and which wrong ideas are most common.</li></ol>
+
+<div class="band"><div><h2>Race a friend. Beat the clock.</h2><p>Turn any assignment into a timed challenge, share the link, and see who finishes with the most concepts mastered.</p></div>
+<div class="lb"><div><span>1. Asha</span><b>92%  4:10</b></div><div><span>2. Ben</span><b>88%  5:02</b></div><div><span>3. Chen</span><b>71%  6:40</b></div></div></div>
+
+<h2 style="margin-top:50px;font-size:26px;letter-spacing:-.8px">How it works</h2>
+<ol class="steps"><li>Sign up and describe the topic, or paste your own assignment.</li><li>Review the lesson and copy the link.</li><li>Students open it on any phone or laptop. No account needed.</li><li>Your dashboard shows each concept, who is strong, and who is stuck.</li></ol>
 </div><div class="foot">AssignLoop</div><script src="/nav.js"></script></body></html>

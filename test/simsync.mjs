@@ -1,0 +1,24 @@
+import puppeteer from 'puppeteer-core';
+const B=process.env.BASE, AID=process.env.AID;
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const mk=async()=>{const p=await (await br.createBrowserContext()).newPage(); await p.setViewport({width:900,height:900}); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); return p;};
+const A=await mk(), Bp=await mk();
+await A.goto(`${B}/a/${AID}`); await A.waitForSelector('#nm'); await A.type('#nm','Asha'); await A.click('#st'); await A.waitForFunction(()=>location.search.includes('r=')&&document.querySelector('#flow .card'));
+const rid=new URL(A.url()).searchParams.get('r');
+await Bp.goto(`${B}/a/${AID}?r=${rid}`); await Bp.waitForSelector('#nm'); await Bp.type('#nm','Ben'); await Bp.click('#st'); await Bp.waitForFunction(()=>document.querySelector('#flow .card'));
+const go=async p=>{ for(let i=0;i<5&&!(await p.$('iframe.sim'));i++){ await p.waitForSelector('.nxt button:not(:disabled)'); await p.click('.nxt button'); await new Promise(r=>setTimeout(r,500)); } await p.waitForSelector('iframe.sim'); };
+await go(A); await Bp.waitForSelector('iframe.sim'); await new Promise(r=>setTimeout(r,1200));
+const fa=await (await A.$('iframe.sim')).contentFrame(), fb=await (await Bp.$('iframe.sim')).contentFrame();
+const read=f=>f.evaluate(()=>[...document.querySelectorAll('input[type=range]')].map(x=>x.value));
+console.log('before',await read(fa),await read(fb));
+await fa.evaluate(()=>{const s=document.querySelectorAll('input[type=range]'); const x=s[s.length-1]; x.value=String(Number(x.min)+(Number(x.max)-Number(x.min))*0.8); x.dispatchEvent(new Event('input',{bubbles:true}));});
+await new Promise(r=>setTimeout(r,1000));
+const a=await read(fa), b=await read(fb); console.log('after A',a,'B',b, JSON.stringify(a)===JSON.stringify(b)?'PASS A->B':'FAIL');
+await fb.evaluate(()=>{const x=document.querySelectorAll('input[type=range]')[0]; x.value=String(Number(x.min)+(Number(x.max)-Number(x.min))*0.9); x.dispatchEvent(new Event('input',{bubbles:true}));});
+await new Promise(r=>setTimeout(r,1000));
+const a2=await read(fa), b2=await read(fb); console.log('after B',a2,b2, JSON.stringify(a2)===JSON.stringify(b2)?'PASS B->A':'FAIL');
+// late joiner gets stored values
+const C=await mk(); await C.goto(`${B}/a/${AID}?r=${rid}`); await C.waitForSelector('#nm'); await C.type('#nm','Cy'); await C.click('#st'); await C.waitForFunction(()=>document.querySelector('#flow .card')); await go(C); await new Promise(r=>setTimeout(r,1500));
+const fc=await (await C.$('iframe.sim')).contentFrame(); const c=await read(fc); console.log('late joiner',c,JSON.stringify(c)===JSON.stringify(b2)?'PASS':'FAIL');
+await A.screenshot({path:'/tmp/shots/simsync-a.png'}); await Bp.screenshot({path:'/tmp/shots/simsync-b.png'});
+console.log('errs',[...A.errs,...Bp.errs,...C.errs].join('|')); await br.close();

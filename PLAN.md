@@ -15,3 +15,11 @@ Decisions (mine, no asks):
 - [x] 6 Design pass: landing, dashboard, student UI at 390px and desktop, screenshots
 - [x] 7 Tests: e2e in headless Chrome (teacher signup -> create -> two students in one room -> adaptive branch -> stats)
 - [~] 8 Hosting notes / deploy (free host, env vars), README
+
+## Round 2 (Ishit 8 Dec 11:58 PM voice): priorities in order
+- [~] A Design overhaul: new design system (Inter, indigo accent, cards, option badges), landing, room header with progress. Remaining: dashboard, new, teacher results, editor.
+- [ ] B Visualizations beyond physics: widget library (algorithm and data structure step-through, probability experiments, draggable geometry, fraction and number line, match and sort games) chosen by the model per concept, plus graph upgrades. Real runs on maths, CS, biology, chemistry, history.
+- [ ] C Concept-based questioning: concept checks per concept, mastery shown to student and teacher, class strengths and stuck lists, both partners checked in a room.
+- [ ] D Competition mode: timed attempts, share a challenge link, leaderboard.
+- [x] Sim sync between two students (verified both ways, plus late joiner).
+- [ ] E PDF upload (browser-side extraction), parked behind A-D.

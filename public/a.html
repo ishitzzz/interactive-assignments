@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assignment</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<div class="room" id="room" style="display:none"><div>
+<div class="room" id="room" style="display:none"><div><span class="rl">Assign<span style="color:var(--acc)">Loop</span></span>
 <span id="me"></span><span id="mem"></span>
 <button class="ghost" id="inv" style="padding:4px 12px;font-size:14px">Invite a friend</button>
 <span class="tabs"><button class="ghost" id="tl">Lesson</button><button class="ghost" id="tb">Shared board</button></span>
-<span class="mute" id="prog" style="margin-left:auto"></span></div></div>
+<span class="mute" id="prog" style="margin-left:auto"></span></div><div class="pb"><i id="pbf"></i></div></div>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div></main>
@@ -18,11 +18,14 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const md=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
 const qs=new URLSearchParams(location.search);
 const WATCH=qs.get('watch'), KEYQ=qs.get('key')||'';
+const frames=new WeakMap(), frameEls=new Map();
 let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
 const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...b}),keepalive:true});
 const act=b=>WATCH?Promise.resolve({}):post('act',b);
 const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
-window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;const cur=S.blocks[S.idx];if(d.ia==='sim'){if(Date.now()-(window._ls||0)<400)return;window._ls=Date.now();ev('sim',cur?.bid,{k:d.k,v:d.v});}if(d.ia==='simerror')ev('simerror',cur?.bid,{m:d.m});});
+window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
+  if(d.ia==='h'){const f=frames.get(e.source)&&frameEls.get(frames.get(e.source)); if(f) f.style.height=Math.min(820,Math.max(360,d.v+6))+'px'; return;}
+  if(d.ia==='ctl'||d.ia==='click'){const sim=frames.get(e.source); if(sim) act({type:'simctl',sim,kind:d.ia,i:d.i,v:d.v}); return;}const cur=S.blocks[S.idx];if(d.ia==='sim'){if(Date.now()-(window._ls||0)<400)return;window._ls=Date.now();ev('sim',cur?.bid,{k:d.k,v:d.v});}if(d.ia==='simerror')ev('simerror',cur?.bid,{m:d.m});});
 (async()=>{
   const r=await fetch('/api/assignments/'+AID); if(!r.ok){$('gate').innerHTML='<main><p class="sans">This assignment is not available.</p></main>';return;}
   const A=await r.json(); document.title=A.title;
@@ -49,6 +52,7 @@ function enter(){
 function connect(){
   es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}${WATCH?'&watch=1&key='+encodeURIComponent(KEYQ):''}`);
   es.addEventListener('state',e=>{S=JSON.parse(e.data);render();});
+  es.addEventListener('simev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const f=frameEls.get(d.sim); if(f&&f.contentWindow) f.contentWindow.postMessage(d.kind==='click'?{ia:'click',i:d.i}:{ia:'set',i:d.i,v:d.v},'*');});
   es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));
 }
 const els=new Map(); let hintT={}, graphs={}, shownIdx=-1;
@@ -56,7 +60,7 @@ function render(){
   $('head').innerHTML=`<h1>${esc(S.title)}</h1><p class="mute">${esc(S.summary)}</p>`;
   $('mem').innerHTML=S.members.filter(m=>WATCH||m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
   $('mast').innerHTML=S.concepts.map(c=>`<div>${esc(c.name)}<div class="mb"><b style="width:${Math.round(c.mastery*100)}%"></b></div></div>`).join('');
-  const total=S.blocks.length; $('prog').textContent=S.idx>=total?'Done':`Step ${S.idx+1} of ${total}`;
+  const total=S.blocks.length; $('prog').textContent=S.idx>=total?'Done':`${S.idx+1} / ${total}`; $('pbf').style.width=Math.min(100,S.idx/total*100)+'%';
   board.update(S.board);
   const flow=$('flow'); const vis=S.blocks.slice(0,Math.min(S.idx+1,total));
   const want=new Set(vis.map(b=>b.bid));
@@ -87,7 +91,8 @@ function paint(n,b,i){
     n.built=true;
     if(b.type==='text') el.innerHTML=`<h2 style="margin-top:0">${esc(b.heading)}</h2>${md(b.body)}`;
     else if(b.type==='reteach'){ el.classList.add('reteach'); el.innerHTML=`<span class="tag">Added for you</span><h2 style="margin-top:.4em">${esc(b.title)}</h2>${md(b.body)}${resHtml(b.resources,b.bid)}`; }
-    else if(b.type==='sim') el.innerHTML=`<h2 style="margin-top:0">${esc(b.title)}</h2><p class="sans mute" style="margin-top:0">${esc(b.explore_prompt)}</p><iframe class="sim" sandbox="allow-scripts" src="/api/sim/${AID}/${b.id}"></iframe>`;
+    else if(b.type==='sim'){ el.innerHTML=`<h2 style="margin-top:0">${esc(b.title)}</h2><p class="sans mute" style="margin-top:0">${esc(b.explore_prompt)}</p><iframe class="sim" sandbox="allow-scripts" src="/api/sim/${AID}/${b.id}"></iframe>`;
+    { const f=el.querySelector('iframe'); frames.set(f.contentWindow,b.bid); frameEls.set(b.bid,f); f.addEventListener('load',()=>{ const st=(S.simctl||{})[b.bid]||{}; for(const i in st) f.contentWindow.postMessage({ia:'set',i:Number(i),v:st[i]},'*'); }); }}
     else if(b.type==='graph'){ const g=mountGraph(el,b,S.controls[b.id],(p,v)=>act({type:'ctl',gid:b.id,p,v})); n.g=g; }
     else if(b.type==='question'){
       el.innerHTML=`<span class="tag">${esc(S.names[b.concept]||'Question')}${b.extra?' , practice':''}</span><p style="margin:.6em 0"><b>${esc(b.stem)}</b></p><div class="ob"></div><div class="fb"></div>`;
