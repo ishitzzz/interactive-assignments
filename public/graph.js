@@ -4,7 +4,7 @@ const colOf = (b, i) => (/^#[0-9a-f]{3,8}$/i.test(b.series[i]?.color || '') ? b.
 export function mountGraph(el, b, init, onChange) {
   const vals = {}; b.params.forEach((p) => (vals[p.name] = init?.[p.name] ?? p.value));
   const fns = b.series.map((s) => compile(s.expr, ['x', ...b.params.map((p) => p.name)]));
-  el.innerHTML = `<h2 style="margin-top:0">${esc(b.title)}</h2><canvas class="gcv" width="640" height="380"></canvas><div class="gleg sans"></div><div class="gctl sans"></div><p class="mute sans gcap">${esc(b.caption || '')}</p>`;
+  el.innerHTML = `<h2 style="margin-top:0">${esc(b.title)}</h2><canvas class="gcv" width="640" height="380" role="img" aria-label="Graph: ${esc(b.title)}. ${esc((b.series||[]).map(s=>s.label).join(', '))}"></canvas><div class="gleg sans"></div><div class="gctl sans"></div><p class="mute sans gcap">${esc(b.caption || '')}</p>`;
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), ctl = el.querySelector('.gctl');
   el.querySelector('.gleg').innerHTML = b.series.map((s, i) => `<span><i style="background:${colOf(b, i)}"></i>${esc(s.label)}</span>`).join('');
   const sl = {};

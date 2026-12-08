@@ -201,3 +201,5 @@ section.card{scroll-margin-top:84px}
 #gate h1{font-size:32px;font-weight:700}
 label{font-size:16px;font-weight:700;color:var(--ink)}
 #gate button#st{width:100%;min-height:44px;font-size:16px}
+#lesson{padding-bottom:140px}
+@media(max-width:700px){.room #inv{display:none}}
