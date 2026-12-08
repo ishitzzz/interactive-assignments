@@ -14,6 +14,8 @@ const PORT = Number(process.env.PORT || 3000);
 const PUB = new URL('./public/', import.meta.url).pathname;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
+const tries = new Map();
+const throttled = (k, max = 8, win = 600000) => { const n = Date.now(); const a = (tries.get(k) || []).filter((t) => n - t < win); a.push(n); tries.set(k, a); return a.length > max; };
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
 const body = (req) => new Promise((ok, no) => { let b = ''; req.on('data', (c) => { b += c; if (b.length > 1e6) req.destroy(); }); req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch (e) { no(e); } }); });
 const getRes = (aid, qid) => { const r = db.prepare('SELECT data FROM resources WHERE aid=? AND qid=?').get(aid, qid); return r ? JSON.parse(r.data).items : []; };
@@ -70,6 +72,7 @@ const server = http.createServer(async (req, res) => {
     let m;
     if (req.method === 'POST' && (p === '/api/signup' || p === '/api/login')) {
       const b = await body(req);
+      if (throttled(p + '|' + String(b.email || '').toLowerCase() + '|' + req.socket.remoteAddress)) return json(res, 429, { error: 'Too many attempts. Wait a few minutes.' });
       try {
         const uid = p === '/api/signup' ? signup(b.email, b.name, b.password) : login(b.email, b.password);
         res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': cookieFor(startSession(uid), req.headers['x-forwarded-proto'] === 'https') });
