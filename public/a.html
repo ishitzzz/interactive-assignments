@@ -2,13 +2,13 @@
 <body>
 <div class="room" id="room" style="display:none"><div><span class="rl">Assign<span style="color:var(--acc)">Loop</span></span>
 <span id="me"></span><span id="mem"></span>
-<button class="ghost" id="inv" style="padding:4px 12px;font-size:14px">Invite a friend</button>
+<button class="ghost" id="wbt" style="padding:4px 12px;font-size:14px">Whiteboard</button> <button class="ghost" id="inv" style="padding:4px 12px;font-size:14px">Invite a friend</button>
 <span class="tabs"><button class="ghost" id="tl">Lesson</button><button class="ghost" id="tb">Shared board</button></span>
 <span class="mute" id="prog" style="margin-left:auto"></span></div><div class="pb"><i id="pbf"></i></div></div>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div><div id="pcbox"></div></main>
-<aside class="side" id="side"><div id="board"></div><p class="mute sans" style="font-size:13px">In a simulation, each of you moves your own controls. Answers, graphs and the drawing board are shared.</p></aside>
+<aside class="side" id="side" hidden><div id="board"></div><p class="mute sans" style="font-size:13px">In a simulation, each of you moves your own controls. Answers, graphs and the drawing board are shared.</p></aside>
 </div>
 <script type="module">
 import { mountGraph } from '/graph.js';
@@ -56,13 +56,14 @@ function enter(){
   board=mountBoard($('board'),me,b=>act(b),(x,y)=>{if(!WATCH)post('cursor',{x,y});});
   connect();
 }
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='wbt'){ document.body.classList.toggle('wb'); } });
 function connect(){
   const fl=$('flow'); if(fl&&!fl.children.length){ fl.innerHTML='<div class="skl"></div><div class="skl s2"></div><div class="skl s3"></div>'; }
   let got=false; const bad=()=>{ if(got) return; const f=$('flow'); if(f) f.innerHTML='<section class="card sans"><b>Can\'t load the lesson.</b><p class="mute">The connection to the server failed.</p><button class="pri" id="rty">Retry</button></section>'; $('rty')&&($('rty').onclick=()=>{ try{es.close()}catch(e){} connect(); }); };
   setTimeout(bad,10000);
   es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}${WATCH?'&watch=1&key='+encodeURIComponent(KEYQ):''}`);
   es.onerror=()=>setTimeout(bad,2500);
-  es.addEventListener('state',e=>{got=true; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=JSON.parse(e.data); if(S.ch) clockOff=S.ch.now-Date.now(); render();});
+  es.addEventListener('state',e=>{got=true; $('side').hidden=false; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=JSON.parse(e.data); if(S.ch) clockOff=S.ch.now-Date.now(); render();});
   es.addEventListener('vizev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const w=vizs.get(d.bid); if(w) w.hold(()=>w.v.set(d.state));});
   es.addEventListener('simev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const f=frameEls.get(d.sim); if(f&&f.contentWindow) f.contentWindow.postMessage(d.kind==='click'?{ia:'click',i:d.i}:{ia:'set',i:d.i,v:d.v},'*');});
   es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));

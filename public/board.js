@@ -2,7 +2,7 @@ const W = 900, H = 560;
 const PAL = ['#2456d6', '#d6402f', '#1a8f55', '#8a4fd0', '#c77700', '#0b8aa8'];
 export const colorOf = (n) => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
 export function mountBoard(root, me, send, cursor) {
-  root.innerHTML = `<div class="btools sans"><button class="ghost" data-t="pen">Pen</button><button class="ghost" data-t="note">Sticky note</button><button class="ghost" data-t="clear">Clear drawing</button><span class="mute" id="bhint">Draw or add notes. Everyone in the room sees it live.</span></div><div class="bwrap"><canvas width="${W}" height="${H}"></canvas><div class="blay"></div></div>`;
+  root.innerHTML = `<div class="btools sans"><button class="ghost" data-t="pen">&#9998; Pen</button><button class="ghost" data-t="note">&#9636; Note</button><button class="ghost" data-t="clear">&#10005; Clear</button></div><div class="mute sans" id="bhint" style="font-size:13px;margin:-4px 0 8px">Draw or add notes. Everyone sees it live.</div><div class="bwrap"><canvas width="${W}" height="${H}"></canvas><div class="blay"></div></div>`;
   const cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), lay = root.querySelector('.blay'), wrap = root.querySelector('.bwrap');
   let tool = 'pen', strokes = [], cur = null, stickies = [];
   const setTool = (t) => { tool = t; root.querySelectorAll('.btools button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); };

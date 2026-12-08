@@ -156,3 +156,6 @@ body.watch .nxt{display:none}
 .stk{width:38%;min-width:170px}.stk textarea{font-size:16px;min-height:72px;overflow:hidden}
 textarea{field-sizing:content;min-height:3em;max-height:60vh;resize:vertical}
 .skl{height:84px;border-radius:14px;margin:0 0 14px;background:linear-gradient(90deg,#eceef6 25%,#f6f7fb 50%,#eceef6 75%);background-size:200% 100%;animation:skl 1.2s infinite}.skl.s2{height:140px}.skl.s3{height:60px;width:60%}@keyframes skl{to{background-position:-200% 0}}
+.btools{flex-wrap:nowrap}.btools button{padding:10px 14px;font-size:15px;white-space:nowrap;flex:1}
+@media(min-width:861px){body.wb .side{position:fixed;right:16px;top:64px;bottom:16px;width:min(820px,calc(100vw - 32px));z-index:30;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 30px 80px -20px rgba(20,24,60,.35);overflow:auto}}
+.side[hidden]{display:none!important}
