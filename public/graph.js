@@ -1,11 +1,12 @@
 import { compile } from '/expr.js';
 const COL = ['#2456d6', '#d6402f', '#1a8f55'];
+const colOf = (b, i) => (/^#[0-9a-f]{3,8}$/i.test(b.series[i]?.color || '') ? b.series[i].color : COL[i % 3]);
 export function mountGraph(el, b, init, onChange) {
   const vals = {}; b.params.forEach((p) => (vals[p.name] = init?.[p.name] ?? p.value));
   const fns = b.series.map((s) => compile(s.expr, ['x', ...b.params.map((p) => p.name)]));
   el.innerHTML = `<h2 style="margin-top:0">${esc(b.title)}</h2><canvas class="gcv" width="640" height="380"></canvas><div class="gleg sans"></div><div class="gctl sans"></div><p class="mute sans gcap">${esc(b.caption || '')}</p>`;
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), ctl = el.querySelector('.gctl');
-  el.querySelector('.gleg').innerHTML = b.series.map((s, i) => `<span><i style="background:${COL[i]}"></i>${esc(s.label)}</span>`).join('');
+  el.querySelector('.gleg').innerHTML = b.series.map((s, i) => `<span><i style="background:${colOf(b, i)}"></i>${esc(s.label)}</span>`).join('');
   const sl = {};
   b.params.forEach((p) => {
     const row = document.createElement('label'); row.className = 'grow';
@@ -17,29 +18,41 @@ export function mountGraph(el, b, init, onChange) {
   });
   function draw() {
     const W = cv.width, H = cv.height, L = 52, R = 14, T = 12, Bt = 42;
-    const X = (x) => L + (x - b.xmin) / (b.xmax - b.xmin) * (W - L - R), Y = (y) => H - Bt - (y - b.ymin) / (b.ymax - b.ymin) * (H - T - Bt);
+    let ymin = b.ymin, ymax = b.ymax, top = -Infinity, bot = Infinity;
+    fns.forEach((f) => { for (let k = 0; k <= 200; k++) { const y = f({ x: b.xmin + (b.xmax - b.xmin) * k / 200, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
+    if (Number.isFinite(top)) { if (b.yfit) { const pad = (top - Math.min(bot, 0) || 1) * 0.12; ymax = top + pad; ymin = Math.min(bot, 0) < 0 ? bot - pad : Math.min(0, ymin); } else if (top > ymax) ymax = top * 1.1; }
+    const X = (x) => L + (x - b.xmin) / (b.xmax - b.xmin) * (W - L - R), Y = (y) => H - Bt - (y - ymin) / (ymax - ymin) * (H - T - Bt);
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.font = '13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#667'; ctx.strokeStyle = '#e6e8ee'; ctx.lineWidth = 1;
-    const tx = nice(b.xmax - b.xmin), ty = nice(b.ymax - b.ymin);
+    const tx = nice(b.xmax - b.xmin), ty = nice(ymax - ymin);
     for (let x = Math.ceil(b.xmin / tx) * tx; x <= b.xmax + 1e-9; x += tx) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - Bt); ctx.stroke(); ctx.fillText(fmt(x), X(x), H - Bt + 16); }
     ctx.textAlign = 'right';
-    for (let y = Math.ceil(b.ymin / ty) * ty; y <= b.ymax + 1e-9; y += ty) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fmt(y), L - 6, Y(y) + 4); }
+    for (let y = Math.ceil(ymin / ty) * ty; y <= ymax + 1e-9; y += ty) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fmt(y), L - 6, Y(y) + 4); }
     ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 1.6;
     if (b.xmin <= 0 && b.xmax >= 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - Bt); ctx.stroke(); }
-    if (b.ymin <= 0 && b.ymax >= 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
+    if (ymin <= 0 && ymax >= 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
     ctx.fillStyle = '#1f2a44'; ctx.textAlign = 'center'; ctx.fillText(b.xlabel || 'x', (L + W - R) / 2, H - 8);
     ctx.save(); ctx.translate(14, (T + H - Bt) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(b.ylabel || 'y', 0, 0); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, W - L - R, H - T - Bt); ctx.clip();
     fns.forEach((f, i) => {
-      ctx.strokeStyle = COL[i]; ctx.lineWidth = 2.6; ctx.beginPath(); let pen = false, prev = null;
+      ctx.strokeStyle = colOf(b, i); ctx.lineWidth = 2.6; ctx.beginPath(); let pen = false, prev = null;
       for (let k = 0; k <= 400; k++) {
         const x = b.xmin + (b.xmax - b.xmin) * k / 400; const y = f({ x, ...vals });
-        if (!Number.isFinite(y) || (prev !== null && Math.abs(y - prev) > (b.ymax - b.ymin) * 3)) { pen = false; prev = null; continue; }
+        if (!Number.isFinite(y) || (prev !== null && Math.abs(y - prev) > (ymax - ymin) * 3)) { pen = false; prev = null; continue; }
         prev = y; pen ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); pen = true;
       }
       ctx.stroke();
     });
     ctx.restore();
+    (b.markers || []).forEach((m) => {
+      const si = Math.min(Math.max(0, m.series | 0), fns.length - 1), mx = Number(m.x); if (!(mx >= b.xmin && mx <= b.xmax)) return;
+      const my = fns[si]({ x: mx, ...vals }), c = m.color || colOf(b, si);
+      ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(X(mx), H - Bt); ctx.lineTo(X(mx), Number.isFinite(my) ? Y(my) : T); ctx.stroke(); ctx.setLineDash([]);
+      if (Number.isFinite(my)) { ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+      if (m.label) { ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c; ctx.fillText(String(m.label), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), (Number.isFinite(my) ? Y(my) : T + 14) - 10); }
+      ctx.restore();
+    });
   }
   draw();
   return { set(c) { if (!c) return; for (const k in c) if (sl[k] && document.activeElement !== sl[k].inp && vals[k] !== c[k]) { vals[k] = c[k]; sl[k].inp.value = c[k]; sl[k].out.textContent = fmt(c[k]); } draw(); } };
