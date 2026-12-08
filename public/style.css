@@ -155,3 +155,4 @@ body.watch .nxt{display:none}
 .btools{gap:10px;margin-bottom:14px}.btools button{padding:12px 20px;font-size:16px;font-weight:600;min-height:46px;border-radius:12px}
 .stk{width:38%;min-width:170px}.stk textarea{font-size:16px;min-height:72px;overflow:hidden}
 textarea{field-sizing:content;min-height:3em;max-height:60vh;resize:vertical}
+.skl{height:84px;border-radius:14px;margin:0 0 14px;background:linear-gradient(90deg,#eceef6 25%,#f6f7fb 50%,#eceef6 75%);background-size:200% 100%;animation:skl 1.2s infinite}.skl.s2{height:140px}.skl.s3{height:60px;width:60%}@keyframes skl{to{background-position:-200% 0}}
