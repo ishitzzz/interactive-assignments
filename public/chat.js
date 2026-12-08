@@ -52,7 +52,7 @@ export function initChat({ post, me, rid }) {
     if (seen.has(m.id)) return; seen.add(m.id);
     const d = document.createElement('div'); const mine = m.from === me();
     d.className = 'cxm' + (mine ? ' me' : '') + (m.bot ? ' bot' : '');
-    const s = document.createElement('small'); s.textContent = mine ? 'You' : m.from; const sp = document.createElement('span'); sp.textContent = m.text;
+    const s = document.createElement('small'); s.textContent = mine ? 'You' : (m.bot ? 'Helper (AI)' : m.from); const sp = document.createElement('span'); sp.textContent = m.text;
     if (!mine) d.appendChild(s); d.appendChild(sp); const box = $('cdm'); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.appendChild(d);
     if (atEnd || mine) box.scrollTop = box.scrollHeight;
     if (!mine && !quiet && !root.classList.contains('open')) { unread++; if (rcn()) { rcn().textContent = unread; rcn().hidden = false; } }

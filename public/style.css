@@ -257,3 +257,6 @@ body.wb #side.side{display:block}
 }
 #app.on{display:block}
 #wbx{font-size:0!important}#wbx:before,#wbx:after{font-size:16px}
+
+.dg{margin-top:12px}.dgb{font:700 14px Lato,system-ui,sans-serif;min-height:36px;padding:0 14px;background:#fff;color:#1865f2;border:1px solid #dcdee0;border-radius:4px;cursor:pointer}.dgb:hover{border-color:#1865f2}
+.simpler{margin-top:10px;background:#eef4ff;border:1px solid #c5d7fb;border-radius:8px;padding:12px 14px;font-size:16px;line-height:1.5}.simpler p{margin:.4em 0 0}

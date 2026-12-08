@@ -9,7 +9,7 @@ import { llmLog } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
-import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperReply } from './lib/room.js';
+import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperReply, explainSimpler, looksConfused } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -111,7 +111,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { room: st.id });
     }
     if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); return json(res, 200, r ? { id: r.id, key: r.key, email: r.email, password: r.password } : { error: 'no fixture' }); }
-    if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc)$/))) {
+    if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc|confused)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
       const name = String(u.searchParams.get('name') || '').trim().slice(0, 40);
       if (m[2] === 'state') { if (name && !u.searchParams.get('watch')) joinRoom(st, name); return json(res, 200, viewOf(st)); }
@@ -130,6 +130,14 @@ const server = http.createServer(async (req, res) => {
       const isT = (m[2] === 'chat' || m[2] === 'rtc') && b.key && authA(req, st.aid, String(b.key));
       if (isT) who = 'Teacher';
       if (!who || (!isT && !st.members[who])) return json(res, 403, { error: 'not in this room' });
+      if (m[2] === 'confused') {
+        const bid = String(b.bid || '').slice(0, 40); log(st.aid, who, 'confused', bid, {});
+        const say = (t) => { const r2 = { id: newId(4), from: 'Helper', text: t, ts: Date.now(), bot: true, kind: 'explain', to: who }; (st.chat ??= []).push(r2); if (st.chat.length > 200) st.chat.shift(); persistRoom(st); ephemeral(st, 'chat', r2); };
+        const first = (st.chat || []).filter((x) => x.kind === 'explain' && x.to === who && x.ts > Date.now() - 4000).length;
+        if (first) return json(res, 200, { ok: true, text: null });
+        try { const t = await explainSimpler(st, who, bid); say(t); return json(res, 200, { ok: true, text: t }); }
+        catch { const t = 'I could not write a simpler version just now. Try again in a moment.'; return json(res, 200, { ok: true, text: t, failed: true }); }
+      }
       if (m[2] === 'cursor') { ephemeral(st, 'cur', { name: who, x: b.x, y: b.y, tab: b.tab }); return json(res, 200, {}); }
       if (m[2] === 'rtc') { ephemeral(st, 'rtc', { from: who, to: b.to ? String(b.to).slice(0, 40) : null, kind: String(b.kind || '').slice(0, 12), data: b.data ?? null }); return json(res, 200, {}); }
       if (m[2] === 'chat') {
@@ -139,7 +147,7 @@ const server = http.createServer(async (req, res) => {
         const hm = text.match(/^@helper\b\s*(.*)$/is);
         if (hm) {
           json(res, 200, { ok: true });
-          helperReply(st, hm[1] || 'Help me with this lesson.').then((t) => { const r2 = { id: newId(4), from: 'Helper', text: t, ts: Date.now(), bot: true }; st.chat.push(r2); if (st.chat.length > 200) st.chat.shift(); persistRoom(st); ephemeral(st, 'chat', r2); }).catch(() => { const r2 = { id: newId(4), from: 'Helper', text: 'I could not answer just now. Try again in a moment.', ts: Date.now(), bot: true }; st.chat.push(r2); ephemeral(st, 'chat', r2); });
+          (looksConfused(hm[1] || '') ? explainSimpler(st, who, st.seq[st.idx], hm[1]) : helperReply(st, hm[1] || 'Help me with this lesson.')).then((t) => { const r2 = { id: newId(4), from: 'Helper', text: t, ts: Date.now(), bot: true }; st.chat.push(r2); if (st.chat.length > 200) st.chat.shift(); persistRoom(st); ephemeral(st, 'chat', r2); }).catch(() => { const r2 = { id: newId(4), from: 'Helper', text: 'I could not answer just now. Try again in a moment.', ts: Date.now(), bot: true }; st.chat.push(r2); ephemeral(st, 'chat', r2); });
           return;
         }
         return json(res, 200, { ok: true });

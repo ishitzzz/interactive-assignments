@@ -160,6 +160,9 @@ function paint(n,b,i){
   const el=n.el;
   if(!n.built){
     n.built=true;
+    if(!WATCH){ const dg=document.createElement('div'); dg.className='dg'; dg.innerHTML='<button type="button" class="dgb ghost">I don\'t get this</button><div class="dgo" aria-live="polite"></div>'; n.dg=dg; const btn=dg.querySelector('.dgb'), out=dg.querySelector('.dgo');
+      btn.onclick=async()=>{ btn.disabled=true; btn.textContent='Thinking of a simpler way...'; out.innerHTML=''; let r={}; try{ r=await (await post('confused',{bid:b.bid})).json(); }catch{} btn.disabled=false; btn.textContent='Still unclear? Ask again';
+        if(r&&r.text){ out.innerHTML='<div class="simpler"><span class="tag">Helper (AI): simpler version</span><p></p></div>'; out.querySelector('p').textContent=r.text; } else if(r&&r.text===null){ btn.textContent="I don't get this"; } else out.innerHTML='<div class="simpler"><p>I could not reach the helper. Try again in a moment.</p></div>'; }; }
     if(b.type==='text') el.innerHTML=`<h2 style="margin-top:0">${esc(b.heading)}</h2>${md(b.body)}`;
     else if(b.type==='reteach'){ el.classList.add('reteach'); el.innerHTML=`<span class="tag">Added for you</span><h2 style="margin-top:.4em">${esc(b.title)}</h2>${md(b.body)}${resHtml(b.resources,b.bid)}`; }
     else if(b.type==='sim'){ el.innerHTML=`<h2 style="margin-top:0">${esc(b.title)}</h2><p class="sans mute" style="margin-top:0">${esc(b.explore_prompt)}</p><iframe class="sim" sandbox="allow-scripts" src="/api/sim/${AID}/${b.id}"></iframe>`;
@@ -179,6 +182,7 @@ function paint(n,b,i){
     if(b.viz&&box.dataset.s!=='v'){ box.dataset.s='v'; box.innerHTML=`<h3 style="margin:.8em 0 .2em">${esc(b.viz.title)}</h3><p class="mute sans" style="margin:0 0 6px;font-size:14px">${esc(b.viz.caption||'')}</p>`; const host=document.createElement('div'); host.className='nt'; box.append(host); let mute=false,vz2; if(b.viz.kind==='graph'){ box.innerHTML=''; box._g=mountGraph(box,b.viz,S.controls[b.bid],(p,v)=>act({type:'ctl',gid:b.bid,p,v})); } else mountViz(host,b.viz.kind,b.viz.data,{changed(){ if(!mute&&vz2&&vz2.get) act({type:'viz',bid:b.bid,state:vz2.get()}); },result(){}}).then(v=>{vz2=v; vizs.set(b.bid,{v,hold:f=>{mute=true;try{f()}finally{mute=false}}}); const st=(S.viz||{})[b.bid]; if(st!==undefined&&st!==null) vizs.get(b.bid).hold(()=>v.set(st));}); }
     if(box._g) box._g.set(S.controls[b.bid]);
     if(!b.pending&&!b.viz&&box.dataset.s==='p'){ box.remove(); } }
+  if(n.dg&&el.lastElementChild!==n.dg) el.append(n.dg);
   if(b.type==='graph'&&n.g) n.g.set(S.controls[b.id]);
   if(b.type==='question'){
     const A=S.answers[b.bid]||{tries:[],feedback:[],correct:false}, fb=el.querySelector('.fb');
