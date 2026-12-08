@@ -211,7 +211,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true });
       }
       const lesson = JSON.parse(getA(m[1]).lesson);
-      return json(res, 200, lesson.blocks.filter((q) => q.type === 'question').map((q) => ({ qid: q.id, stem: q.stem, concept: q.concept, items: getRes(m[1], q.id) })));
+      return json(res, 200, lesson.concepts.map((c) => ({ qid: 'c:' + c.id, stem: c.name, concept: c.name, items: getRes(m[1], 'c:' + c.id) })));
     }
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (p === '/api/llm-log') return json(res, 200, llmLog.slice(-50));

@@ -14,14 +14,16 @@ async function load(keepV){
   sims=await r.json(); cur=cur||sims[0]?.sim_id; render(keepV);
 }
 function render(keepV){
-  const s=sims.find(x=>x.sim_id===cur); const last=s.versions.at(-1).v; viewV=keepV||last;
+  const s=sims.find(x=>x.sim_id===cur);
+  if(!s){ $('m').innerHTML=`<p class="sans mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Resources</h1><p class="sans mute">This assignment has graphs but no simulation. Students see these links when a concept needs a second explanation.</p><div class="card sans"><div id="res"></div></div>`; resources(); return; }
+  const last=s.versions.at(-1).v; viewV=keepV||last;
   $('m').innerHTML=`<p class="sans mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Edit: ${esc(s.title)}</h1>
   <div class="grid"><div><iframe class="sim" id="pv" sandbox="allow-scripts" style="height:560px"></iframe>
   <div class="card sans" style="margin-top:12px"><b>Versions</b> <span class="mute">(students see the published one)</span>
    ${s.versions.map(v=>`<div class="v"><span>v${v.v}</span><span class="mute" style="flex:1">${esc(v.note)}</span>${v.published?'<span class="pub">published</span>':`<button class="ghost" onclick="pub(${v.v})">Publish</button>`}<button class="ghost" onclick="viewVer(${v.v})">${viewV==v.v?'viewing':'View'}</button></div>`).join('')}</div></div>
   <div><div class="card sans"><b>Change it by describing what you want</b><textarea id="ins" rows="3" placeholder="e.g. add a friction slider, make the block bigger, show speed in km/h"></textarea><p><button id="ap">Apply change</button> <span id="st" class="mute"></span></p><p class="mute" style="font-size:13px;margin:0">Makes a new version you can check before publishing. It is tested in a real browser and repaired if it breaks (about 30-90 seconds).</p></div>
   <div class="card sans"><details><summary><b>Edit the code directly</b></summary><textarea class="code" id="code" spellcheck="false"></textarea><p><button id="sv">Save as new version</button> <span id="st2" class="mute"></span></p><p class="mute" style="font-size:13px;margin:0">The preview on the left updates as you type.</p></details></div>
-  <div class="card sans"><b>Resources linked to each question</b><div id="res"></div></div></div></div>`;
+  <div class="card sans"><b>Resources shown with each concept</b><div id="res"></div></div></div></div>`;
   $('ap').onclick=apply; $('sv').onclick=save; $('code').oninput=()=>{clearTimeout(window.t);window.t=setTimeout(()=>{$('pv').srcdoc=wrapLocal($('code').value)},500)};
   viewVer(viewV); resources();
 }
@@ -32,7 +34,7 @@ async function save(){ const r=await post(`/api/assignments/${AID}/sim/${cur}/sa
 async function pub(v){ await post(`/api/assignments/${AID}/sim/${cur}/publish`,{v}); await load(viewV); }
 async function resources(){
   const rs=await (await fetch(`/api/assignments/${AID}/resources?key=${encodeURIComponent(KEY||"")}`)).json();
-  $('res').innerHTML=rs.map((q,i)=>`<div style="margin:10px 0"><div class="mute" style="font-size:13px">Q${i+1}. ${esc(q.concept)}</div>${q.items.map(x=>`<div class="v"><span style="flex:1"><a href="${esc(x.url)}" target="_blank">${esc(x.title)}</a> <span class="mute">${esc(x.kind==='video'?x.duration+' ':'')}${esc(x.channel)}</span></span><button class="ghost" onclick="rm('${q.qid}','${esc(x.url)}')">Remove</button></div>`).join('')||'<span class="mute">none found</span>'}
+  $('res').innerHTML=rs.map((q,i)=>`<div style="margin:10px 0"><div class="mute" style="font-size:13px">${esc(q.concept)}</div>${q.items.map(x=>`<div class="v"><span style="flex:1"><a href="${esc(x.url)}" target="_blank">${esc(x.title)}</a> <span class="mute">${esc(x.kind==='video'?x.duration+' ':'')}${esc(x.channel)}</span></span><button class="ghost" onclick="rm('${q.qid}','${esc(x.url)}')">Remove</button></div>`).join('')||'<span class="mute">none found</span>'}
    <div class="v"><input id="u-${q.qid}" placeholder="Add a link (https://...)" style="flex:1"><button class="ghost" onclick="addl('${q.qid}')">Add</button></div></div>`).join('');
 }
 async function rm(qid,url){await post(`/api/assignments/${AID}/resources`,{qid,remove:url});resources();}
