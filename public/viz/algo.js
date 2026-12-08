@@ -115,7 +115,7 @@ export function mount(el, d, ctx) {
   const draw = () => {
     const f = frames[i]; const max = Math.max(...arr, 1);
     bars.replaceChildren(...f.a.map((v, k) => h('div', { class: 'vz-col' }, h('div', { class: 'vz-bar-fill m-' + (f.marks[k] || 'n'), style: `height:${Math.max(6, v / max * 100)}%` }), h('span', { class: 'vz-val' }, v), isSearch && f.marks[k] === 'cmp' ? h('span', { class: 'vz-ptr' }, '^') : null)));
-    note.textContent = f.note; stat.textContent = `Step ${i + 1} of ${frames.length}   Comparisons ${f.cmp}${isSearch ? '' : `   Moves ${f.swp}`}`;
+    note.textContent = f.note; stat.textContent = `Step ${i + 1} of ${frames.length} \u00b7 Comparisons ${f.cmp}${isSearch ? '' : ` \u00b7 Moves ${f.swp}`}`;
     prog.max = frames.length - 1; prog.value = i;
   };
   const stop = () => { clearInterval(timer); timer = null; playB.textContent = 'Play'; };

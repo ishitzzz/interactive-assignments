@@ -169,3 +169,8 @@ textarea{field-sizing:content;min-height:3em;max-height:60vh;resize:vertical}
 .vz-mb.ok,.vz-chip.ok{color:#0b6b43}
 .vz-mb.bad,.vz-chip.bad{border-color:#d6402f;background:#fdecea;color:#8c2418}
 .vz button,.vz-ctl button{min-height:44px}
+#wbd,#wbx{display:none}
+@media(min-width:861px){body.wb #wbd{display:block;position:fixed;inset:0;background:rgba(20,24,60,.25);z-index:29}body.wb #wbx{display:block;position:sticky;top:0;margin-left:auto;margin-bottom:8px;min-height:40px;padding:6px 16px}}
+.btools svg{vertical-align:-3px;margin-right:6px}
+svg text{font-size:max(11px,1em)}
+@media(max-width:520px){.vz svg{min-width:420px}.vz{overflow-x:auto}}
