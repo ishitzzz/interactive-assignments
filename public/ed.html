@@ -49,6 +49,8 @@ function card(b,i){
     if(b.type==='sim'){ const mk=(pin&&pin.marks||[]).map((m,k)=>`Box ${k+1} (fractions of the simulation width and height from the top left: x ${m.x.toFixed(2)}, y ${m.y.toFixed(2)}, w ${m.w.toFixed(2)}, h ${m.h.toFixed(2)})${m.note?': '+m.note:''}`).join('\n'); const e=await post(`/api/assignments/${AID}/sim/${b.id}/edit`,{instruction:(ins||'Improve the marked parts.')+(mk?'\nThe teacher drew these boxes on the simulation:\n'+mk:'')}); r=e.error?e:{block:{...b,_v:e.v},problems:e.problems}; }
     else r=await post(`/api/assignments/${AID}/block/${b.id}/improve`,{instruction:ins||'Improve the parts I marked.',pin}); btn.disabled=false;
     if(r.error){msg.textContent=r.error+' Your request and marks are kept. Press Improve to retry.';return;} msg.textContent='';
+    const so=o=>Array.isArray(o)?o.map(so):(o&&typeof o==='object'?Object.keys(o).sort().reduce((a,k)=>k==='_v'?a:{...a,[k]:so(o[k])},{}):o); const canon=o=>JSON.stringify(so(o));
+    if(b.type!=='sim'&&canon(r.block)===canon(b)){ msg.textContent='Nothing to change: the suggestion is the same as the current block.'; return; }
     const res=$('.res',el); res.innerHTML=`<div class="cmp"><div><h5>Before</h5><div class="a"></div></div><div><h5>Suggested</h5><div class="b"></div></div></div><div class="ask"><button data-a="ok">Use the suggestion</button><button class="ghost" data-a="no">Keep the original</button></div>`;
     preview($('.a',res),b); preview($('.b',res),r.block);
     $('[data-a=no]',res).onclick=()=>{res.innerHTML='';};

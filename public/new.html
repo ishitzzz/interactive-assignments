@@ -27,17 +27,23 @@ $('f').onsubmit=async e=>{
   const r=await fetch('/api/assignments',{method:'POST',body:JSON.stringify({topic:$('topic').value,level:$('level').value,board:$('board').value,language:$('language').value||'English',notes:$('notes').value,source:$('source').value})});
   const {id,teacher_key,error}=await r.json(); if(r.status===401){location.href='/login';return;}
   if(error){alert(/key|env|OPENROUTER/i.test(error)?'We could not start building right now. Please try again in a minute.':error);$('go').disabled=false;return;}
-  $('st').style.display='block'; const t0=Date.now();
+  $('st').style.display='block'; const t0=Date.now(); let stopped=false;
+  const fail=msg=>{ if(stopped) return; stopped=true; $('st').innerHTML='<b>'+msg+'</b> Your inputs are kept, so you can press the button again.'; $('go').textContent='Try again'; $('go').disabled=false; };
   const poll=async()=>{
-    const s=await (await fetch(`/api/assignments/${id}/status`)).json();
+    if(stopped) return;
+    if(Date.now()-t0>300000){ fail('Generation failed, try again.'); return; }
+    let s;
+    try{ const r=await fetch(`/api/assignments/${id}/status`); if(r.status===404){ fail('Generation failed, try again.'); return; } s=await r.json(); }
+    catch(e){ setTimeout(poll,2500); return; }
     if(s.status==='ready'){
       $('st').style.display='none'; $('out').style.display='block';
       const o=location.origin;
       $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a></p>`;
       return;
     }
-    if(s.status==='failed'){ $('st').innerHTML='<b>'+(s.error||'We could not build this one right now. Please try again in a minute.')+'</b> Your inputs are kept, so you can press the button again.'; $('go').textContent='Try again'; $('go').disabled=false; return; }
-    $('st').innerHTML=`${s.progress||'Working'}... <span class="mute">${Math.round((Date.now()-t0)/1000)}s</span>`;
+    if(s.status==='failed'){ fail(s.error||'We could not build this one right now. Please try again in a minute.'); return; }
+    $('st').innerHTML=`${s.progress||'Working'}... <span class="mute">${Math.round((Date.now()-t0)/1000)}s</span> <button type="button" id="cn" class="ghost sm" style="margin-left:10px">Cancel</button>`;
+    $('cn').onclick=()=>{ stopped=true; $('st').innerHTML='<b>Cancelled.</b> Your inputs are kept, so you can press the button again.'; $('go').disabled=false; };
     setTimeout(poll,2000);
   };
   poll();
