@@ -2,11 +2,12 @@ import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from './lib/db.js';
-import { generateLesson, buildSim, wrapSim, editSim } from './lib/generate.js';
+import { generateLesson, generateBank, buildSim, wrapSim, editSim } from './lib/generate.js';
 import { findResources } from './lib/resources.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog } from './lib/llm.js';
 import { summarize } from './lib/results.js';
+import { createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -33,10 +34,14 @@ async function runGeneration(id, input) {
       db.prepare('INSERT OR REPLACE INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,1,?,?,?)').run(id, b.id, html, 'Generated', Date.now());
       setP(`Built ${++done} of ${sims.length} simulations`);
     }));
-    setP('Finding resources for each question');
-    await Promise.all(lesson.blocks.filter((b) => b.type === 'question').map(async (q) => {
-      const r = await findResources(q.concept || q.stem, { title: lesson.title, level: input.level });
-      db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, q.id, JSON.stringify(r));
+    setP('Writing extra practice questions for students who need them');
+    lesson.bank = await generateBank(lesson);
+    setP('Finding resources for each concept');
+    const cname = (c) => lesson.concepts.find((x) => x.id === c)?.name || c;
+    await Promise.all(lesson.concepts.map(async (c) => {
+      const r = await findResources(c.name, { title: lesson.title, level: input.level });
+      db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, 'c:' + c.id, JSON.stringify(r));
+      for (const q of lesson.blocks.filter((b) => b.type === 'question' && b.concept === c.id)) db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, q.id, JSON.stringify(r));
     }));
     db.prepare("UPDATE assignments SET status='ready', lesson=?, progress='Ready' WHERE id=?").run(JSON.stringify(lesson), id);
   } catch (e) {
@@ -84,12 +89,37 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/assignments') {
       const b = await body(req);
       const me = userFrom(req); if (!me) return json(res, 401, { error: 'Log in to create assignments' });
-      if (!b.topic?.trim() || !b.level?.trim()) return json(res, 400, { error: 'topic and level are required' });
+      if (!(b.topic?.trim() || b.source?.trim()) || !b.level?.trim()) return json(res, 400, { error: 'topic and level are required' });
       const id = newId(4), key = newId(8);
       db.prepare("INSERT INTO assignments(id,teacher_key,topic,level,board,language,status,created_at,progress,owner_id) VALUES(?,?,?,?,?,?,'generating',?,?,?)")
-        .run(id, key, b.topic.trim(), b.level.trim(), (b.board || '').trim(), (b.language || 'English').trim(), Date.now(), 'Starting', me.id);
-      runGeneration(id, { topic: b.topic.trim(), level: b.level.trim(), board: b.board, language: b.language || 'English', notes: b.notes });
+        .run(id, key, (b.topic || '').trim() || String(b.source).trim().slice(0, 60), b.level.trim(), (b.board || '').trim(), (b.language || 'English').trim(), Date.now(), 'Starting', me.id);
+      runGeneration(id, { source: String(b.source || '').slice(0, 20000), topic: (b.topic || '').trim(), level: b.level.trim(), board: b.board, language: b.language || 'English', notes: b.notes });
       return json(res, 200, { id, teacher_key: key });
+    }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/room$/))) {
+      const b = await body(req); const name = String(b.name || '').trim().slice(0, 40);
+      if (!name || !getA(m[1]) || getA(m[1]).status !== 'ready') return json(res, 400, { error: 'name required / assignment not ready' });
+      const st = createRoom(m[1]); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
+      return json(res, 200, { room: st.id });
+    }
+    if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor)$/))) {
+      const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
+      const name = String(u.searchParams.get('name') || '').trim().slice(0, 40);
+      if (m[2] === 'state') return json(res, 200, viewOf(st));
+      if (m[2] === 'stream') {
+        if (!name) return json(res, 400, { error: 'name' });
+        joinRoom(st, name); log(st.aid, name, 'start', null, { room: st.id, joined: true });
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+        res.write('retry: 2000\n\n');
+        subscribe(st, name, res);
+        const ka = setInterval(() => res.write(': k\n\n'), 20000); res.on('close', () => clearInterval(ka));
+        return;
+      }
+      const b = await body(req); const who = String(b.name || '').trim().slice(0, 40);
+      if (!who || !st.members[who]) return json(res, 403, { error: 'not in this room' });
+      if (m[2] === 'cursor') { ephemeral(st, 'cur', { name: who, x: b.x, y: b.y, tab: b.tab }); return json(res, 200, {}); }
+      const r = roomAct(st, who, b, (type, block, data) => log(st.aid, who, type, block, data));
+      return json(res, r.error ? 400 : 200, r);
     }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/status$/))) {
       const r = getA(m[1]); if (!r) return json(res, 404, { error: 'not found' });
@@ -108,7 +138,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/event') {
       const b = await body(req);
       const r = getA(b.aid); if (!r || !b.student) return json(res, 400, { error: 'bad event' });
-      if (!['start', 'block_view', 'sim', 'simerror', 'hint', 'complete', 'remedial_read', 'resource_click'].includes(b.type)) return json(res, 400, { error: 'bad type' });
+      if (!['start', 'block_view', 'sim', 'simerror', 'hint', 'complete', 'remedial_read', 'resource_click', 'adapt'].includes(b.type)) return json(res, 400, { error: 'bad type' });
       log(b.aid, String(b.student).slice(0, 60), b.type, b.block, b.data);
       return json(res, 200, { ok: true });
     }

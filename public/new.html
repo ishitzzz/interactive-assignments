@@ -3,9 +3,11 @@
 <p class="sans mute" style="margin:0">Interactive assignments</p>
 <h1>One link that teaches, tests, and shows you where each student went wrong.</h1>
 <form id="f" class="card">
-<label>Topic</label><input id="topic" required placeholder="e.g. Projectile motion, Fractions, Photosynthesis">
+<label>Topic (or leave blank and paste or upload your own assignment below)</label><input id="topic" placeholder="e.g. Projectile motion, Fractions, Photosynthesis">
 <label>Student level</label><input id="level" required placeholder="e.g. Class 11, Grade 6, first-year B.Tech">
 <label>Board or syllabus (optional)</label><input id="board" placeholder="e.g. CBSE, Maharashtra State Board, IGCSE">
+<label>Your own assignment text (optional)</label><textarea id="source" rows="5" placeholder="Paste questions or notes here, or upload a .txt or .md file"></textarea>
+<input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" style="margin-top:6px">
 <label>Language</label><input id="language" value="English">
 <label>Anything specific for this class (optional)</label><textarea id="notes" rows="2" placeholder="e.g. they confuse speed and velocity"></textarea>
 <p><button id="go">Create assignment</button></p>
@@ -15,9 +17,10 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
+$('file').onchange=async()=>{const f=$('file').files[0]; if(f) $('source').value=(await f.text()).slice(0,20000);};
 $('f').onsubmit=async e=>{
-  e.preventDefault(); $('go').disabled=true;
-  const r=await fetch('/api/assignments',{method:'POST',body:JSON.stringify({topic:$('topic').value,level:$('level').value,board:$('board').value,language:$('language').value,notes:$('notes').value})});
+  e.preventDefault(); if(!$('topic').value.trim()&&!$('source').value.trim()){alert('Add a topic or your own assignment text');return;} $('go').disabled=true;
+  const r=await fetch('/api/assignments',{method:'POST',body:JSON.stringify({topic:$('topic').value,level:$('level').value,board:$('board').value,language:$('language').value,notes:$('notes').value,source:$('source').value})});
   const {id,teacher_key,error}=await r.json(); if(r.status===401){location.href='/login';return;}
   if(error){alert(error);$('go').disabled=false;return;}
   $('st').style.display='block'; const t0=Date.now();

@@ -1,76 +1,111 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assignment</title><link rel="stylesheet" href="/style.css"></head>
-<body><div class="bar" id="bar" style="display:none"><div class="sans" style="max-width:720px;margin:0 auto;padding:0 18px"><span id="barl"></span><i id="barf" style="width:0"></i></div></div>
-<main id="m"><p class="mute sans">Loading...</p></main>
-<script>
-const AID=location.pathname.split('/').pop();
-const $=id=>document.getElementById(id);
+<body>
+<div class="room" id="room" style="display:none"><div>
+<span id="me"></span><span id="mem"></span>
+<button class="ghost" id="inv" style="padding:4px 12px;font-size:14px">Invite a friend</button>
+<span class="tabs"><button class="ghost" id="tl">Lesson</button><button class="ghost" id="tb">Shared board</button></span>
+<span class="mute" id="prog" style="margin-left:auto"></span></div></div>
+<div id="gate"><main><p class="mute sans">Loading...</p></main></div>
+<div class="split" id="app" style="display:none">
+<main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div></main>
+<aside class="side" id="side"><div id="board"></div><p class="mute sans" style="font-size:13px">Sim controls inside a simulation are not shared, graph sliders and answers are.</p></aside>
+</div>
+<script type="module">
+import { mountGraph } from '/graph.js';
+import { mountBoard, colorOf } from '/board.js';
+const AID=location.pathname.split('/').pop(), $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
-let A,student,idx=0,simBlock=null,lastSim=0;
-const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student,type,block,data}),keepalive:true});
-window.addEventListener('message',e=>{
-  const d=e.data; if(!d||!d.ia) return;
-  if(d.ia==='sim'){ const n=Date.now(); if(n-lastSim<400) return; lastSim=n; ev('sim',simBlock,{k:d.k,v:d.v}); }
-  if(d.ia==='simerror') ev('simerror',simBlock,{m:d.m});
-});
+const qs=new URLSearchParams(location.search);
+let me=localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
+const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...b}),keepalive:true});
+const act=b=>post('act',b);
+const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
+window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;const cur=S.blocks[S.idx];if(d.ia==='sim'){if(Date.now()-(window._ls||0)<400)return;window._ls=Date.now();ev('sim',cur?.bid,{k:d.k,v:d.v});}if(d.ia==='simerror')ev('simerror',cur?.bid,{m:d.m});});
 (async()=>{
-  const r=await fetch('/api/assignments/'+AID); if(!r.ok){$('m').innerHTML='<p class="sans">This assignment is not available.</p>';return;}
-  A=await r.json(); document.title=A.title;
-  student=localStorage.getItem('ia-name-'+AID);
-  if(student) return begin(true);
-  $('m').innerHTML=`<h1>${esc(A.title)}</h1><p class="mute">${esc(A.summary)}</p><div class="card sans"><label>Your name</label><input id="nm" autocomplete="name"><p><button id="st">Start</button></p></div>`;
-  $('st').onclick=()=>{const v=$('nm').value.trim(); if(!v) return; student=v; localStorage.setItem('ia-name-'+AID,v); begin(false);};
+  const r=await fetch('/api/assignments/'+AID); if(!r.ok){$('gate').innerHTML='<main><p class="sans">This assignment is not available.</p></main>';return;}
+  const A=await r.json(); document.title=A.title;
+  if(RID){const t=await fetch('/api/room/'+RID+'/state'); if(!t.ok){RID=null;localStorage.removeItem('ia-room-'+AID);}}
+  if(me&&RID) return enter();
+  const joining=!!RID;
+  $('gate').innerHTML=`<main><h1>${esc(A.title)}</h1><p class="mute">${esc(A.summary)}</p><div class="card sans"><p style="margin-top:0">${joining?'You were invited to work on this together. Everyone in the room sees the same questions and board.':'Work alone, or invite a friend after you start.'}</p><label>Your name</label><input id="nm" autocomplete="name" value="${esc(me||'')}"><p><button id="st">${joining?'Join':'Start'}</button></p></div></main>`;
+  $('st').onclick=async()=>{const v=$('nm').value.trim(); if(!v) return; me=v; localStorage.setItem('ia-name',v);
+    if(!RID){const j=await (await fetch(`/api/assignments/${AID}/room`,{method:'POST',body:JSON.stringify({name:v})})).json(); RID=j.room;}
+    localStorage.setItem('ia-room-'+AID,RID); history.replaceState(null,'','/a/'+AID+'?r='+RID); enter();};
 })();
-function begin(resumed){
-  ev('start',null,{resumed});
-  $('m').innerHTML=`<h1>${esc(A.title)}</h1><p class="mute">${esc(A.summary)}</p><div id="flow"></div>`;
-  $('bar').style.display='block'; idx=0; show();
+function enter(){
+  history.replaceState(null,'','/a/'+AID+'?r='+RID);
+  $('gate').style.display='none'; $('room').style.display='block'; $('app').style.display='grid';
+  $('me').innerHTML=`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span>`;
+  $('inv').onclick=async()=>{const url=location.origin+'/a/'+AID+'?r='+RID; try{await navigator.clipboard.writeText(url);$('inv').textContent='Link copied';}catch{prompt('Copy this link',url);} setTimeout(()=>$('inv').textContent='Invite a friend',2500);};
+  const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('hidepane',w!=='b');};
+  $('tl').onclick=()=>pane('l'); $('tb').onclick=()=>pane('b');
+  board=mountBoard($('board'),me,b=>act(b),(x,y)=>post('cursor',{x,y}));
+  connect();
 }
-function progress(){ $('barl').textContent=`Step ${Math.min(idx+1,A.blocks.length)} of ${A.blocks.length}`; $('barf').style.width=(idx/A.blocks.length*100)+'%'; }
-function nextBtn(label,cb){ const b=document.createElement('button'); b.textContent=label; b.onclick=()=>{b.remove();cb();}; const w=document.createElement('p'); w.append(b); $('flow').append(w); b.scrollIntoView({block:'nearest'}); return b; }
-function show(){
-  progress();
-  if(idx>=A.blocks.length){ return finish(); }
-  const b=A.blocks[idx]; ev('block_view',b.id||('text'+idx),{type:b.type});
-  const el=document.createElement('section'); el.className='card'; $('flow').append(el);
-  const advance=()=>{idx++;show();};
-  if(b.type==='text'){
-    el.innerHTML=`<h2 style="margin-top:0">${esc(b.heading)}</h2>${md(b.body)}`; nextBtn('Continue',advance);
-  } else if(b.type==='sim'){
-    simBlock=b.id;
-    el.innerHTML=`<h2 style="margin-top:0">${esc(b.title)}</h2><p class="sans mute" style="margin-top:0">${esc(b.explore_prompt)}</p><iframe class="sim" sandbox="allow-scripts" src="/api/sim/${AID}/${b.id}"></iframe>`;
-    nextBtn('I have tried it, continue',advance);
-  } else { question(el,b,advance); }
-  el.scrollIntoView({behavior:'smooth',block:'start'});
+function connect(){
+  es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}`);
+  es.addEventListener('state',e=>{S=JSON.parse(e.data);render();});
+  es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));
 }
-function question(el,b,advance){
-  let t0=Date.now(),done=false,hintShown=false,tries=0;
-  el.innerHTML=`<span class="tag">${esc(b.concept||'Question')}</span><p style="margin:.6em 0"><b>${esc(b.stem)}</b></p><div id="o-${b.id}"></div><div id="x-${b.id}"></div>`;
-  const box=el.querySelector('#o-'+b.id), extra=el.querySelector('#x-'+b.id);
-  b.options.forEach((o,i)=>{
-    const btn=document.createElement('button'); btn.className='opt'; btn.textContent=o.text; box.append(btn);
-    btn.onclick=async()=>{
-      if(done) return; btn.disabled=true; tries++;
-      const r=await (await fetch('/api/answer',{method:'POST',body:JSON.stringify({aid:AID,student,qid:b.id,option:i,ms:Date.now()-t0})})).json();
-      t0=Date.now();
-      if(r.correct){ done=true; clearTimeout(timer); btn.classList.add('right'); box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
-        extra.insertAdjacentHTML('beforeend',`<div class="good"><b>Correct.</b> ${esc(r.explanation)}</div>`); nextBtn('Continue',advance);
-      } else { btn.classList.add('wrong');
-        extra.insertAdjacentHTML('beforeend',`<div class="remedial"><b class="t">${esc(r.remedial.title)}</b>${esc(r.remedial.body)}${resHtml(r.resources,b.id)}</div>`);
-        ev('remedial_read',b.id,{option:i}); extra.lastElementChild.scrollIntoView({block:'nearest'}); }
-    };
+const els=new Map(); let hintT={}, graphs={}, shownIdx=-1;
+function render(){
+  $('head').innerHTML=`<h1>${esc(S.title)}</h1><p class="mute">${esc(S.summary)}</p>`;
+  $('mem').innerHTML=S.members.filter(m=>m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
+  $('mast').innerHTML=S.concepts.map(c=>`<div>${esc(c.name)}<div class="mb"><b style="width:${Math.round(c.mastery*100)}%"></b></div></div>`).join('');
+  const total=S.blocks.length; $('prog').textContent=S.idx>=total?'Done':`Step ${S.idx+1} of ${total}`;
+  board.update(S.board);
+  const flow=$('flow'); const vis=S.blocks.slice(0,Math.min(S.idx+1,total));
+  const want=new Set(vis.map(b=>b.bid));
+  for(const [id,n] of els) if(!want.has(id)){n.el.remove();els.delete(id);}
+  let prev=null;
+  vis.forEach((b,i)=>{
+    let n=els.get(b.bid);
+    if(!n){ n={el:document.createElement('section'),b,built:false}; n.el.className='card'; els.set(b.bid,n); }
+    if(prev) prev.after(n.el); else flow.prepend(n.el);
+    prev=n.el;
+    paint(n,b,i);
   });
-  const timer=setTimeout(()=>{ if(done||hintShown) return; hintShown=true; ev('hint',b.id,{after:b.hint_after_seconds});
-    fetch(`/api/resources/${AID}/${b.id}`).then(r=>r.json()).then(rs=>extra.insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}${resHtml(rs,b.id)}</div>`));
-  }, b.hint_after_seconds*1000);
+  let fin=$('fin');
+  if(S.idx>=total){ if(!fin){fin=document.createElement('section');fin.id='fin';fin.className='card';fin.innerHTML=`<h2 style="margin-top:0">Finished.</h2><p>Your teacher can see how each of you did.</p>`; flow.append(fin); fin.scrollIntoView({behavior:'smooth'});} }
+  else if(fin) fin.remove();
+  if(S.idx!==shownIdx){shownIdx=S.idx; const cur=els.get(S.blocks[S.idx]?.bid); if(cur) setTimeout(()=>cur.el.scrollIntoView({behavior:'smooth',block:'start'}),50);}
 }
-function resHtml(rs,qid){
+function nextBtn(n,b,i,enabled){
+  let w=n.el.querySelector('.nxt'); const isCur=i===S.idx;
+  if(!isCur||!enabled){ if(w) w.remove(); return; }
+  if(w) return;
+  w=document.createElement('p'); w.className='nxt'; w.innerHTML=`<button>${b.type==='sim'?'I have tried it, continue':'Continue'}</button>`;
+  w.firstChild.onclick=()=>{w.firstChild.disabled=true;act({type:'next'});}; n.el.append(w);
+}
+function paint(n,b,i){
+  const el=n.el;
+  if(!n.built){
+    n.built=true;
+    if(b.type==='text') el.innerHTML=`<h2 style="margin-top:0">${esc(b.heading)}</h2>${md(b.body)}`;
+    else if(b.type==='reteach'){ el.classList.add('reteach'); el.innerHTML=`<span class="tag">Added for you</span><h2 style="margin-top:.4em">${esc(b.title)}</h2>${md(b.body)}${resHtml(b.resources,b.bid)}`; }
+    else if(b.type==='sim') el.innerHTML=`<h2 style="margin-top:0">${esc(b.title)}</h2><p class="sans mute" style="margin-top:0">${esc(b.explore_prompt)}</p><iframe class="sim" sandbox="allow-scripts" src="/api/sim/${AID}/${b.id}"></iframe>`;
+    else if(b.type==='graph'){ const g=mountGraph(el,b,S.controls[b.id],(p,v)=>act({type:'ctl',gid:b.id,p,v})); n.g=g; }
+    else if(b.type==='question'){
+      el.innerHTML=`<span class="tag">${esc(S.names[b.concept]||'Question')}${b.extra?' , practice':''}</span><p style="margin:.6em 0"><b>${esc(b.stem)}</b></p><div class="ob"></div><div class="fb"></div>`;
+      const box=el.querySelector('.ob'); n.opts=b.options.map((o,k)=>{const x=document.createElement('button');x.className='opt';x.textContent=o.text;x.onclick=()=>{x.disabled=true;act({type:'answer',qid:b.bid,option:k,ms:Date.now()-(n.t0||Date.now())}).then(r=>{if(!r.ok)x.disabled=false;});};box.append(x);return x;});
+      n.t0=Date.now(); n.fbN=0;
+      if(i===S.idx) hintT[b.bid]=setTimeout(()=>{ if(S.answers[b.bid]?.correct||n.hint) return; n.hint=true; ev('hint',b.bid,{}); el.querySelector('.fb').insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}</div>`);},b.hint_after_seconds*1000);
+    }
+  }
+  if(b.type==='graph'&&n.g) n.g.set(S.controls[b.id]);
+  if(b.type==='question'){
+    const A=S.answers[b.bid]||{tries:[],feedback:[],correct:false}, fb=el.querySelector('.fb');
+    n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!t&&t.correct); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct; if(t&&S.members.length>1) x.title='Chosen by '+t.by;});
+    while(n.fbN<A.feedback.length){const f=A.feedback[n.fbN++];
+      fb.insertAdjacentHTML('beforeend',f.correct?`<div class="good"><b>${S.members.length>1?esc(f.by)+' got it. ':'Correct. '}</b>${esc(f.explanation)}</div>`:`<div class="remedial"><b class="t">${esc(f.remedial.title)}</b>${esc(f.remedial.body)}</div>`);
+      if(!f.correct) ev('remedial_read',b.bid,{option:f.option}); }
+    nextBtn(n,b,i,A.correct);
+  } else nextBtn(n,b,i,true);
+}
+function resHtml(rs,bid){
   if(!rs||!rs.length) return '';
-  return '<div style="margin-top:8px"><b>Learn it another way</b><ul style="margin:4px 0;padding-left:20px">'+rs.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener" onclick="ev('resource_click','${qid}',{url:this.href})">${esc(x.title)}</a> <span class="mute">${x.kind==='video'?'video, '+esc(x.duration)+', ':''}${esc(x.channel)}</span></li>`).join('')+'</ul></div>';
+  return '<div style="margin-top:8px"><b>Learn it another way</b><ul style="margin:4px 0;padding-left:20px">'+rs.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener" data-u="${esc(x.url)}" data-b="${esc(bid)}">${esc(x.title)}</a> <span class="mute">${x.kind==='video'?'video, '+esc(x.duration)+', ':''}${esc(x.channel)}</span></li>`).join('')+'</ul></div>';
 }
-function finish(){
-  $('barf').style.width='100%'; $('barl').textContent='Done'; ev('complete');
-  const el=document.createElement('section'); el.className='card'; $('flow').append(el);
-  el.innerHTML=`<h2 style="margin-top:0">Finished, ${esc(student)}.</h2><p>Your teacher can now see how you did on each question.</p>`;
-}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-u]'); if(a) ev('resource_click',a.dataset.b,{url:a.dataset.u});});
 </script></body></html>

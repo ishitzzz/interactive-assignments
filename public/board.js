@@ -1,0 +1,51 @@
+const W = 900, H = 560;
+const PAL = ['#2456d6', '#d6402f', '#1a8f55', '#8a4fd0', '#c77700', '#0b8aa8'];
+export const colorOf = (n) => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
+export function mountBoard(root, me, send, cursor) {
+  root.innerHTML = `<div class="btools sans"><button class="ghost" data-t="pen">Pen</button><button class="ghost" data-t="note">Sticky note</button><button class="ghost" data-t="clear">Clear drawing</button><span class="mute" id="bhint">Draw or add notes. Everyone in the room sees it live.</span></div><div class="bwrap"><canvas width="${W}" height="${H}"></canvas><div class="blay"></div></div>`;
+  const cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), lay = root.querySelector('.blay'), wrap = root.querySelector('.bwrap');
+  let tool = 'pen', strokes = [], cur = null, stickies = [];
+  const setTool = (t) => { tool = t; root.querySelectorAll('.btools button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); };
+  setTool('pen');
+  root.querySelectorAll('.btools button').forEach((b) => (b.onclick = () => { if (b.dataset.t === 'clear') { if (confirm('Clear the drawing for everyone?')) send({ type: 'clear' }); } else if (b.dataset.t === 'note') { send({ type: 'sticky', x: 40 + Math.random() * 300, y: 40 + Math.random() * 200, text: '' }); setTool('pen'); } else setTool(b.dataset.t); }));
+  const pos = (e) => { const r = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [(t.clientX - r.left) * W / r.width, (t.clientY - r.top) * H / r.height]; };
+  let lastC = 0;
+  const down = (e) => { e.preventDefault(); cur = { by: me, c: colorOf(me), pts: [pos(e)] }; };
+  const move = (e) => { const p = pos(e); const n = Date.now(); if (n - lastC > 70) { lastC = n; cursor(p[0], p[1]); } if (!cur) return; e.preventDefault(); cur.pts.push(p); redraw(); };
+  const up = () => { if (cur && cur.pts.length > 1) send({ type: 'stroke', c: cur.c, pts: cur.pts }); strokes.push(cur); cur = null; };
+  cv.addEventListener('mousedown', down); cv.addEventListener('mousemove', move); window.addEventListener('mouseup', () => cur && up());
+  cv.addEventListener('touchstart', down, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', () => cur && up());
+  function redraw() {
+    ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    for (const s of [...strokes, ...(cur ? [cur] : [])]) { if (!s) continue; ctx.strokeStyle = s.c; ctx.beginPath(); s.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); }
+  }
+  const cursors = {};
+  function showCursor(c) {
+    if (c.name === me) return; let d = cursors[c.name];
+    if (!d) { d = cursors[c.name] = document.createElement('div'); d.className = 'ccur'; d.innerHTML = `<i style="background:${colorOf(c.name)}"></i><span style="background:${colorOf(c.name)}">${c.name.replace(/[<>&]/g, '')}</span>`; lay.append(d); }
+    d.style.left = (c.x / W * 100) + '%'; d.style.top = (c.y / H * 100) + '%'; d.style.display = 'block';
+    clearTimeout(d._t); d._t = setTimeout(() => (d.style.display = 'none'), 4000);
+  }
+  function renderStickies() {
+    const ids = new Set(stickies.map((s) => s.id));
+    lay.querySelectorAll('.stk').forEach((n) => { if (!ids.has(n.dataset.id)) n.remove(); });
+    for (const s of stickies) {
+      let n = lay.querySelector(`.stk[data-id="${s.id}"]`);
+      if (!n) {
+        n = document.createElement('div'); n.className = 'stk'; n.dataset.id = s.id;
+        n.innerHTML = `<div class="sh"><span></span><button title="Delete">x</button></div><textarea rows="3"></textarea>`;
+        const ta = n.querySelector('textarea'); let t; ta.oninput = () => { clearTimeout(t); t = setTimeout(() => send({ type: 'sticky', id: s.id, text: ta.value }), 350); };
+        n.querySelector('button').onclick = () => send({ type: 'sticky', id: s.id, del: true });
+        const sh = n.querySelector('.sh'); let drag = null;
+        const mv = (e) => { if (!drag) return; const r = wrap.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; n.style.left = ((t.clientX - r.left - drag[0]) / r.width * 100) + '%'; n.style.top = ((t.clientY - r.top - drag[1]) / r.height * 100) + '%'; drag.moved = true; };
+        const end = () => { if (!drag) return; const r = wrap.getBoundingClientRect(); const x = parseFloat(n.style.left) / 100 * W, y = parseFloat(n.style.top) / 100 * H; drag = null; send({ type: 'sticky', id: s.id, x, y }); };
+        sh.addEventListener('mousedown', (e) => { const r = n.getBoundingClientRect(); drag = [e.clientX - r.left, e.clientY - r.top]; }); window.addEventListener('mousemove', mv); window.addEventListener('mouseup', end);
+        sh.addEventListener('touchstart', (e) => { const r = n.getBoundingClientRect(); drag = [e.touches[0].clientX - r.left, e.touches[0].clientY - r.top]; }, { passive: true }); window.addEventListener('touchmove', mv, { passive: true }); window.addEventListener('touchend', end);
+        lay.append(n);
+      }
+      n.style.left = (s.x / W * 100) + '%'; n.style.top = (s.y / H * 100) + '%'; n.style.borderTopColor = colorOf(s.by); n.querySelector('.sh span').textContent = s.by;
+      const ta = n.querySelector('textarea'); if (document.activeElement !== ta && ta.value !== s.text) ta.value = s.text;
+    }
+  }
+  return { update(board) { strokes = board.strokes.slice(); stickies = board.stickies; redraw(); renderStickies(); }, cursor: showCursor };
+}
