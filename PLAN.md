@@ -23,3 +23,10 @@ Decisions (mine, no asks):
 - [ ] D Competition mode: timed attempts, share a challenge link, leaderboard.
 - [x] Sim sync between two students (verified both ways, plus late joiner).
 - [ ] E PDF upload (browser-side extraction), parked behind A-D.
+
+Queue from 12:37 AM
+- [ ] Verify teacher and student annotation (pen, sticky) in headless Chrome, screenshot new toolbar
+- [ ] Chat dock: text and emoji (SSE room), GIF (free source feasibility), WebRTC voice (two browsers, STUN only), AI helper in chat
+- [ ] Fix on-the-fly graph axis scaling
+- [ ] Restyle dashboard and new pages
+- [ ] Apply tester findings relayed by main
