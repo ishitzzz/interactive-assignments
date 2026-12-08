@@ -1,7 +1,7 @@
 import { db, newId } from '../lib/db.js';
 import { generateLesson, generateBank } from '../lib/generate.js';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-const f = '/tmp/lesson2b.json';
+const f = process.env.LESSON || '/tmp/lesson2b.json';
 let l;
 if (existsSync(f)) l = JSON.parse(readFileSync(f));
 else { l = existsSync('/tmp/lesson2.json') ? JSON.parse(readFileSync('/tmp/lesson2.json')) : await generateLesson({ topic: 'Straight line graphs y = mx + c', level: 'Class 9', board: 'CBSE' }); l.bank = await generateBank(l); writeFileSync(f, JSON.stringify(l)); }

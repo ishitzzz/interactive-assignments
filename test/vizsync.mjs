@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+const B=process.env.BASE, AID=process.env.AID;
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const mk=async()=>{const p=await (await br.createBrowserContext()).newPage(); await p.setViewport({width:900,height:1000}); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text())}); return p;};
+const A=await mk(), Bp=await mk(); const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await A.goto(`${B}/a/${AID}`); await A.waitForSelector('#nm'); await A.type('#nm','Asha'); await A.click('#st'); await A.waitForFunction(()=>location.search.includes('r=')&&document.querySelector('#flow .card'));
+const rid=new URL(A.url()).searchParams.get('r');
+await Bp.goto(`${B}/a/${AID}?r=${rid}`); await Bp.waitForSelector('#nm'); await Bp.type('#nm','Ben'); await Bp.click('#st'); await Bp.waitForFunction(()=>document.querySelector('#flow .card'));
+for(let i=0;i<3&&!(await A.$('.vz'));i++){ await A.waitForSelector('.nxt button:not(:disabled)'); await A.click('.nxt button'); await sl(500); }
+await A.waitForSelector('.vz'); await Bp.waitForSelector('.vz'); await sl(800);
+const step=p=>p.evaluate(()=>document.querySelector('.vz .vz-stat').textContent);
+console.log('before',await step(A),'|',await step(Bp));
+await A.evaluate(()=>{const b=[...document.querySelectorAll('.vz button')].find(x=>x.textContent==='Next'); b.click();b.click();b.click();});
+await sl(1200);
+const a=await step(A), b=await step(Bp); console.log('after A',a,'| B',b, a===b?'PASS A->B':'FAIL');
+await Bp.evaluate(()=>{[...document.querySelectorAll('.vz button')].find(x=>x.textContent==='Back').click();}); await sl(1200);
+const a2=await step(A), b2=await step(Bp); console.log('after B back',a2,'| B',b2, a2===b2?'PASS B->A':'FAIL');
+const C=await mk(); await C.goto(`${B}/a/${AID}?r=${rid}`); await C.waitForSelector('#nm'); await C.type('#nm','Cy'); await C.click('#st'); await C.waitForFunction(()=>document.querySelector('#flow .card')); await C.waitForSelector('.vz .vz-stat'); await sl(800);
+const c=await step(C); console.log('late',c,c===b2?'PASS':'FAIL');
+await A.screenshot({path:'/tmp/shots/vizsync-a.png'});
+console.log('errs',[...A.errs,...Bp.errs,...C.errs].join('|')); await br.close();
