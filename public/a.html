@@ -124,6 +124,11 @@ function paint(n,b,i){
       if(i===S.idx) hintT[b.bid]=setTimeout(()=>{ if(S.answers[b.bid]?.correct||n.hint) return; n.hint=true; ev('hint',b.bid,{}); el.querySelector('.fb').insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}</div>`);},b.hint_after_seconds*1000);
     }
   }
+  if(b.type==='reteach'){ let box=el.querySelector('.otf'); if(!box){ box=document.createElement('div'); box.className='otf'; el.append(box); }
+    if(b.pending&&!box.dataset.s){ box.dataset.s='p'; box.innerHTML='<p class="mute sans" style="font-size:14px">Building a picture for this idea...</p>'; }
+    if(b.viz&&box.dataset.s!=='v'){ box.dataset.s='v'; box.innerHTML=`<h3 style="margin:.8em 0 .2em">${esc(b.viz.title)}</h3><p class="mute sans" style="margin:0 0 6px;font-size:14px">${esc(b.viz.caption||'')}</p>`; const host=document.createElement('div'); host.className='nt'; box.append(host); let mute=false,vz2; if(b.viz.kind==='graph'){ box.innerHTML=''; box._g=mountGraph(box,b.viz,S.controls[b.bid],(p,v)=>act({type:'ctl',gid:b.bid,p,v})); } else mountViz(host,b.viz.kind,b.viz.data,{changed(){ if(!mute&&vz2&&vz2.get) act({type:'viz',bid:b.bid,state:vz2.get()}); },result(){}}).then(v=>{vz2=v; vizs.set(b.bid,{v,hold:f=>{mute=true;try{f()}finally{mute=false}}}); const st=(S.viz||{})[b.bid]; if(st!==undefined&&st!==null) vizs.get(b.bid).hold(()=>v.set(st));}); }
+    if(box._g) box._g.set(S.controls[b.bid]);
+    if(!b.pending&&!b.viz&&box.dataset.s==='p'){ box.remove(); } }
   if(b.type==='graph'&&n.g) n.g.set(S.controls[b.id]);
   if(b.type==='question'){
     const A=S.answers[b.bid]||{tries:[],feedback:[],correct:false}, fb=el.querySelector('.fb');
