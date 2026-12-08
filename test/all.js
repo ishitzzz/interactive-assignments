@@ -6,6 +6,7 @@ const seed = execFileSync('node', ['test/seed.js'], { env, encoding: 'utf8', tim
 const aid = seed.match(/ID (\w+)/)[1];
 const srv = spawn('node', ['server.js'], { env, stdio: 'inherit' });
 await new Promise((r) => setTimeout(r, 1500));
+execFileSync('node', ['test/options.js'], { stdio: 'inherit' });
 let code = 1;
 try { execFileSync('node', ['test/room.js'], { env: { ...env, AID: aid }, stdio: 'inherit', timeout: 120000 }); code = 0; } catch {}
 srv.kill(); process.exit(code);
