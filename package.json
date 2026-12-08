@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js", "test": "node test/e2e.js" },
+  "scripts": { "start": "node server.js", "test": "node test/all.js" },
   "engines": { "node": ">=22.5" },
   "optionalDependencies": { "puppeteer-core": "^23.0.0" }
 }

@@ -13,29 +13,23 @@ Node 22.5+ (uses built-in `node:sqlite`). No runtime dependencies.
 
 ## Flow
 
-- `/` teacher creates an assignment, gets a student link `/a/<id>` and a private results link `/t/<id>?key=...`
-- Student link: name, then step by step. Wrong answers are checked on the server; the correct option is never sent to the browser.
-- Simulations run in a sandboxed iframe with a strict CSP and report control changes to the teacher's view.
+- `/` landing page, `/signup` and `/login` for teachers, `/dashboard` lists their assignments with student counts, `/new` creates one from a topic or pasted/uploaded .txt/.md text.
+- The student link `/a/<id>` needs no account. A student starts a room, can copy an invite link (`?r=<room>`), and a friend who opens it joins the same room: shared step, answers, graph sliders, a drawing board with sticky notes, live cursors and presence.
+- Lessons have text, live graph blocks (sliders, safe expression parser, no eval), generated simulations and questions. Each concept has a different re-explanation, and a pool of easier and harder practice questions.
+- Adaptive: mastery per concept per room. A wrong answer adds a different explanation with resources and an easier question. A first-try correct answer with high mastery swaps a repeat question for a harder one.
+- `/t/<id>` results: understanding per concept, pairs vs solo, rooms, who got stuck where, common wrong ideas, resources opened. `/e/<id>` edits simulations and resources.
+- Correct answers are only checked on the server.
 
 ## Models
 
-Free OpenRouter models, tried in order (`IA_MODELS` overrides). Every fallback is logged to the server console and `/api/llm-log`.
+Free OpenRouter models only, tried in order (`IA_MODELS` overrides). Every fallback is logged.
 
 ## Test
 
     npm i && npm test
 
-Runs the real server, generates a real lesson with the real model, plays it as a student in headless Chrome and screenshots the teacher page.
+Generates a real lesson with the real model, then drives two students in one room in headless Chrome (desktop and 390px) and checks sync, adaptation, board and the end of the lesson.
 
-## v0.2: teacher sim editing and resources
+## Environment
 
-- `/e/<id>?key=...` (link on the results page): preview the simulation, describe a change in words ("add a friction slider"), get a new version that is tested in headless Chrome and repaired if it breaks, then Publish it to students. Every version is kept; any old one can be republished. There is also a code box with a live preview that saves as a new version.
-- Resources: for each question the app finds videos (YouTube Data API, same API-first pattern as playlist-forge: search, then durations and views, 2-25 min only, rotating `YOUTUBE_API_KEY`, `YOUTUBE_API_KEY_2`...) plus a Wikipedia article (keyless fallback, logged when no YouTube key). Shown on a wrong answer and with the stuck hint. Teachers can remove or add links in the editor page; the results page lists which resources students opened.
-
-## Status (v0.1)
-
-Works end to end on two real topics (Newton's second law, photosynthesis) with free OpenRouter models. Generated sims are run in headless Chrome at creation time and sent back to the model for repair if they throw errors, never move, or never report. If Chrome is missing the sim ships unverified and the server logs it.
-
-Not built yet: hosting, teacher login (results are behind an unguessable key link), editing a generated lesson, a second question-variant after a wrong answer, export of results.
-
-Screenshots in `docs/`.
+`OPENROUTER_API_KEY`, `YOUTUBE_API_KEY` (optional, Wikipedia is the fallback), `PORT`, `IA_DB` (sqlite path, put it on a persistent disk).
