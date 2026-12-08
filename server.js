@@ -111,16 +111,16 @@ const server = http.createServer(async (req, res) => {
     if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
       const name = String(u.searchParams.get('name') || '').trim().slice(0, 40);
-      if (m[2] === 'state') return json(res, 200, viewOf(st));
+      if (m[2] === 'state') { if (name && !u.searchParams.get('watch')) joinRoom(st, name); return json(res, 200, viewOf(st)); }
       if (m[2] === 'stream') {
         const watch = u.searchParams.get('watch');
         if (watch && !authA(req, st.aid, u.searchParams.get('key'))) return json(res, 403, { error: 'only the teacher can watch' });
         if (!name && !watch) return json(res, 400, { error: 'name' });
         if (!watch) { joinRoom(st, name); log(st.aid, name, 'start', null, { room: st.id, joined: true }); }
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
-        res.write('retry: 2000\n\n');
+        res.write('retry: 2000\n' + ': ' + ' '.repeat(2048) + '\n\n');
         subscribe(st, watch ? '\u0000teacher' : name, res);
-        const ka = setInterval(() => res.write(': k\n\n'), 20000); res.on('close', () => clearInterval(ka));
+        const ka = setInterval(() => res.write(': k\n\n'), 12000); res.on('close', () => clearInterval(ka));
         return;
       }
       const b = await body(req); const who = String(b.name || '').trim().slice(0, 40);

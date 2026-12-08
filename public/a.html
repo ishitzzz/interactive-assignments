@@ -62,6 +62,9 @@ function connect(){
   let got=false; const bad=()=>{ if(got) return; const f=$('flow'); if(f) f.innerHTML='<section class="card sans"><b>Can\'t load the lesson.</b><p class="mute">The connection to the server failed.</p><button class="pri" id="rty">Retry</button></section>'; $('rty')&&($('rty').onclick=()=>{ try{es.close()}catch(e){} connect(); }); };
   setTimeout(bad,10000);
   es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}${WATCH?'&watch=1&key='+encodeURIComponent(KEYQ):''}`);
+  const apply=d=>{ got=true; $('side').hidden=false; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=d; if(S.ch) clockOff=S.ch.now-Date.now(); render(); };
+  const pollState=async()=>{ if(es&&es.readyState===1) return; try{ const r=await fetch('/api/room/'+RID+'/state?name='+encodeURIComponent(me)+(WATCH?'&watch=1':'')); if(r.ok) apply(await r.json()); }catch(e){} };
+  pollState(); clearInterval(window._pt); window._pt=setInterval(pollState,3000);
   es.onerror=()=>setTimeout(bad,2500);
   es.addEventListener('state',e=>{got=true; $('side').hidden=false; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=JSON.parse(e.data); if(S.ch) clockOff=S.ch.now-Date.now(); render();});
   es.addEventListener('vizev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const w=vizs.get(d.bid); if(w) w.hold(()=>w.v.set(d.state));});
