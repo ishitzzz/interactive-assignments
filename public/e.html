@@ -9,13 +9,13 @@ const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify({key:KEY,...b})}).t
 const SHIM="<script>window.report=function(){};<\/script>";
 let sims=[],cur=null,viewV=null;
 async function load(keepV){
-  const r=await fetch(`/api/assignments/${AID}/sims?key=${encodeURIComponent(KEY)}`);
+  const r=await fetch(`/api/assignments/${AID}/sims?key=${encodeURIComponent(KEY||"")}`);
   if(!r.ok){$('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
   sims=await r.json(); cur=cur||sims[0]?.sim_id; render(keepV);
 }
 function render(keepV){
   const s=sims.find(x=>x.sim_id===cur); const last=s.versions.at(-1).v; viewV=keepV||last;
-  $('m').innerHTML=`<p class="sans mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>Edit: ${esc(s.title)}</h1>
+  $('m').innerHTML=`<p class="sans mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Edit: ${esc(s.title)}</h1>
   <div class="grid"><div><iframe class="sim" id="pv" sandbox="allow-scripts" style="height:560px"></iframe>
   <div class="card sans" style="margin-top:12px"><b>Versions</b> <span class="mute">(students see the published one)</span>
    ${s.versions.map(v=>`<div class="v"><span>v${v.v}</span><span class="mute" style="flex:1">${esc(v.note)}</span>${v.published?'<span class="pub">published</span>':`<button class="ghost" onclick="pub(${v.v})">Publish</button>`}<button class="ghost" onclick="viewVer(${v.v})">${viewV==v.v?'viewing':'View'}</button></div>`).join('')}</div></div>
@@ -26,12 +26,12 @@ function render(keepV){
   viewVer(viewV); resources();
 }
 function wrapLocal(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+SHIM):SHIM+h}
-async function viewVer(v){viewV=v; const j=await (await fetch(`/api/simver/${AID}/${cur}/${v}?key=${encodeURIComponent(KEY)}&raw=1`)).json(); $('code').value=j.html; $('pv').srcdoc=wrapLocal(j.html);}
+async function viewVer(v){viewV=v; const j=await (await fetch(`/api/simver/${AID}/${cur}/${v}?key=${encodeURIComponent(KEY||"")}&raw=1`)).json(); $('code').value=j.html; $('pv').srcdoc=wrapLocal(j.html);}
 async function apply(){ $('ap').disabled=true; $('st').textContent='Working...'; const r=await post(`/api/assignments/${AID}/sim/${cur}/edit`,{instruction:$('ins').value,base_v:viewV}); $('st').textContent=''; if(r.error){alert(r.error);$('ap').disabled=false;return;} await load(r.v); if(r.problems?.length) alert('Saved as v'+r.v+' but the browser test flagged: '+r.problems.join('; ')); }
 async function save(){ const r=await post(`/api/assignments/${AID}/sim/${cur}/save`,{html:$('code').value}); if(r.error){alert(r.error);return;} await load(r.v); if(r.problems?.length) alert('Saved as v'+r.v+' but the browser test flagged: '+r.problems.join('; ')); }
 async function pub(v){ await post(`/api/assignments/${AID}/sim/${cur}/publish`,{v}); await load(viewV); }
 async function resources(){
-  const rs=await (await fetch(`/api/assignments/${AID}/resources?key=${encodeURIComponent(KEY)}`)).json();
+  const rs=await (await fetch(`/api/assignments/${AID}/resources?key=${encodeURIComponent(KEY||"")}`)).json();
   $('res').innerHTML=rs.map((q,i)=>`<div style="margin:10px 0"><div class="mute" style="font-size:13px">Q${i+1}. ${esc(q.concept)}</div>${q.items.map(x=>`<div class="v"><span style="flex:1"><a href="${esc(x.url)}" target="_blank">${esc(x.title)}</a> <span class="mute">${esc(x.kind==='video'?x.duration+' ':'')}${esc(x.channel)}</span></span><button class="ghost" onclick="rm('${q.qid}','${esc(x.url)}')">Remove</button></div>`).join('')||'<span class="mute">none found</span>'}
    <div class="v"><input id="u-${q.qid}" placeholder="Add a link (https://...)" style="flex:1"><button class="ghost" onclick="addl('${q.qid}')">Add</button></div></div>`).join('');
 }

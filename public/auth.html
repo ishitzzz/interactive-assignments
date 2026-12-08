@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="nav" id="nav"></div>
+<div class="authbox"><form id="f" class="card sans"><h2 id="h" style="margin-top:0"></h2>
+<div id="nmw"><label>Your name</label><input id="nm" autocomplete="name"></div>
+<label>Email</label><input id="em" type="email" autocomplete="email" required>
+<label>Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
+<div class="err" id="er"></div><button class="btn" style="width:100%">Continue</button>
+<p class="mute" style="font-size:14px;margin-bottom:0" id="alt"></p></form></div>
+<script src="/nav.js"></script><script>
+const su=location.pathname==='/signup'; const $=id=>document.getElementById(id);
+$('h').textContent=su?'Create your teacher account':'Log in'; $('nmw').style.display=su?'block':'none';
+$('alt').innerHTML=su?'Already have an account? <a href="/login">Log in</a>':'New here? <a href="/signup">Create an account</a>';
+$('f').onsubmit=async e=>{e.preventDefault();$('er').textContent='';
+ const r=await fetch(su?'/api/signup':'/api/login',{method:'POST',body:JSON.stringify({name:$('nm').value,email:$('em').value,password:$('pw').value})});
+ const j=await r.json(); if(!r.ok){$('er').textContent=j.error;return;} location.href='/dashboard';};
+</script></body></html>

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive assignments</title><link rel="stylesheet" href="/style.css"></head>
-<body><main>
+<body><div class="nav" id="nav"></div><script src="/nav.js"></script><main>
 <p class="sans mute" style="margin:0">Interactive assignments</p>
 <h1>One link that teaches, tests, and shows you where each student went wrong.</h1>
 <form id="f" class="card">
@@ -18,7 +18,7 @@ const $=id=>document.getElementById(id);
 $('f').onsubmit=async e=>{
   e.preventDefault(); $('go').disabled=true;
   const r=await fetch('/api/assignments',{method:'POST',body:JSON.stringify({topic:$('topic').value,level:$('level').value,board:$('board').value,language:$('language').value,notes:$('notes').value})});
-  const {id,teacher_key,error}=await r.json();
+  const {id,teacher_key,error}=await r.json(); if(r.status===401){location.href='/login';return;}
   if(error){alert(error);$('go').disabled=false;return;}
   $('st').style.display='block'; const t0=Date.now();
   const poll=async()=>{
@@ -26,7 +26,7 @@ $('f').onsubmit=async e=>{
     if(s.status==='ready'){
       $('st').style.display='none'; $('out').style.display='block';
       const o=location.origin;
-      $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p>Your results page (keep this private):<br><a href="/t/${id}?key=${teacher_key}">${o}/t/${id}?key=${teacher_key}</a></p>`;
+      $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a></p>`;
       return;
     }
     if(s.status==='failed'){ $('st').innerHTML='Generation failed: '+s.error; $('go').disabled=false; return; }

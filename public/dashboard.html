@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="nav" id="nav"></div>
+<div class="wrap" style="max-width:820px"><h1 style="font:700 28px system-ui">Your assignments</h1><div id="l" class="card sans" style="padding:6px 20px">Loading...</div></div>
+<script src="/nav.js"></script><script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('/api/my/assignments').then(async r=>{
+ if(r.status===401){location.href='/login';return;}
+ const a=await r.json(); const l=document.getElementById('l');
+ if(!a.length){l.innerHTML='<p>No assignments yet.</p><p><a class="btn" href="/new">Create your first</a></p>';return;}
+ l.innerHTML=a.map(x=>`<div class="arow"><div class="t"><b>${esc(x.title)}</b><span class="m">${esc(x.level)} | ${new Date(x.created_at).toLocaleDateString()} | ${x.status==='ready'?`${x.students} student${x.students==1?'':'s'}, ${x.completed} finished`:esc(x.status)}</span></div>
+ ${x.status==='ready'?`<a class="btn ghost sm" href="/t/${x.id}">Results</a><a class="btn ghost sm" href="/e/${x.id}">Edit</a><button class="btn sm" onclick="navigator.clipboard.writeText(location.origin+'/a/${x.id}');this.textContent='Copied'">Copy link</button>`:''}</div>`).join('');
+});
+</script></body></html>
