@@ -93,6 +93,8 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req);
       const me = userFrom(req); if (!me) return json(res, 401, { error: 'Log in to create assignments' });
       if (!(b.topic?.trim() || b.source?.trim()) || !b.level?.trim()) return json(res, 400, { error: 'topic and level are required' });
+      if (throttled('gen|' + me.id, 12, 3600000)) return json(res, 429, { error: 'Too many assignments this hour. Try again later.' });
+      if (db.prepare("SELECT count(*) n FROM assignments WHERE owner_id=? AND status='generating'").get(me.id).n >= 2) return json(res, 429, { error: 'Two assignments are already being built. Wait for one to finish.' });
       const id = newId(4), key = newId(8);
       db.prepare("INSERT INTO assignments(id,teacher_key,topic,level,board,language,status,created_at,progress,owner_id) VALUES(?,?,?,?,?,?,'generating',?,?,?)")
         .run(id, key, (b.topic || '').trim() || String(b.source).trim().slice(0, 60), b.level.trim(), (b.board || '').trim(), (b.language || 'English').trim(), Date.now(), 'Starting', me.id);
