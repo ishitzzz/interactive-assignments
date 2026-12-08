@@ -58,8 +58,8 @@ function enter(){
   history.replaceState(null,'','/a/'+AID+'?r='+RID);
   $('gate').style.display='none'; $('room').style.display='block'; $('app').classList.add('on');
   if(WATCH){document.body.classList.add('watch'); $('inv').style.display='none';}
-  $('me').innerHTML=WATCH?`<span class="chip on"><i></i>Watching live (read only)</span>`:`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span> <a href="#" id="nyou" style="color:#c4cbd8;font-size:13px">Not you?</a>`;
-  if($('nyou')) $('nyou').onclick=e=>{e.preventDefault(); localStorage.removeItem('ia-name'); localStorage.removeItem('ia-room-'+AID); location.href='/a/'+AID;};
+  $('me').innerHTML=WATCH?`<span class="chip on" style="color:#1f2433"><i></i>Watching live (read only)</span>`:`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span> <a href="#" id="nyou" style="color:#c4cbd8;font-size:13px">Not you?</a>`;
+  if($('nyou')) $('nyou').onclick=e=>{e.preventDefault(); localStorage.removeItem('ia-name'); localStorage.removeItem('ia-room-'+AID); location.href='/a/'+AID+(qs.get('r')?'?r='+encodeURIComponent(qs.get('r')):'');};
   $('inv').onclick=async()=>{const url=location.origin+'/a/'+AID+'?r='+RID; try{await navigator.clipboard.writeText(url);$('inv').textContent='Link copied';}catch{prompt('Copy this link',url);} setTimeout(()=>$('inv').textContent='Invite a friend',2500);};
   if(!WATCH){ const cb=document.createElement('button'); cb.className='ghost'; cb.id='chal'; cb.style.cssText='padding:4px 12px;font-size:14px'; cb.textContent='Challenge a friend'; $('inv').after(cb);
     cb.onclick=async()=>{ const m=prompt('Timed challenge. How many minutes?','10'); if(!m) return; const j=await (await fetch(`/api/assignments/${AID}/challenge`,{method:'POST',body:JSON.stringify({minutes:Number(m),name:me})})).json(); if(j.error){alert(j.error);return;} const url=location.origin+'/a/'+AID+'?c='+j.code; try{await navigator.clipboard.writeText(url);cb.textContent='Challenge link copied';}catch{prompt('Send this link to a friend',url);} setTimeout(()=>cb.textContent='Challenge a friend',3000); }; }
@@ -105,8 +105,8 @@ function render(){
   $('mem').innerHTML=S.members.filter(m=>WATCH||m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
   { const people=Object.keys(S.pm||{}); const who=WATCH?people:[me,...people.filter(x=>x!==me)];
     const lvl=v=>v>=0.7?['Got it','ok']:v<0.4?['Still learning this','bad']:['Still learning this','mid'];
-    $('mast').innerHTML=S.concepts.map(c=>{ const mine=(S.pm&&S.pm[me]&&S.pm[me][c.id]); const v=WATCH||mine===undefined?c.mastery:mine; const [t,k]=(mine===undefined&&!WATCH)?['Not started','mid']:lvl(v);
-      return `<div class="cm ${k}"><div class="cmt"><span>${esc(c.name)}</span><em>${t}</em></div><div class="mb"><b style="width:${Math.round(v*100)}%"></b></div>${who.filter(x=>x!==me||WATCH).map(x=>{const pv=S.pm[x]&&S.pm[x][c.id]; return pv===undefined?'':`<div class="cmp2"><span style="color:${colorOf(x)}">${esc(x)}</span><div class="mb"><b style="width:${Math.round(pv*100)}%;background:${colorOf(x)}"></b></div></div>`}).join('')}</div>`; }).join(''); }
+    $('mast').innerHTML=S.concepts.map(c=>{ const mine=(S.pm&&S.pm[me]&&S.pm[me][c.id]); const v=WATCH||mine===undefined?c.mastery:mine; const opened=people.some(x=>S.pm[x]&&S.pm[x][c.id]!==undefined); const [t,k]=((mine===undefined&&!WATCH)||(WATCH&&!opened))?['Not started','mid']:lvl(v);
+      return `<div class="cm ${k}"><div class="cmt"><span>${esc(c.name)}</span><em>${t}</em></div><div class="mb"><b style="width:${(WATCH&&!opened)||(mine===undefined&&!WATCH)?0:Math.round(v*100)}%"></b></div>${who.filter(x=>x!==me||WATCH).map(x=>{const pv=S.pm[x]&&S.pm[x][c.id]; return pv===undefined?'':`<div class="cmp2"><span style="color:${colorOf(x)}">${esc(x)}</span><div class="mb"><b style="width:${Math.round(pv*100)}%;background:${colorOf(x)}"></b></div></div>`}).join('')}</div>`; }).join(''); }
   { const mine=((S.pc||{})[me]||[]); const box=$('pcbox'); const it=mine.find(x=>!x.done)||mine.filter(x=>x.done&&!pcDismiss.has(x.qid)).slice(-1)[0];
     const key=it?it.qid+(it.done?'d':'p'):'';
     if(key!==pcShown){ pcShown=key; box.innerHTML='';
@@ -186,7 +186,8 @@ function paint(n,b,i){
   if(b.type==='graph'&&n.g) n.g.set(S.controls[b.id]);
   if(b.type==='question'){
     const A=S.answers[b.bid]||{tries:[],feedback:[],correct:false}, fb=el.querySelector('.fb');
-    n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!t&&t.correct); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct; if(t&&S.members.length>1) x.title='Chosen by '+t.by;});
+    n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!t&&t.correct); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct; if(t&&S.members.length>1) x.title='Chosen by '+t.by;x.style.pointerEvents=A.correct?'none':''; });
+    if(!el._solvedHook){ el._solvedHook=true; el.addEventListener('click',ev2=>{ const AA=S.answers[b.bid]; if(!AA||!AA.correct||S.members.length<2||!ev2.target.closest||!ev2.target.closest('.ob')) return; const f=(AA.feedback||[]).find(z=>z.correct); const by=(f&&f.by)||'Your partner'; const tt=document.createElement('div'); tt.className='sans'; tt.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; tt.textContent=by+' already solved this one'; document.body.append(tt); setTimeout(()=>tt.remove(),2200); }); }
     while(n.fbN<A.feedback.length){const f=A.feedback[n.fbN++];
       fb.insertAdjacentHTML('beforeend',f.correct?`<div class="good"><b>${S.members.length>1?esc(f.by)+' got it. ':'Correct. '}</b>${esc(f.explanation)}</div>`:(b.hint?'':`<div class="remedial"><small class="mute" style="display:block">Not quite. Here is why:</small><b class="t">${esc(f.remedial.title)}</b>${esc(f.remedial.body)}</div>`));
       if(!f.correct) ev('remedial_read',b.bid,{option:f.option}); }
