@@ -86,7 +86,7 @@ const server = http.createServer(async (req, res) => {
       const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
       const rows = db.prepare('SELECT id,topic,level,board,status,created_at,lesson FROM assignments WHERE owner_id=? ORDER BY created_at DESC').all(me.id);
       return json(res, 200, rows.map((r) => {
-        const st = db.prepare("SELECT count(DISTINCT student) n, count(DISTINCT CASE WHEN type='complete' THEN student END) c FROM events WHERE aid=?").get(r.id);
+        let st = { n: 0, c: 0 }; if (r.lesson) { try { const sm = summarize(JSON.parse(r.lesson), db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(r.id)); st = { n: sm.total_students, c: sm.completed }; } catch {} }
         return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c };
       }));
     }
@@ -256,7 +256,7 @@ const server = http.createServer(async (req, res) => {
     const pages = { '/': 'landing.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html', '/gallery': 'gallery.html' };
     let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/ed\/\w+$/) ? 'ed.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.slice(1));
     const fp = normalize(join(PUB, file));
-    if (!fp.startsWith(PUB) || !existsSync(fp)) { res.writeHead(404); return res.end('not found'); }
+    if (!fp.startsWith(PUB) || !existsSync(fp)) { if (p.length > 1 && p.endsWith('/') && !p.startsWith('/api/')) { res.writeHead(301, { Location: p.replace(/\/+$/, '') + (u.search || '') }); return res.end(); } res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(readFileSync(join(PUB, '404.html'))); }
     res.writeHead(200, { 'Content-Type': MIME[extname(fp)] || 'application/octet-stream' });
     res.end(readFileSync(fp));
   } catch (e) {

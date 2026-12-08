@@ -174,3 +174,11 @@ textarea{field-sizing:content;min-height:3em;max-height:60vh;resize:vertical}
 .btools svg{vertical-align:-3px;margin-right:6px}
 svg text{font-size:max(11px,1em)}
 @media(max-width:520px){.vz svg{min-width:420px}.vz{overflow-x:auto}}
+
+.chip b{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.opt:focus{outline:none}.opt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section.card{scroll-margin-top:84px}
+
+@media(max-width:640px){.vz{max-width:100%;overflow-x:auto}.vz svg{max-width:100%;height:auto}.hm,.card table{font-size:13px}.card[style*='overflow-x'],.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}}
+
+.swipe{display:none}@media(max-width:640px){.swipe{display:block}}
