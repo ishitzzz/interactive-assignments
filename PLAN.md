@@ -11,7 +11,7 @@ Decisions (mine, no asks):
 - [x] 2 Lesson v2: concepts list, graph blocks (safe expression plotter, sliders for params), generation from prompt or pasted/uploaded text (.txt/.md)
 - [x] 3 Adaptive engine: per-concept mastery per student, follow-up easier question + targeted explanation + resources when mastery low, skip extras when high
 - [x] 4 Collaboration: rooms, invite link, shared step/answers/sim controls/notes board, live cursors, presence; teacher sees pairs
-- [ ] 5 Teacher stats: mastery per concept, time per step, pair vs solo, misconception ranking, per-student drill-down
+- [x] 5 Teacher stats: mastery per concept, time per step, pair vs solo, misconception ranking, per-student drill-down
 - [ ] 6 Design pass: landing, dashboard, student UI at 390px and desktop, screenshots
 - [ ] 7 Tests: e2e in headless Chrome (teacher signup -> create -> two students in one room -> adaptive branch -> stats)
 - [ ] 8 Hosting notes / deploy (free host, env vars), README
