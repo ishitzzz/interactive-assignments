@@ -7,7 +7,7 @@ await p.goto(BASE+'/signup'); const email='teacher'+Date.now()+'@example.com';
 await p.type('input[type=email]',email); const ins=await p.$$('input[type=text],input:not([type])'); await ins[0].type('Ms Rao'); await p.type('input[type=password]','correct horse 77');
 await Promise.all([p.waitForNavigation(),p.click('button')]); console.log('signup ->',p.url(),sec());
 await p.goto(BASE+'/new');
-await p.type('#topic',process.env.TOPIC||'Quadratic equations and their graphs'); await p.type('#level','Class 10'); await p.type('#board','CBSE');
+if(process.env.SOURCE) await p.type('#source',process.env.SOURCE); else await p.type('#topic',process.env.TOPIC||'Quadratic equations and their graphs'); await p.type('#level','Class 10'); await p.type('#board','CBSE');
 await p.click('#go');
 await p.waitForSelector('#out a',{timeout:200000}).catch(()=>{});
 console.log('out:',(await p.$eval('#st',e=>e.textContent).catch(()=>''))+' | '+((await p.$eval('#out',e=>e.textContent).catch(()=>'none'))).slice(0,120), sec());
