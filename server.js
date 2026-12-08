@@ -5,7 +5,7 @@ import { db, newId } from './lib/db.js';
 import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from './lib/generate.js';
 import { findResources } from './lib/resources.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
-import { llmLog } from './lib/llm.js';
+import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
@@ -280,7 +280,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
-    if (p === '/api/llm-log') return json(res, 200, llmLog.slice(-50));
+    const adminOk = () => process.env.IA_ADMIN_TOKEN && req.headers['x-admin'] === process.env.IA_ADMIN_TOKEN;
+    if (p === '/api/llm-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, llmLog.slice(-50)); }
+    if (p === '/api/llm-stats') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await gateway()).stats(Number(new URL(req.url, 'http://x').searchParams.get('s') || 3600) * 1000)); }
     // pages
     const pages = { '/': 'landing.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html', '/gallery': 'gallery.html' };
     let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/ed\/\w+$/) ? 'ed.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.slice(1));
