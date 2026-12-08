@@ -30,7 +30,7 @@ const css = `
 #cdt{padding:0 12px 6px;color:#626569;font-size:12px;background:#fff;flex:none}
 @media(max-width:600px){#cd{right:0;bottom:0;left:0}#cdb{position:fixed;right:12px;bottom:12px}#cdp{width:100%;height:70vh;border-radius:12px 12px 0 0}}
 `;
-export function initChat({ post, me, getState }) {
+export function initChat({ post, me, rid }) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.id = 'cd';
   root.innerHTML = `<button id="cdb" aria-label="Open chat">Chat <b id="cdn" hidden>0</b></button>
@@ -41,7 +41,7 @@ export function initChat({ post, me, getState }) {
   const $ = (id) => root.querySelector('#' + id);
   const seen = new Set(); let unread = 0;
   const open = () => { root.classList.add('open'); unread = 0; $('cdn').hidden = true; const m = $('cdm'); m.scrollTop = m.scrollHeight; setTimeout(() => $('cdi').focus(), 50); };
-  $('cinv').onclick = async () => { const u = location.origin + location.pathname + '?r=' + new URLSearchParams(location.search).get('r'); try { await navigator.clipboard.writeText(u); $('cinv').textContent = 'Copied'; } catch { prompt('Copy this invite link', u); } setTimeout(() => { $('cinv').textContent = 'Invite'; }, 1500); };
+  $('cinv').onclick = async () => { const u = location.origin + location.pathname.replace(/\/$/, '') + '?r=' + rid(); try { await navigator.clipboard.writeText(u); $('cinv').textContent = 'Copied'; } catch { prompt('Copy this invite link', u); } setTimeout(() => { $('cinv').textContent = 'Invite'; }, 1500); };
   $('cdb').onclick = open; $('cdx').onclick = () => root.classList.remove('open');
   $('cde').innerHTML = EMOJI.map((e) => `<button type="button">${e}</button>`).join('');
   $('cdj').onclick = () => $('cde').classList.toggle('show');

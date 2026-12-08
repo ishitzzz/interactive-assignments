@@ -73,7 +73,7 @@ function connect(){
   es.addEventListener('vizev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const w=vizs.get(d.bid); if(w) w.hold(()=>w.v.set(d.state));});
   es.addEventListener('simev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const f=frameEls.get(d.sim); if(f&&f.contentWindow) f.contentWindow.postMessage(d.kind==='click'?{ia:'click',i:d.i}:{ia:'set',i:d.i,v:d.v},'*');});
   es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));
-  { const go=async()=>{ if(!window.IAC){ const m=await import('/chat.js'); window.IAC=m.initChat({post:(p,b)=>post(p,b),me:()=>me}); } return window.IAC; };
+  { const go=async()=>{ if(!window.IAC){ const m=await import('/chat.js'); window.IAC=m.initChat({post:(p,b)=>post(p,b),me:()=>me,rid:()=>RID}); } return window.IAC; };
     es.addEventListener('state',async e=>{ (await go()).onState(JSON.parse(e.data)); });
     es.addEventListener('chat',async e=>{ (await go()).onChat(JSON.parse(e.data)); });
     es.addEventListener('rtc',async e=>{ (await go()).onRtc(JSON.parse(e.data)); }); }
