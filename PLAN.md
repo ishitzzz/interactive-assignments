@@ -30,3 +30,10 @@ Queue from 12:37 AM
 - [ ] Fix on-the-fly graph axis scaling
 - [ ] Restyle dashboard and new pages
 - [ ] Apply tester findings relayed by main
+
+Queue from testers, 1:09 AM (done: box marks, chips, whiteboard, tabs on new)
+- [ ] results.js: count people not rooms, merge rooms per student, hide rooms with 0 answers, fix finished status, min answers for pair stats
+- [ ] student: sim blank after wrong answer, remove spoilers, sim default 20 deg, graph y auto-scale, lock after first wrong answer, Not started badge, copied toast, progress bar by concepts
+- [ ] editor: sim iframe with marks overlay, publish gate and preview as student, reorder/add/duplicate, undo toast
+- [ ] results: challenge card, tabs, heatmap, stuck concept cards, CSV
+- [ ] Deploy: push, build tgz excluding node_modules/.git/sqlite, upload via github web (name gets number prefix), Render Manual Deploy (lease L-jo4d... may need reacquire); OpenRouter key env var needs vault approval for render.com
