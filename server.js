@@ -7,7 +7,7 @@ import { findResources } from './lib/resources.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog } from './lib/llm.js';
 import { summarize } from './lib/results.js';
-import { createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast } from './lib/room.js';
+import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -104,7 +104,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/room$/))) {
       const b = await body(req); const name = String(b.name || '').trim().slice(0, 40);
       if (!name || !getA(m[1]) || getA(m[1]).status !== 'ready') return json(res, 400, { error: 'name required / assignment not ready' });
-      const st = createRoom(m[1]); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
+      let ch = null; if (b.c) { const c = getChallenge(String(b.c)); if (!c || c.aid !== m[1]) return json(res, 400, { error: 'bad challenge' }); ch = { code: c.code, minutes: c.minutes }; }
+      const st = createRoom(m[1], ch); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
       return json(res, 200, { room: st.id });
     }
     if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor)$/))) {
@@ -128,6 +129,11 @@ const server = http.createServer(async (req, res) => {
       const r = roomAct(st, who, b, (type, block, data) => log(st.aid, who, type, block, data));
       return json(res, r.error ? 400 : 200, r);
     }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/challenge$/))) {
+      const b = await body(req); const a = getA(m[1]); if (!a || a.status !== 'ready') return json(res, 404, { error: 'not found' });
+      const c = makeChallenge(m[1], Number(b.minutes), String(b.name || '')); return json(res, 200, { code: c.code, minutes: c.minutes });
+    }
+    if ((m = p.match(/^\/api\/challenge\/(\w+)$/))) { const lb = leaderboard(m[1]); if (!lb) return json(res, 404, { error: 'no such challenge' }); const a = getA(lb.aid); return json(res, 200, { ...lb, title: a?.topic || '' }); }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/status$/))) {
       const r = getA(m[1]); if (!r) return json(res, 404, { error: 'not found' });
       return json(res, 200, { status: r.status, progress: r.progress, error: r.error });
