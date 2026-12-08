@@ -40,7 +40,7 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   $('gate').innerHTML=`<main><h1>${esc(A.title)}</h1><p class="mute">${esc(A.summary)}</p><div class="card sans"><p style="margin-top:0">${joining?'You were invited to work on this together. Everyone in the room sees the same questions and board.':'Work alone, or invite a friend after you start.'}</p><label>Your name</label><input id="nm" autocomplete="name" value="${esc(me||'')}"><p><button id="st">${joining?'Join':'Start'}</button></p></div></main>`;
   if(CQ&&!RID){ const ci=await fetch('/api/challenge/'+CQ).then(r=>r.ok?r.json():null); if(ci){ $('gate').querySelector('.card').insertAdjacentHTML('afterbegin',`<div class="chb"><b>Challenge</b> ${ci.minutes} minutes. ${ci.rows.length?ci.rows.length+' already played. Top score '+ci.rows[0].points+'.':'Be the first.'} Your timer starts when you press Start.</div>`); } }
   $('st').onclick=async()=>{const v=$('nm').value.trim(); if(!v) return; me=v; localStorage.setItem('ia-name',v);
-    if(!RID){const j=await (await fetch(`/api/assignments/${AID}/room`,{method:'POST',body:JSON.stringify({name:v,c:CQ||undefined})})).json(); if(j.error){alert('This challenge link is not valid.');return;} RID=j.room;}
+    if(!RID){let j; try{ const rr=await fetch(`/api/assignments/${AID}/room`,{method:'POST',body:JSON.stringify({name:v,c:CQ||undefined})}); j=await rr.json(); }catch(e){ alert("Can't reach the server. Check your connection and try again."); return; } if(j.error){alert(j.error==='no such challenge'||CQ?'This challenge link is not valid.':"Couldn't start: "+j.error);return;} RID=j.room;}
     localStorage.setItem('ia-room-'+AID,RID); history.replaceState(null,'','/a/'+AID+'?r='+RID); enter();};
 })();
 function enter(){
