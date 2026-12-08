@@ -40,9 +40,9 @@ while (step++ < 14) {
       const btns = await last.$$('.opt'); const texts = await Promise.all(btns.map((b) => b.evaluate((e) => e.textContent)));
       await btns[texts.indexOf(wt)].click(); await A.click('#qbc'); wrongDone = true;
       await new Promise((r) => setTimeout(r, 1000));
-      check('wrong answer shows remedial on A', !!(await last.$('.remedial')));
-      const bRem = await B.$$eval('.remedial', (e) => e.length);
-      check('B sees the same remedial', bRem >= 1, 'B remedials ' + bRem);
+      check('wrong answer shows red banner on A', await A.$eval('#qbw', (e) => !e.hidden && /Not quite/.test(e.textContent)));
+      const bRem = await B.$eval('#qbw', (e) => (!e.hidden && /Not quite/.test(e.textContent) ? 1 : 0));
+      check('B sees the same banner', bRem >= 1, 'B remedials ' + bRem);
       const st = await (await fetch(`${BASE}/api/room/${RID}/state`)).json();
       const rt = st.blocks.filter((b) => b.type === 'reteach').length, bank = st.blocks.filter((b) => b.extra && b.type === 'question').length;
       check('adaptive: reteach block inserted', rt === 1, 'reteach ' + rt);

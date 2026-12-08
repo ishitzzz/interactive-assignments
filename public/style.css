@@ -266,3 +266,7 @@ body.wb #side.side{display:block}
 @media(max-width:600px){iframe.sim{height:440px}.simw{min-height:440px}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
 .simw,iframe.sim{transition:opacity .25s,height .2s,min-height .2s}
+
+#qbar .skip{min-width:80px;height:40px;margin-right:12px;background:#fff;color:#626569;border:1px solid #dcdee0;border-radius:4px;font:700 16px Lato,system-ui,sans-serif;cursor:pointer}#qbar .skip:hover{background:#f7f8fa}
+#qbw{position:absolute;left:0;right:0;bottom:64px;background:#fde8e8;color:#b02020;border-top:1px solid #f4b8b8;padding:12px 24px;font:700 15px/1.35 Lato,system-ui,sans-serif}
+.opt:hover:not(:disabled):not(.sel){background:var(--accbg);color:var(--ink)}
