@@ -30,24 +30,30 @@ async function runGeneration(id, input) {
     setP('Writing the lesson and questions');
     const lesson = await generateLesson(input);
     const sims = lesson.blocks.filter((b) => b.type === 'sim');
+    const placeholder = '<!doctype html><html><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:70vh;margin:0;color:#626569;font-size:15px"><p>This simulation is being built. It appears here in about a minute.</p><script>setTimeout(function(){location.reload()},10000)</script></body></html>';
+    for (const b of sims) db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, placeholder, '');
+    db.prepare("UPDATE assignments SET status='ready', lesson=?, progress=? WHERE id=?").run(JSON.stringify(lesson), sims.length ? `Link ready to share. Building ${sims.length} simulation${sims.length === 1 ? '' : 's'}...` : 'Link ready to share. Finishing touches...', id);
     let done = 0;
-    setP(`Building ${sims.length} simulation${sims.length === 1 ? '' : 's'}`);
     await Promise.all(sims.map(async (b) => {
-      const { html, model } = await buildSim(b, lesson);
-      db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, html, model);
-      db.prepare('INSERT OR REPLACE INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,1,?,?,?)').run(id, b.id, html, 'Generated', Date.now());
+      try {
+        const { html, model } = await buildSim(b, lesson);
+        db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, html, model);
+        db.prepare('INSERT OR REPLACE INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,1,?,?,?)').run(id, b.id, html, 'Generated', Date.now());
+      } catch (e) { console.error('[sim build failed]', id, b.id, e.message); }
       setP(`Built ${++done} of ${sims.length} simulations`);
     }));
     setP('Writing extra practice questions for students who need them');
-    lesson.bank = await generateBank(lesson);
+    try { lesson.bank = await generateBank(lesson); db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(lesson), id); } catch (e) { console.error('[bank failed]', id, e.message); }
     setP('Finding resources for each concept');
     const cname = (c) => lesson.concepts.find((x) => x.id === c)?.name || c;
-    await Promise.all(lesson.concepts.map(async (c) => {
-      const r = await findResources(c.name, { title: lesson.title, level: input.level });
-      db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, 'c:' + c.id, JSON.stringify(r));
-      for (const q of lesson.blocks.filter((b) => b.type === 'question' && b.concept === c.id)) db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, q.id, JSON.stringify(r));
-    }));
-    db.prepare("UPDATE assignments SET status='ready', lesson=?, progress='Ready' WHERE id=?").run(JSON.stringify(lesson), id);
+    try {
+      await Promise.all(lesson.concepts.map(async (c) => {
+        const r = await findResources(c.name, { title: lesson.title, level: input.level });
+        db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, 'c:' + c.id, JSON.stringify(r));
+        for (const q of lesson.blocks.filter((b) => b.type === 'question' && b.concept === c.id)) db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, q.id, JSON.stringify(r));
+      }));
+    } catch (e) { console.error('[resources failed]', id, e.message); }
+    db.prepare("UPDATE assignments SET lesson=?, progress='Ready' WHERE id=?").run(JSON.stringify(lesson), id);
   } catch (e) {
     console.error('[generation failed]', id, e.message);
     db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=?").run('We could not build this one right now. Please try again in a minute.', id);
