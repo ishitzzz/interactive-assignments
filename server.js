@@ -7,6 +7,7 @@ import { findResources } from './lib/resources.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
+import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
 import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
@@ -264,5 +265,7 @@ const server = http.createServer(async (req, res) => {
     (console.error('[500]', e.message), json(res, 500, { error: 'Something went wrong. Please try again.' }));
   }
 });
+try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { console.error('[persist] restore', e.message); }
+persist.start();
 if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
 server.listen(PORT, () => console.log('interactive-assignments on', PORT));
