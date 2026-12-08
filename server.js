@@ -126,8 +126,10 @@ const server = http.createServer(async (req, res) => {
         const ka = setInterval(() => res.write(': k\n\n'), 12000); res.on('close', () => clearInterval(ka));
         return;
       }
-      const b = await body(req); const who = String(b.name || '').trim().slice(0, 40);
-      if (!who || !st.members[who]) return json(res, 403, { error: 'not in this room' });
+      const b = await body(req); let who = String(b.name || '').trim().slice(0, 40);
+      const isT = (m[2] === 'chat' || m[2] === 'rtc') && b.key && authA(req, st.aid, String(b.key));
+      if (isT) who = 'Teacher';
+      if (!who || (!isT && !st.members[who])) return json(res, 403, { error: 'not in this room' });
       if (m[2] === 'cursor') { ephemeral(st, 'cur', { name: who, x: b.x, y: b.y, tab: b.tab }); return json(res, 200, {}); }
       if (m[2] === 'rtc') { ephemeral(st, 'rtc', { from: who, to: b.to ? String(b.to).slice(0, 40) : null, kind: String(b.kind || '').slice(0, 12), data: b.data ?? null }); return json(res, 200, {}); }
       if (m[2] === 'chat') {

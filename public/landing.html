@@ -4,17 +4,17 @@ body{background:#fff}
 .hd{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .hd .in{max-width:1120px;margin:auto;height:62px;padding:0 22px;display:flex;align-items:center;gap:30px}
 .lg{font-weight:800;letter-spacing:-.5px;font-size:19px;color:var(--ink);text-decoration:none;display:flex;gap:8px;align-items:center}
-.lg i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#4f46e5,#a855f7);display:block}
+.lg i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#1865f2,#1865f2);display:block}
 .hd nav{display:flex;gap:24px;flex:1}.hd nav a{color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500}.hd nav a:hover{color:var(--acc)}
 .hd .r{display:flex;gap:10px;align-items:center}.hd .r a.t{color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500}
 .hd .btn{padding:9px 16px;font-size:14px}
 .sec{max-width:1120px;margin:auto;padding:0 22px}
 .hero2{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center;padding:72px 0 56px}
 .hero2 h1{font-size:56px;line-height:1.02;letter-spacing:-2.4px;margin:0 0 18px}
-.hero2 h1 em{font-style:normal;background:linear-gradient(120deg,#4f46e5,#c026d3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero2 h1 em{font-style:italic;color:inherit}
 .hero2 p{font-size:18px;color:var(--mute);max-width:440px;margin:0 0 26px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}.chips span{font-size:12.5px;padding:6px 11px;border-radius:99px;background:var(--accbg);color:#4338ca;font-weight:600}
-.demo{position:relative}.demo .vz{margin:0;box-shadow:0 30px 80px -30px rgba(79,70,229,.35)}
+.demo{position:relative}.demo .vz{margin:0;box-shadow:0 30px 80px -30px rgba(24,101,242,.35)}
 .demo{margin-bottom:90px}.demo .float{position:absolute;right:-10px;bottom:-112px;width:250px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);font-size:13px}
 .demo .float b{display:block;margin-bottom:6px}.heat2{display:grid;grid-template-columns:70px 1fr;gap:5px 8px;align-items:center}.heat2 i{height:10px;border-radius:6px;display:block}
 .proof{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;color:var(--mute);font-size:14px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
@@ -53,5 +53,5 @@ const a=document.createElement('div');q('d1').append(a);
 mountViz(a,'structure',{structure:'bst',items:[8,3,10,1,6,14,4],title:'Binary search tree',prompt:'Insert a number, then try the traversals.'});
 mountViz(q('d2'),'algo',{algorithm:'bubble',array:[6,3,8,2,7]}).then(v=>{});
 mountViz(q('d3'),'games',{game:'order',title:'Order the steps',items:['Compare','Swap','Repeat']});
-q('d4').innerHTML='<svg viewBox="0 0 300 130" style="width:100%;background:#fbfbff;border-radius:12px"><path d="M20 90 C60 30 100 120 150 60 S240 40 280 70" stroke="#4f46e5" stroke-width="3" fill="none"/><path d="M20 40 C70 100 120 20 170 80 S250 100 280 30" stroke="#db2777" stroke-width="3" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="150" cy="60" r="7" fill="#4f46e5"/><circle cx="170" cy="80" r="7" fill="#db2777"/><rect x="14" y="100" width="70" height="20" rx="10" fill="#4f46e5"/><text x="49" y="114" font-size="11" fill="#fff" text-anchor="middle" font-family="Inter">Asha</text><rect x="214" y="8" width="70" height="20" rx="10" fill="#db2777"/><text x="249" y="22" font-size="11" fill="#fff" text-anchor="middle" font-family="Inter">Ben</text></svg>';
+q('d4').innerHTML='<svg viewBox="0 0 300 130" style="width:100%;background:#fbfbff;border-radius:12px"><path d="M20 90 C60 30 100 120 150 60 S240 40 280 70" stroke="#1865f2" stroke-width="3" fill="none"/><path d="M20 40 C70 100 120 20 170 80 S250 100 280 30" stroke="#1865f27" stroke-width="3" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="150" cy="60" r="7" fill="#1865f2"/><circle cx="170" cy="80" r="7" fill="#1865f27"/><rect x="14" y="100" width="70" height="20" rx="10" fill="#1865f2"/><text x="49" y="114" font-size="11" fill="#fff" text-anchor="middle" font-family="Inter">Asha</text><rect x="214" y="8" width="70" height="20" rx="10" fill="#1865f27"/><text x="249" y="22" font-size="11" fill="#fff" text-anchor="middle" font-family="Inter">Ben</text></svg>';
 </script></body></html>

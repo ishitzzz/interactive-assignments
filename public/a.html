@@ -24,7 +24,7 @@ const frames=new WeakMap(), frameEls=new Map();
 const CQ=new URLSearchParams(location.search).get('c'); let chInfo=null, clockOff=0, tmr=null, lbT=null;
 let pcShown='',pcDismiss=new Set();
 let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
-const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...b}),keepalive:true});
+const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...(WATCH?{key:KEYQ}:{}),...b}),keepalive:true});
 const act=b=>WATCH?Promise.resolve({}):post('act',b);
 const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
 window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
@@ -72,7 +72,7 @@ function connect(){
   es.addEventListener('vizev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const w=vizs.get(d.bid); if(w) w.hold(()=>w.v.set(d.state));});
   es.addEventListener('simev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const f=frameEls.get(d.sim); if(f&&f.contentWindow) f.contentWindow.postMessage(d.kind==='click'?{ia:'click',i:d.i}:{ia:'set',i:d.i,v:d.v},'*');});
   es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));
-  if(!WATCH){ const go=async()=>{ if(!window.IAC){ const m=await import('/chat.js'); window.IAC=m.initChat({post:(p,b)=>post(p,b),me:()=>me}); } return window.IAC; };
+  { const go=async()=>{ if(!window.IAC){ const m=await import('/chat.js'); window.IAC=m.initChat({post:(p,b)=>post(p,b),me:()=>me}); } return window.IAC; };
     es.addEventListener('state',async e=>{ (await go()).onState(JSON.parse(e.data)); });
     es.addEventListener('chat',async e=>{ (await go()).onChat(JSON.parse(e.data)); });
     es.addEventListener('rtc',async e=>{ (await go()).onRtc(JSON.parse(e.data)); }); }

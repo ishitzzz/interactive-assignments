@@ -1,7 +1,7 @@
 const EMOJI = ['😀','😂','😍','🤔','👍','👏','🎉','🔥','💡','😮','😅','🙌','❤️','✅','❓','🧠'];
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
 const css = `
-#cd{position:fixed;right:16px;bottom:16px;z-index:60;font-family:Lato,Inter,system-ui,sans-serif}
+#cd{position:fixed;right:16px;bottom:16px;z-index:60;font-family:Lato,Lato,system-ui,sans-serif}
 #cd *{box-sizing:border-box}
 #cdb{background:#1865f2;color:#fff;border:0;border-radius:24px;height:48px;padding:0 20px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(33,36,44,.25);display:flex;align-items:center;gap:8px}
 #cdb:hover{background:#1b4eb8}#cdb b{background:#d92916;border-radius:10px;font-size:12px;padding:1px 7px}
@@ -16,7 +16,7 @@ const css = `
 #cdv .vt{color:#fff;font-size:13px;padding:6px 10px;background:#3b3e45;border-radius:4px}
 #cdm{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f7f8fa}
 .cxm{max-width:85%;font-size:15px;line-height:1.4}.cxm small{display:block;color:#626569;font-size:12px;margin-bottom:2px}
-.cxm span{display:inline-block;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid #dfe1e5;color:#21242c;word-break:break-word;white-space:pre-wrap}
+.cxm span{font-family:Lato,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;display:inline-block;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid #dfe1e5;color:#21242c;word-break:break-word;white-space:pre-wrap}
 .cxm.me{align-self:flex-end;text-align:right}.cxm.me span{background:#1865f2;border-color:#1865f2;color:#fff}
 .cxm.bot span{background:#e6f4ea;border-color:#b6dec2}
 .cs{align-self:center;color:#626569;font-size:13px}
@@ -36,7 +36,7 @@ export function initChat({ post, me, getState }) {
   root.innerHTML = `<button id="cdb" aria-label="Open chat">Chat <b id="cdn" hidden>0</b></button>
 <div id="cdp" role="dialog" aria-label="Chat"><div id="cdh"><h3>Chat</h3><button id="cva" title="Voice call">Voice</button><button id="cvv" title="Video call">Video</button><button id="cdx" aria-label="Close chat">✕</button></div>
 <div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Type @helper to ask the study helper.</div><div id="cde"></div>
-<form id="cdf"><button type="button" id="cdj" aria-label="Emoji">🙂</button><input id="cdi" maxlength="500" placeholder="Message" autocomplete="off"><button class="go" type="submit">Send</button></form></div>`;
+<form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="Message" autocomplete="off"><button class="go" type="submit">Send</button></form></div>`;
   document.body.appendChild(root);
   const $ = (id) => root.querySelector('#' + id);
   const seen = new Set(); let unread = 0;
