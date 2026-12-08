@@ -182,7 +182,7 @@ const server = http.createServer(async (req, res) => {
       if (m[3] === 'improve') {
         if (!String(b.instruction || '').trim()) return json(res, 400, { error: 'say what to change' });
         if (l.blocks[i].type === 'sim') return json(res, 400, { error: 'simulations are edited in the simulation editor' });
-        try { return json(res, 200, { block: await improveBlock(l.blocks[i], String(b.instruction).slice(0, 800), b.pin || null, l) }); } catch (e) { return (console.error('[improve]', e.message), json(res, 502, { error: 'Could not improve this block right now. Try again.' })); }
+        try { if (process.env.IA_STUB_IMPROVE) { const nb = JSON.parse(JSON.stringify(l.blocks[i])); if (nb.heading) nb.heading += ' (improved)'; else if (nb.stem) nb.stem += ' (improved)'; else if (nb.title) nb.title += ' (improved)'; return json(res, 200, { block: nb }); } return json(res, 200, { block: await improveBlock(l.blocks[i], String(b.instruction).slice(0, 800), b.pin || null, l) }); } catch (e) { return (console.error('[improve]', e.message), json(res, 502, { error: 'Could not improve this block right now. Try again.' })); }
       }
       if (m[3] === 'delete') {
         if (l.blocks.length <= 3) return json(res, 400, { error: 'keep at least 3 blocks' });
