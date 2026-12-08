@@ -139,3 +139,5 @@ body.watch .nxt{display:none}
 .vz-pool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.vz-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .vz-bucket{min-height:90px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;cursor:pointer}.vz-bucket b{width:100%;font-size:13px}
 .nt .vz{border:0;box-shadow:none;padding:0;margin:6px 0}.nt .vz-title{display:none}
+.vz-orow>span:last-child{display:flex;gap:4px;flex:none}.vz-orow>span:first-child{min-width:0}
+@media(max-width:700px){.room>div:first-child{flex-wrap:nowrap;overflow-x:auto;padding:8px 14px;gap:8px;scrollbar-width:none}.room>div:first-child::-webkit-scrollbar{display:none}.room .rl,.room button,.room .chip,.room .tabs{flex:none;white-space:nowrap}.room .tabs{display:flex}.room .rl{display:none}.room button.ghost,.tabs button{padding:5px 11px}#prog{margin-left:6px;flex:none}}
