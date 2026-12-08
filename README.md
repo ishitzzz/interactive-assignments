@@ -33,3 +33,7 @@ Generates a real lesson with the real model, then drives two students in one roo
 ## Environment
 
 `OPENROUTER_API_KEY`, `YOUTUBE_API_KEY` (optional, Wikipedia is the fallback), `PORT`, `IA_DB` (sqlite path, put it on a persistent disk).
+
+## Deploy
+
+`Dockerfile` runs the server with no build step. Mount a persistent disk at `/data`. Set `OPENROUTER_API_KEY` and `YOUTUBE_API_KEY`. Not deployed yet: it needs a hosting account.
