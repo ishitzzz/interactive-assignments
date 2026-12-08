@@ -62,6 +62,11 @@ async function load(){
   const r=await fetch(`/api/assignments/${AID}/lesson?key=${encodeURIComponent(KEY)}`); if(!r.ok){$('#m').innerHTML='<p>Wrong or missing key. Log in as the teacher who made this.</p>';return;}
   L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1><p class="mute">Changes go live for new students straight away. Each block has its own prompt box.</p>`;
   L.blocks.forEach((b,i)=>m.append(card(b,i)));
+  const link=location.origin+'/a/'+AID;
+  const top=document.createElement('div'); top.className='sans'; top.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0'; top.innerHTML=`<input readonly value="${esc(link)}" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn" id="cp" style="min-height:44px">Copy student link</button>`; m.insertBefore(top,m.children[2]);
+  $('#cp',top).onclick=async()=>{ try{ await navigator.clipboard.writeText(link); }catch{ const i=$('input',top); i.select(); document.execCommand('copy'); } $('#cp',top).textContent='Copied'; setTimeout(()=>{ $('#cp',top).textContent='Copy student link'; },1800); };
+  const add=document.createElement('div'); add.className='eb'; add.innerHTML=`<div class="top"><b>Add a section</b></div><div class="ask"><input id="ni" placeholder="What should the new section cover?"><button class="btn" id="nb" style="min-height:44px">Add section</button><span class="msg" id="nm" style="width:100%"></span></div>`; m.append(add);
+  $('#nb',add).onclick=async()=>{ const ins=$('#ni',add).value.trim(); if(!ins){ $('#nm',add).textContent='Say what the section should cover.'; return; } const bt=$('#nb',add); bt.disabled=true; $('#nm',add).textContent='Writing it...'; const r=await post(`/api/assignments/${AID}/block-add`,{instruction:ins}); bt.disabled=false; if(r.error){ $('#nm',add).textContent=r.error; return; } load(); };
 }
 load();
 </script></body></html>

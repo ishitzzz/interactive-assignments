@@ -201,6 +201,17 @@ const server = http.createServer(async (req, res) => {
       const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
       const l = JSON.parse(r.lesson); let d2 = false; l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') { x.id = 'b' + (k + 1); d2 = true; } }); if (d2) db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]); return json(res, 200, { title: l.title, level: l.level, concepts: l.concepts, blocks: l.blocks });
     }
+    if ((m = p.match(/^\/api\/assignments\/([\w-]+)\/block-add$/)) && req.method === 'POST') {
+      const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+      const ins = String(b.instruction || '').trim().slice(0, 800); if (!ins) return json(res, 400, { error: 'say what the new section should cover' });
+      const l = JSON.parse(a.lesson); l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') x.id = 'b' + (k + 1); });
+      let nb; try { nb = await improveBlock({ type: 'text', heading: 'New section', body: 'Write a short new section for students.' }, ins, null, l); } catch (e) { return (console.error('[block-add]', e.message), json(res, 502, { error: 'Could not write the section right now. Try again.' })); }
+      if (!nb || nb.type !== 'text') return json(res, 502, { error: 'Could not write the section right now. Try again.' });
+      let n = l.blocks.length + 1; while (l.blocks.some((x) => x.id === 'b' + n)) n++; nb.id = 'b' + n;
+      const at = Math.max(0, Math.min(l.blocks.length, l.blocks.findIndex((x) => x.id === b.after) + 1 || l.blocks.length)); l.blocks.splice(at, 0, nb);
+      db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
+      return json(res, 200, { ok: true, id: nb.id });
+    }
     if ((m = p.match(/^\/api\/assignments\/([\w-]+)\/block\/([\w-]+)\/(improve|save|delete)$/)) && req.method === 'POST') {
       const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
       const l = JSON.parse(a.lesson); let dirty = false; l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') { x.id = 'b' + (k + 1); dirty = true; } });
