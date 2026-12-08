@@ -249,6 +249,7 @@ const server = http.createServer(async (req, res) => {
       const lesson = JSON.parse(getA(m[1]).lesson);
       return json(res, 200, lesson.concepts.map((c) => ({ qid: 'c:' + c.id, stem: c.name, concept: c.name, items: getRes(m[1], 'c:' + c.id) })));
     }
+    if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (p === '/api/llm-log') return json(res, 200, llmLog.slice(-50));
     // pages
