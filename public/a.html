@@ -106,7 +106,7 @@ function render(){
   vis.forEach((b,i)=>{
     let n=els.get(b.bid);
     if(!n){ n={el:document.createElement('section'),b,built:false}; n.el.className='card'; els.set(b.bid,n); }
-    if(prev) prev.after(n.el); else flow.prepend(n.el);
+    if(prev){ if(prev.nextSibling!==n.el) prev.after(n.el); } else if(flow.firstChild!==n.el) flow.prepend(n.el);
     prev=n.el;
     paint(n,b,i);
   });
@@ -149,7 +149,7 @@ function paint(n,b,i){
     const A=S.answers[b.bid]||{tries:[],feedback:[],correct:false}, fb=el.querySelector('.fb');
     n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!t&&t.correct); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct; if(t&&S.members.length>1) x.title='Chosen by '+t.by;});
     while(n.fbN<A.feedback.length){const f=A.feedback[n.fbN++];
-      fb.insertAdjacentHTML('beforeend',f.correct?`<div class="good"><b>${S.members.length>1?esc(f.by)+' got it. ':'Correct. '}</b>${esc(f.explanation)}</div>`:`<div class="remedial"><small class="mute" style="display:block">Not quite. Here is why:</small><b class="t">${esc(f.remedial.title)}</b>${esc(f.remedial.body)}</div>`);
+      fb.insertAdjacentHTML('beforeend',f.correct?`<div class="good"><b>${S.members.length>1?esc(f.by)+' got it. ':'Correct. '}</b>${esc(f.explanation)}</div>`:(b.hint?`<div class="remedial"><b class="t">Not quite.</b>${esc(b.hint)}</div>`:`<div class="remedial"><small class="mute" style="display:block">Not quite. Here is why:</small><b class="t">${esc(f.remedial.title)}</b>${esc(f.remedial.body)}</div>`));
       if(!f.correct) ev('remedial_read',b.bid,{option:f.option}); }
     nextBtn(n,b,i,A.correct);
   } else nextBtn(n,b,i,true);
