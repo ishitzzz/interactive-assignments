@@ -199,6 +199,8 @@ section.card{scroll-margin-top:84px}
 #gate main{max-width:480px;text-align:center;padding-top:40px}
 #gate main .card{text-align:left}
 #gate h1{font-size:32px;font-weight:700}
+#head h2{font-size:32px;line-height:1.25;letter-spacing:0;font-weight:700;margin:.2em 0 .4em}
+@media(max-width:860px){#head h2{font-size:27px}}
 label{font-size:16px;font-weight:700;color:var(--ink)}
 #gate button#st{width:100%;min-height:44px;font-size:16px}
 #lesson{padding-bottom:140px}
