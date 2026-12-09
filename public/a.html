@@ -35,6 +35,7 @@ let pcShown='',pcDismiss=new Set();
 let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
 const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...(WATCH?{key:KEYQ}:{}),...b}),keepalive:true});
 const act=b=>WATCH?Promise.resolve({}):post('act',b);
+const note=t=>{ const d=document.createElement('div'); d.className='sans'; d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2400); };
 const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
 window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   if(d.ia==='h'){const f=frames.get(e.source)&&frameEls.get(frames.get(e.source)); if(f){ const hh=Math.min(820,Math.max(360,d.v+6)); if(Math.abs(hh-f.offsetHeight)>=8||!f.parentNode.classList.contains('on')){ f.style.height=hh+'px'; f.parentNode.style.minHeight=hh+'px'; try{sessionStorage.setItem('ih:'+f.dataset.k,hh);}catch{} } if(!f.parentNode.classList.contains('on')) setTimeout(()=>f.parentNode.classList.add('on'),120); } return;}
@@ -176,7 +177,7 @@ function paint(n,b,i){
     else if(b.type==='question'){
       el.innerHTML=`<span class="tag">${esc(S.names[b.concept]||'Question')}${b.extra?' , practice':''}</span><p style="margin:.6em 0"><b>${esc(b.stem)}</b></p><div class="ob"></div><div class="fb"></div>`;
       const box=el.querySelector('.ob'); n.opts=b.options.map((o,k)=>{const x=document.createElement('button');x.className='opt';x.textContent=o.text;x.onclick=()=>{ if(x.disabled) return; n.sel=k; n.opts.forEach((y,j)=>y.classList.toggle('sel',j===k)); updateBar(); };box.append(x);return x;});
-      n.submit=()=>{ const k=n.sel; if(k==null) return; const x=n.opts[k]; x.disabled=true; x.classList.remove('sel'); n.sel=null; act({type:'answer',qid:b.bid,option:k,ms:Date.now()-(n.t0||Date.now())}).then(r=>{if(!r.ok)x.disabled=false;updateBar();}); updateBar(); };
+      n.submit=()=>{ const k=n.sel; if(k==null) return; const x=n.opts[k]; x.disabled=true; x.classList.remove('sel'); n.sel=null; act({type:'answer',qid:b.bid,option:k,ms:Date.now()-(n.t0||Date.now())}).then(r=>{ if(!r.ok){ const A=S.answers[b.bid]; const dead=A&&(A.correct||A.tries.some(t=>t.option===k)); x.disabled=!!dead; note(dead?'Your partner already tried that one. Pick another.':'That did not go through. Pick it again to retry.'); } updateBar(); }).catch(()=>{ x.disabled=false; note('No connection. Your pick was not sent - try again.'); }); updateBar(); };
       n.t0=Date.now(); n.fbN=0;
       if(i===S.idx) hintT[b.bid]=setTimeout(()=>{ if(S.answers[b.bid]?.correct||n.hint) return; n.hint=true; ev('hint',b.bid,{}); el.querySelector('.fb').insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}</div>`);},b.hint_after_seconds*1000);
     }
