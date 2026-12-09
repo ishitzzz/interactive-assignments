@@ -40,6 +40,64 @@ async function iceServers() {
 const studentNames = (aid) => db.prepare("SELECT DISTINCT student FROM events WHERE aid=? AND type='start' ORDER BY student").all(aid).map((r) => r.student);
 const getA = (id) => db.prepare('SELECT * FROM assignments WHERE id=?').get(id);
 
+function setJob(aid, stage, status, error) {
+  const r = db.prepare('SELECT attempts FROM jobs WHERE aid=? AND stage=?').get(aid, stage);
+  const att = (r?.attempts || 0) + (status === 'running' ? 1 : 0);
+  db.prepare('INSERT OR REPLACE INTO jobs(aid,stage,status,attempts,error,updated) VALUES(?,?,?,?,?,?)').run(aid, stage, status, att, String(error || '').slice(0, 300), Date.now());
+}
+
+async function runStages(id, lesson, input, which) {
+  const setP = (p) => db.prepare('UPDATE assignments SET progress=? WHERE id=?').run(p, id);
+  const aborted = () => { const r = db.prepare('SELECT status FROM assignments WHERE id=?').get(id); return !r || r.status === 'cancelled'; };
+  const stage = async (name, fn) => {
+    if (!which.includes(name)) return;
+    setJob(id, name, 'running', '');
+    try { const note = await fn(); setJob(id, name, aborted() ? 'cancelled' : 'done', note || ''); }
+    catch (e) { console.error('[stage failed]', id, name, e.message); setJob(id, name, 'failed', e.message); }
+  };
+  await stage('sims', async () => {
+    const all = lesson.blocks.filter((b) => b.type === 'sim');
+    const todo = all.filter((b) => { const x = db.prepare('SELECT html, verified FROM sims WHERE aid=? AND sim_id=?').get(id, b.id); return !x || x.html.includes('This simulation is being built'); });
+    let done = 0, failed = 0, last = '';
+    await Promise.all(todo.map(async (b) => {
+      try {
+        if (aborted()) return;
+        const { html, model, verified, rounds, note } = await buildSim(b, lesson);
+        if (aborted()) return;
+        db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model,verified,rounds,vnote) VALUES(?,?,?,?,?,?,?)').run(id, b.id, html, model, verified ? 1 : 0, rounds || 0, note || '');
+        db.prepare('INSERT OR REPLACE INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,1,?,?,?)').run(id, b.id, html, 'Generated', Date.now());
+      } catch (e) { failed++; last = e.message; console.error('[sim build failed]', id, b.id, e.message); }
+      setP(`Built ${++done} of ${todo.length} simulations`);
+    }));
+    if (failed) throw new Error(`${failed} of ${todo.length} simulations could not be built: ${last}`);
+  });
+  if (aborted()) return;
+  await stage('bank', async () => {
+    setP('Writing extra practice questions for students who need them');
+    lesson.bank = await generateBank(lesson);
+    db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(lesson), id);
+  });
+  if (aborted()) return;
+  await stage('resources', async () => {
+    setP('Finding resources for each concept');
+    let failed = 0;
+    await Promise.all(lesson.concepts.map(async (c) => {
+      try {
+        if (aborted()) return;
+        const r = await findResources(c.name, { title: lesson.title, level: input.level });
+        if (aborted()) return;
+        db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, 'c:' + c.id, JSON.stringify(r));
+        for (const q of lesson.blocks.filter((b) => b.type === 'question' && b.concept === c.id)) db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, q.id, JSON.stringify(r));
+      } catch (e) { failed++; console.error('[resources failed]', id, c.id, e.message); }
+    }));
+    if (failed) throw new Error(`${failed} of ${lesson.concepts.length} concepts have no resources`);
+  });
+  if (aborted()) return;
+  const bad = db.prepare("SELECT count(*) n FROM jobs WHERE aid=? AND status='failed'").get(id).n;
+  db.prepare("UPDATE assignments SET progress=? WHERE id=?").run(bad ? 'Ready, but some steps failed' : 'Ready', id);
+}
+
+const runningJobs = new Set();
 async function runGeneration(id, input) {
   const setP = (p) => db.prepare('UPDATE assignments SET progress=? WHERE id=?').run(p, id);
   const aborted = () => { const r = db.prepare('SELECT status FROM assignments WHERE id=?').get(id); return !r || r.status === 'cancelled'; };
@@ -52,34 +110,8 @@ async function runGeneration(id, input) {
     for (const b of sims) db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, placeholder, '');
     if (aborted()) return;
     db.prepare("UPDATE assignments SET status='ready', lesson=?, progress=? WHERE id=?").run(JSON.stringify(lesson), sims.length ? `Link ready to share. Building ${sims.length} simulation${sims.length === 1 ? '' : 's'}...` : 'Link ready to share. Finishing touches...', id);
-    let done = 0;
-    await Promise.all(sims.map(async (b) => {
-      try {
-        if (aborted()) return;
-        const { html, model, verified, rounds, note } = await buildSim(b, lesson);
-        if (aborted()) return;
-        db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model,verified,rounds,vnote) VALUES(?,?,?,?,?,?,?)').run(id, b.id, html, model, verified ? 1 : 0, rounds || 0, note || '');
-        db.prepare('INSERT OR REPLACE INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,1,?,?,?)').run(id, b.id, html, 'Generated', Date.now());
-      } catch (e) { console.error('[sim build failed]', id, b.id, e.message); }
-      setP(`Built ${++done} of ${sims.length} simulations`);
-    }));
-    if (aborted()) return;
-    setP('Writing extra practice questions for students who need them');
-    try { lesson.bank = await generateBank(lesson); db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(lesson), id); } catch (e) { console.error('[bank failed]', id, e.message); }
-    if (aborted()) return;
-    setP('Finding resources for each concept');
-    const cname = (c) => lesson.concepts.find((x) => x.id === c)?.name || c;
-    try {
-      await Promise.all(lesson.concepts.map(async (c) => {
-        if (aborted()) return;
-        const r = await findResources(c.name, { title: lesson.title, level: input.level });
-        if (aborted()) return;
-        db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, 'c:' + c.id, JSON.stringify(r));
-        for (const q of lesson.blocks.filter((b) => b.type === 'question' && b.concept === c.id)) db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, q.id, JSON.stringify(r));
-      }));
-    } catch (e) { console.error('[resources failed]', id, e.message); }
-    if (aborted()) return;
-    db.prepare("UPDATE assignments SET lesson=?, progress='Ready' WHERE id=?").run(JSON.stringify(lesson), id);
+    setJob(id, 'lesson', 'done', '');
+    await runStages(id, lesson, input, ['sims', 'bank', 'resources']);
   } catch (e) {
     console.error('[generation failed]', id, e.message);
     db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=?").run('We could not build this one right now. Please try again in a minute.', id);
@@ -138,13 +170,30 @@ const server = http.createServer(async (req, res) => {
         return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived };
       }));
     }
+    if ((m = p.match(/^\/api\/assignments\/(\w+)\/jobs$/))) {
+      if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+      return json(res, 200, db.prepare('SELECT stage, status, attempts, error, updated FROM jobs WHERE aid=?').all(m[1]));
+    }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/retry$/))) {
+      const b = await body(req);
+      if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+      const a = getA(m[1]);
+      if (a.status !== 'ready' || !a.lesson) return json(res, 409, { error: 'Nothing to retry yet.' });
+      if (throttled('retry|' + m[1], 10, 3600000)) return json(res, 429, { error: 'Too many retries this hour.' });
+      if (runningJobs.has(m[1])) return json(res, 409, { error: 'A retry is already running.' });
+      const failed = db.prepare("SELECT stage FROM jobs WHERE aid=? AND status IN ('failed','running')").all(m[1]).map((x) => x.stage).filter((x) => x !== 'lesson');
+      if (!failed.length) return json(res, 200, { ok: true, stages: [] });
+      runningJobs.add(m[1]);
+      runStages(m[1], JSON.parse(a.lesson), { level: a.level }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
+      return json(res, 200, { ok: true, stages: failed });
+    }
     if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/(cancel|archive|delete)$/))) {
       const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
       const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
       if (m[2] === 'cancel') { if (a.status === 'generating') db.prepare("UPDATE assignments SET status='cancelled', progress='Cancelled' WHERE id=?").run(m[1]); return json(res, 200, { ok: true, cancelled: a.status === 'generating' }); }
       if (m[2] === 'archive') { const b = await body(req); db.prepare('UPDATE assignments SET archived=? WHERE id=?').run(b.archived ? 1 : 0, m[1]); return json(res, 200, { ok: true }); }
       db.prepare('DELETE FROM assignments WHERE id=?').run(m[1]);
-      for (const t of ['sims', 'sim_versions', 'resources', 'events', 'rooms', 'challenges']) db.prepare(`DELETE FROM ${t} WHERE aid=?`).run(m[1]);
+      for (const t of ['sims', 'sim_versions', 'resources', 'events', 'rooms', 'challenges', 'jobs']) db.prepare(`DELETE FROM ${t} WHERE aid=?`).run(m[1]);
       return json(res, 200, { ok: true });
     }
     if (req.method === 'POST' && p === '/api/assignments') {
@@ -485,6 +534,7 @@ async function boot() {
   try { const g = pruneGhostMembers(); if (g) console.log('[rooms] pruned ghost members', g); } catch (e) { console.error('[prune]', e.message); }
   if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
   startHelperWatch(log);
+  try { db.prepare("UPDATE jobs SET status='failed', error='The server restarted while this step was running.' WHERE status='running'").run(); } catch (e) { console.error('[boot jobs]', e.message); }
   try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while this was being built. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
   setInterval(() => { try { purgeSessions(); } catch {} }, 3600000).unref();
   warming = false;

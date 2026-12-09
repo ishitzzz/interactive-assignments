@@ -101,6 +101,8 @@ Lesson JSON: `title`, `summary`, `concepts[]` (each with a re-explanation), `blo
 4. `buildSim` generates each simulation, runs `checkSim`, and feeds any problems back to the model for one repair pass.
 5. `findResources` attaches videos and articles (YouTube if a key is set, Wikipedia otherwise).
 
+After the lesson, `runStages` runs three steps (`sims`, `bank`, `resources`). Each step is a row in the `jobs` table (stage, status, attempts, error). A failed or interrupted step shows on the editor page with a Retry button; retry runs only the failed steps (for sims, only the ones still on the placeholder). `GET /api/assignments/:id/jobs` lists them and `POST /api/assignments/:id/retry` re-runs them.
+
 Teachers are limited to two builds at a time and twelve per hour. A build stuck for more than eight minutes is marked failed.
 
 ## Simulations and the viz library
@@ -208,6 +210,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-roomsave.mjs      # debounced room saves survive SIGTERM and a hard kill
     N=100 node test/load-rooms.mjs # latency and error count with N students (running server on :3450)
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
+    node test/t-jobs.mjs          # jobs list and retry auth, retry with nothing failed
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 
 `test/all.js` runs the suites against a mock model server (`test/mock-or.js`) and headless Chrome. Chrome tests check desktop and 390px widths. Browser tests need `puppeteer-core` and a Chrome binary.

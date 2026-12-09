@@ -13,7 +13,18 @@ async function load(keepV){
   if(!r.ok){$('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
   sims=await r.json(); cur=cur||sims[0]?.sim_id; render(keepV);
 }
-function render(keepV){
+const STAGE={sims:'Simulations',bank:'Extra practice questions',resources:'Resources'};
+async function showJobs(){
+  let j=[];try{j=await (await fetch(`/api/assignments/${AID}/jobs?key=${encodeURIComponent(KEY||"")}`)).json()}catch{}
+  const bad=j.filter(x=>x.status==='failed'&&STAGE[x.stage]), run=j.filter(x=>x.status==='running');
+  const old=$('jb'); if(old) old.remove();
+  if(!bad.length&&!run.length) return;
+  $('m').insertAdjacentHTML('afterbegin',`<div class="card sans" id="jb" style="border-color:var(--bad)"><b>${bad.length?'Some steps did not finish':'Still building'}</b>${j.filter(x=>STAGE[x.stage]&&x.status!=='done').map(x=>`<p style="margin:6px 0 0">${STAGE[x.stage]}: ${x.status==='failed'?'failed. '+esc(x.error):'working...'}</p>`).join('')}${bad.length?'<p style="margin:10px 0 0"><button id="rty">Retry the failed steps</button> <span id="rts" class="mute"></span></p>':''}</div>`);
+  if($('rty')) $('rty').onclick=async()=>{$('rty').disabled=true;$('rts').textContent='Retrying...';const r=await post(`/api/assignments/${AID}/retry`,{});if(r.error){$('rts').textContent=r.error;$('rty').disabled=false;return}setTimeout(()=>{load(viewV);},4000)};
+  if(run.length&&!bad.length) setTimeout(()=>load(viewV),5000);
+}
+function render(keepV){render0(keepV);showJobs();}
+function render0(keepV){
   const s=sims.find(x=>x.sim_id===cur);
   if(!s){ $('m').innerHTML=`<p class="sans mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Resources</h1><p class="sans mute">This assignment has graphs but no simulation. Students see these links when a concept needs a second explanation.</p><div class="card sans"><div id="res"></div></div>`; resources(); return; }
   const last=s.versions.at(-1).v; viewV=keepV||last;
