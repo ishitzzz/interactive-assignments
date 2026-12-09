@@ -17,7 +17,7 @@
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div><div id="pcbox"></div></main>
-<div id="wbd"></div><aside class="side" id="side" hidden><div id="wbh"><span>Whiteboard</span><button id="wbx" class="ghost" type="button" aria-label="Close whiteboard">&#10005;</button></div><div id="board"></div><p class="mute sans" style="font-size:13px">In a simulation, each of you moves your own controls. Answers, graphs and the drawing board are shared.</p></aside>
+<div id="wbd"></div><aside class="side" id="side" hidden><div id="wbh"><span>Whiteboard</span><span style="display:flex;gap:6px;align-items:center"><button id="wbz" class="ghost" type="button" aria-label="Make the whiteboard bigger" aria-pressed="false">Bigger</button><button id="wbx" class="ghost" type="button" aria-label="Close whiteboard">&#10005;</button></span></div><div id="board"></div><p class="mute sans" style="font-size:13px">In a simulation, each of you moves your own controls. Answers, graphs and the drawing board are shared.</p></aside>
 </div>
 <script type="module">
 import { mountGraph } from '/graph.js';
@@ -124,6 +124,7 @@ function enter(){
     rl.onclick=e=>{ const b=e.target.closest('button'); if(b) openPanel(b.dataset.p); };
     document.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>openPanel(''));
     $('wbx').onclick=()=>openPanel('');
+    $('wbz').onclick=()=>{ const on=document.body.classList.toggle('wbxl'); $('wbz').textContent=on?'Smaller':'Bigger'; $('wbz').setAttribute('aria-pressed',on?'true':'false'); };
     window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.dataset.panel&&!document.querySelector('.dlg')) openPanel(''); },true);
     $('ppi').onclick=()=>$('inv').click(); $('pci').onclick=()=>{ $('chal')?.click(); };
     window.peopleUpdate=()=>{ if(!S) return; $('ppl').innerHTML=S.members.map(m=>`<div class="pr"><i class="${m.online?'on':''}"></i>${esc(m.name)}${m.name===me?' (you)':''}</div>`).join(''); const n=(S.members||[]).filter(m=>m.online).length, pb=$('pci'), ph=$('pch'); if(pb) pb.disabled=n<2; if(ph) ph.hidden=n>=2; };

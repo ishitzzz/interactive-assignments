@@ -246,7 +246,7 @@ body.wb #side.side{display:block}
 #cd{position:static}#cdb{display:none!important}
 #cd #cdp{display:none}#cd.open #cdp{display:flex}
 #qbar{right:56px}
-@media(min-width:1100px){body[data-panel="chat"] .split,body[data-panel="people"] .split,body[data-panel="chal"] .split{padding-right:436px}body[data-panel="board"] .split{padding-right:576px}body[data-panel="chat"] #qbar,body[data-panel="people"] #qbar,body[data-panel="chal"] #qbar{right:436px}body[data-panel="board"] #qbar{right:576px}}
+@media(min-width:1100px){body[data-panel="chat"] .split,body[data-panel="people"] .split,body[data-panel="chal"] .split{padding-right:436px}body[data-panel="board"] .split{padding-right:776px}body[data-panel="chat"] #qbar,body[data-panel="people"] #qbar,body[data-panel="chal"] #qbar{right:436px}body[data-panel="board"] #qbar{right:576px}}
 @media(max-width:860px){
 #rail{top:auto;bottom:0;left:0;right:0;width:auto;height:56px;flex-direction:row;justify-content:space-around;border-left:0;border-top:1px solid var(--line);padding:4px 0;gap:0}
 #rail button{width:auto;flex:1;height:48px;grid-auto-flow:row;gap:0}#rail span{display:block}#rail svg{width:22px;height:22px}
@@ -302,3 +302,8 @@ h1,h2,h3,h4,.hero h1{font-family:Lato,system-ui,-apple-system,"Segoe UI",Roboto,
 .arow .lv{font-weight:600;color:var(--ink)}
 .arow .btn.sm{min-height:40px}.arow .cp{min-width:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:600px){.arow .btn.sm{min-height:44px}.arow .cp{min-width:44px}.arow .t{min-width:100%}}
+
+.bwrap{width:fit-content;max-width:100%;margin:0 auto}.bwrap canvas{width:auto;max-width:100%;max-height:calc(100vh - 210px)}
+#wbz{min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:6px;font-size:14px}
+@media(min-width:861px){body[data-panel="board"] #side.side{width:min(720px,calc(100vw - 32px))}body.wbxl[data-panel="board"] #side.side{width:min(1000px,calc(100vw - 32px))}}
+@media(max-width:860px){#wbz{display:none}.bwrap canvas{max-height:calc(100dvh - 190px)}}
