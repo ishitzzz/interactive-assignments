@@ -92,13 +92,25 @@ a{color:inherit;text-decoration:none}
 .endbg{height:560px;object-fit:cover}
 .end .in{top:18%}
 .hd nav{display:none}
+.hd{gap:14px}
+.hd .cta{padding:8px 14px;font-size:13px}
+.hd .tape{display:none}
+.hd .menu{display:block}
 }
+</style><style>.menu{display:none;position:relative;margin-left:auto}
+.menu summary{list-style:none;cursor:pointer;color:#fff;font-size:13.5px;font-weight:600;padding:8px 14px;border:1px solid rgba(255,255,255,.35);border-radius:99px}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{background:rgba(255,255,255,.14)}
+.menu .drop{position:absolute;right:0;top:46px;background:#0e1f4a;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px;min-width:180px;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:30}
+.menu .drop a{display:block;color:rgba(255,255,255,.85);text-decoration:none;padding:9px 12px;border-radius:9px;font-size:14px}
+.menu .drop a:hover{background:rgba(255,255,255,.1);color:#fff}
 </style></head><body>
 <section class="hero">
 <picture><source media="(max-width:900px)" srcset="/assets/hero3-mob.jpg"><img class="herobg" src="/assets/hero3-desk.jpg" alt="Painted students around a glowing laptop under a dotted night sky"></picture>
 <div class="hd">
 <a class="wm" href="/alt"><i></i>AssignLoop</a>
 <nav><a href="#how">How it works</a><a href="#topics">Topics</a><a href="#teachers">For teachers</a></nav>
+<details class="menu"><summary>Menu</summary><div class="drop"><a href="#how" onclick="this.closest('details').open=false">How it works</a><a href="#topics" onclick="this.closest('details').open=false">Topics</a><a href="#teachers" onclick="this.closest('details').open=false">For teachers</a><a href="/login">Log in</a></div></details>
 <span class="tape">Free for every class</span>
 </div>
 <div class="in">

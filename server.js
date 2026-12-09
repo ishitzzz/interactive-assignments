@@ -230,7 +230,18 @@ const server = http.createServer(async (req, res) => {
       const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
       const ev = db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(m[1]);
       const sims = db.prepare('SELECT sim_id, model FROM sims WHERE aid=?').all(m[1]);
-      return json(res, 200, { ...summarize(JSON.parse(r.lesson), ev), topic: r.topic, level: r.level, sims });
+      const races = [];
+      for (const c of db.prepare('SELECT code, minutes, created_at FROM challenges WHERE aid=? ORDER BY created_at DESC').all(m[1])) {
+        const lb = leaderboard(c.code);
+        if (lb && lb.rows.length) races.push({ kind: 'link', code: c.code, minutes: c.minutes, rows: lb.rows.map((x) => ({ name: x.name, points: x.points, prog: x.prog || 0, total: x.total, seconds: x.seconds, done: x.done })) });
+      }
+      for (const x of db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1])) {
+        let st; try { st = JSON.parse(x.state); } catch { continue; }
+        const qz = st.quiz; if (!qz || !qz.players) continue;
+        const rows = qz.players.map((n) => { const ans = Object.values((qz.by && qz.by[n]) || {}); return { name: n, points: ans.reduce((t, y) => t + (y.pts || 0), 0), prog: ans.length, total: qz.qs.length, seconds: Math.round(((qz.fin || Date.now()) - qz.t0) / 1000), done: !!qz.fin }; }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+        races.push({ kind: 'pair', minutes: qz.minutes, rows });
+      }
+      return json(res, 200, { ...summarize(JSON.parse(r.lesson), ev), topic: r.topic, level: r.level, sims, races });
     }
     if ((m = p.match(/^\/api\/resources\/(\w+)\/(\w+)$/))) return json(res, 200, getRes(m[1], m[2]));
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/lesson$/))) {
