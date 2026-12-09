@@ -34,6 +34,7 @@ a{color:inherit;text-decoration:none}
 .manifesto h2{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1.25;max-width:860px;margin:auto;color:var(--navy)}
 .manifesto h2 em{font-style:italic}
 .manifesto h2 .inl{display:inline-block;height:66px;width:auto;vertical-align:middle;margin:0 6px}
+.manifesto h2 .mob{display:none}
 .manifesto p{margin-top:22px;color:var(--mut);font-size:15.5px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.6}
 .picker{background:var(--navy);padding:0 26px 90px;position:relative;overflow:hidden}
 .picker .in{max-width:1180px;margin:auto}
@@ -81,7 +82,9 @@ a{color:inherit;text-decoration:none}
 .hd .tape{font-size:9.5px;padding:5px 10px;letter-spacing:.8px}
 .hstat,.hlab{display:none}
 .manifesto h2{font-size:30px}
-.manifesto h2 .inl{height:46px}
+.manifesto h2 .inl{height:40px;margin:0 4px}
+.manifesto h2 .dsk{display:none}
+.manifesto h2 .mob{display:inline-block}
 .pick{grid-template-columns:1fr}
 .arch{width:112px;height:158px;border-radius:60px 60px 16px 16px}
 .pills{justify-content:flex-start;padding:26px 16px 30px}
@@ -108,7 +111,7 @@ a{color:inherit;text-decoration:none}
 </section>
 
 <section class="manifesto dots-c">
-<h2>Students don't just learn<br>how the world <img class="inl" src="/assets/cut-compass.png" alt="" onerror="this.outerHTML='<span class=inl></span>'"> works.<br>They <em>make it work.</em></h2>
+<h2>Students don't just learn<br>how the world <img class="inl dsk" src="/assets/cut-compass.png" alt="" onerror="this.outerHTML='<span class=inl></span>'"> works.<br>They <em>make it work.<img class="inl mob" src="/assets/cut-compass.png" alt="" onerror="this.remove()"></em></h2>
 <p>Every lesson ships with live graphs and simulations students can poke, and questions that adapt to the exact wrong idea behind each miss.</p>
 </section>
 
