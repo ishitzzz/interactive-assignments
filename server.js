@@ -291,7 +291,9 @@ const server = http.createServer(async (req, res) => {
       const s = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]);
       if (!s) { res.writeHead(404); return res.end('no sim'); }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:" });
-      return res.end(wrapSim(s.html));
+      const lab = `<script>(function(){function f(){document.querySelectorAll('canvas,svg').forEach(function(e){if(e.getAttribute('role')||e.getAttribute('aria-label')||e.closest('button'))return;e.setAttribute('role','img');e.setAttribute('aria-label',(document.title||'Simulation')+': drawing that changes as you move the controls')})}f();addEventListener('load',f);try{new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true})}catch(x){}})()</script>`;
+      const out = wrapSim(s.html);
+      return res.end(/<\/body>/i.test(out) ? out.replace(/<\/body>/i, lab + '</body>') : out + lab);
     }
     if (req.method === 'POST' && p === '/api/event') {
       const b = await body(req);
