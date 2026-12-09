@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student collaboration</title><link rel="stylesheet" href="/style.css">
+<style>
+.gc{background:#fff;border:1px solid var(--line);border-radius:18px;margin:14px 0;padding:14px 16px;box-shadow:var(--sh)}
+.gc h3{margin:0 0 8px}.gr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0}.gr .sp{flex:1;min-width:0}
+.gc button,.gc select,.gc input{min-height:44px;font:inherit}.gc select{width:auto;max-width:100%}.gc input[type=text]{padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-width:0;flex:1}
+.sw{display:flex;align-items:center;gap:10px;padding:6px 0}.sw input{width:22px;height:22px;min-height:0}
+.st{font-size:13px;color:var(--mute)}.err{color:#b42318;font-size:14px}
+</style></head><body><div class="nav" id="nav"></div><main style="max-width:860px"><div id="m"><p class="mute">Loading...</p></div></main>
+<script src="/nav.js"></script>
+<script>
+const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key')||'';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let C=null, msg='';
+const api=(p,b)=>fetch('/api/assignments/'+AID+p+(b?'':'?key='+encodeURIComponent(KEY)),b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j;});
+async function load(){ try{ C=await api('/collab'); msg=''; }catch(e){ $('#m').innerHTML='<p class="sans">Could not open this page: '+esc(e.message)+'. Use the link from your results page.</p>'; return; } draw(); }
+async function save(b){ try{ C=await api('/collab',b); msg=''; }catch(e){ msg=e.message; } draw(); }
+const groupsOut=()=>C.groups.map(g=>({id:g.id,name:g.name,members:g.members}));
+function draw(){
+  const assigned=new Set(C.groups.flatMap(g=>g.members)); const free=C.students.filter(s=>!assigned.has(s));
+  let h=`<p class="mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>Student collaboration</h1><p class="mute">Off by default. When on, you decide who works with whom. Groups hold 2 to 4 students. Nothing is recorded, and you can mute or remove a student at any time.</p>`;
+  h+=`<div class="gc sans"><label class="sw"><input type="checkbox" id="en" ${C.enabled?'checked':''}> <b>Student collaboration</b></label>
+  <label class="sw"><input type="checkbox" id="vo" ${C.voice?'checked':''} ${C.enabled?'':'disabled'}> Voice (students can talk to their group)</label>
+  <label class="sw"><input type="checkbox" id="vi" ${C.video?'checked':''} ${C.voice?'':'disabled'}> Video (students choose to turn their camera on)</label>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}</div>`;
+  if(C.enabled){
+    h+=`<div class="gc sans"><h3>Groups</h3><div class="gr"><span>Make groups of</span><select id="an"><option>2</option><option selected>3</option><option>4</option></select><button id="auto" class="btn">Auto-make groups</button><button id="add" class="ghost">Add empty group</button></div>
+    <div class="gr"><input type="text" id="nn" placeholder="Add a student name" maxlength="40"><button id="nb" class="ghost">Add name</button></div>
+    <p class="st">Students who opened the lesson: ${C.students.length||'none yet'}. Unassigned: ${free.length?free.map(esc).join(', '):'none'}.</p></div>`;
+    C.groups.forEach((g,i)=>{ const r=C.rooms[i]||{online:[],muted:{},removed:{}};
+      h+=`<div class="gc sans" data-g="${i}"><div class="gr"><input type="text" class="gn" value="${esc(g.name)}" maxlength="40" aria-label="Group name"><span class="st">${g.members.length}/4 students, ${r.online.length} online</span><button class="ghost gdel">Delete group</button></div>`;
+      g.members.forEach(m=>{ h+=`<div class="gr"><span class="sp">${esc(m)} <span class="st">${r.online.includes(m)?'online':''} ${r.muted[m]?'muted':''} ${r.removed[m]?'removed':''}</span></span>
+        ${r.room?`<button class="ghost mod" data-a="${r.muted[m]?'unmute':'mute'}" data-n="${esc(m)}">${r.muted[m]?'Unmute':'Mute'}</button><button class="ghost mod" data-a="${r.removed[m]?'restore':'remove'}" data-n="${esc(m)}">${r.removed[m]?'Let back in':'Remove from call'}</button>`:''}
+        <select class="mv" data-n="${esc(m)}" aria-label="Move ${esc(m)}"><option value="">Move to...</option>${C.groups.map((x,j)=>j!==i?`<option value="${j}">${esc(x.name)}</option>`:'').join('')}<option value="x">Take out of groups</option></select></div>`; });
+      if(g.members.length<4&&free.length) h+=`<div class="gr"><select class="fa"><option value="">Add a student...</option>${free.map(f=>`<option>${esc(f)}</option>`).join('')}</select></div>`;
+      h+='</div>'; });
+  }
+  $('#m').innerHTML=h;
+  const flags=()=>({enabled:$('#en').checked,voice:$('#vo').checked,video:$('#vi').checked});
+  ['#en','#vo','#vi'].forEach(s=>{ $(s).onchange=()=>save(flags()); });
+  if(!C.enabled) return;
+  $('#auto').onclick=()=>save({auto:{n:Number($('#an').value)}});
+  $('#add').onclick=()=>save({groups:[...groupsOut(),{name:'Group '+(C.groups.length+1),members:[]}]});
+  $('#nb').onclick=()=>{ const v=$('#nn').value.trim(); if(!v) return; if(!C.students.includes(v)) C.students.push(v); const gs=groupsOut(); const t=gs.find(g=>g.members.length<4); if(t){ t.members.push(v); save({groups:gs}); } else { $('#nn').value=''; msg='All groups are full. Add a group first.'; draw(); } };
+  document.querySelectorAll('[data-g]').forEach(box=>{ const i=Number(box.dataset.g);
+    box.querySelector('.gn').onchange=e=>{ const gs=groupsOut(); gs[i].name=e.target.value; save({groups:gs}); };
+    box.querySelector('.gdel').onclick=()=>{ const gs=groupsOut(); gs.splice(i,1); save({groups:gs}); };
+    box.querySelectorAll('.mv').forEach(s=>s.onchange=()=>{ if(s.value==='') return; const gs=groupsOut(); gs[i].members=gs[i].members.filter(x=>x!==s.dataset.n); if(s.value!=='x') gs[Number(s.value)].members.push(s.dataset.n); save({groups:gs}); });
+    const fa=box.querySelector('.fa'); if(fa) fa.onchange=()=>{ if(!fa.value) return; const gs=groupsOut(); gs[i].members.push(fa.value); save({groups:gs}); };
+    box.querySelectorAll('.mod').forEach(b=>b.onclick=async()=>{ try{ await api('/collab/mod',{gid:C.groups[i].id,name:b.dataset.n,action:b.dataset.a}); }catch(e){ msg=e.message; } load(); });
+  });
+}
+load(); setInterval(()=>{ if(C&&C.enabled&&!document.activeElement.matches('input,select')) load(); },5000);
+</script></body></html>

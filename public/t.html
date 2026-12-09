@@ -16,7 +16,7 @@ async function load(){
   if(!r.ok){document.getElementById('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
   const d=await r.json(); const qs=d.questions;
   let h=`<p class="sans mute" style="margin:0">Results</p><h1>${esc(d.title)}</h1>
-  <p class="sans"><b>${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b>${d.completed}</b> finished. Student link: <a href="/a/${AID}">/a/${AID}</a> | <a href="/ed/${AID}?key=${encodeURIComponent(KEY||"")}">Edit assignment</a> | <a href="/e/${AID}?key=${encodeURIComponent(KEY||"")}">Edit simulation and resources</a></p>`;
+  <p class="sans"><b>${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b>${d.completed}</b> finished. Student link: <a href="/a/${AID}">/a/${AID}</a> | <a href="/ed/${AID}?key=${encodeURIComponent(KEY||"")}">Edit assignment</a> | <a href="/g/${AID}?key=${encodeURIComponent(KEY||"")}">Groups</a> | <a href="/e/${AID}?key=${encodeURIComponent(KEY||"")}">Edit simulation and resources</a></p>`;
   const pc=x=>x.first_try_rate==null?'no data yet':Math.round(x.first_try_rate*100)+'% right first try';
   { const col=v=>v==null?'#f1f2f8':v>=0.7?'#c9f0de':v<0.4?'#fbd3d1':'#fdeec8'; const ink=v=>v==null?'#9aa1b8':v>=0.7?'#0b7a52':v<0.4?'#b4232f':'#8a5a0a';
     h+=`<div class="stats"><div class="stat"><b>${d.total_students}</b><span>started</span></div><div class="stat"><b>${d.completed}</b><span>finished</span></div><div class="stat"><b>${(d.strong||[]).length}</b><span>doing well</span></div><div class="stat"><b>${(d.needs_help||[]).length}</b><span>need help</span></div></div>
