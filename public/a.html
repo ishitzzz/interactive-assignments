@@ -58,7 +58,7 @@ function renderQuiz(){
   if(qz.i!==qzSeen){ qzSeen=qz.i; qzPauseUntil=qz.reveal&&!qz.fin?Date.now()+3500:0; qzNextSent=false; if(qz.reveal&&!qz.fin)setTimeout(renderQuiz,3550); }
   if(!qzTmr&&!qz.fin)qzTmr=setInterval(()=>{ const t=left(); const e=$('qzt'); if(e)e.textContent=mmssF(t/1000); const p=$('pcl'); if(p)p.textContent=mmssF(t/1000); if(t<=0&&!qzNextSent){qzNextSent=true;act({type:'qnext'});} },500);
   if(qz.fin&&qzTmr){clearInterval(qzTmr);qzTmr=null;}
-  const rows=qz.board.map((r,i)=>`<div class="lr ${r.name===me?'me':''}"><span>${i+1}. ${esc(r.name)}</span><b>${r.pts}</b><em>Q${Math.min(qz.i+1,qz.total)} of ${qz.total}</em></div>`).join('');
+  const rows=qz.board.map((r,i)=>`<div class="lr ${r.name===me?'me':''}"><span>${i+1}. ${esc(r.name)}</span><b>${r.pts}</b><em>${qz.fin?'':'Q'+Math.min(qz.i+1,qz.total)+' of '+qz.total}</em></div>`).join('');
   const pctb=$('pc')&&$('pc').querySelector('.tb');
   if(pctb)pctb.innerHTML=qz.fin?`<p><b>Challenge finished.</b> Final scores:</p><div id="lb" class="lbx">${rows}</div>`:`<p id="pcs">Question <b>${Math.min(qz.i+1,qz.total)}</b> of ${qz.total} - <b id="pcl">${mmssF(left()/1000)}</b> left</p><div id="lb" class="lbx"><b>Leaderboard</b>${rows}</div>`;
   if(!card){ card=document.createElement('section'); card.id='qz'; card.className='card'; flow.prepend(card); }
