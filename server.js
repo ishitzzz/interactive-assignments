@@ -98,10 +98,16 @@ function studentView(row) {
 const log = (aid, student, type, block, data) =>
   db.prepare('INSERT INTO events(aid,student,ts,type,block,data) VALUES(?,?,?,?,?,?)').run(aid, student, Date.now(), type, block || null, data ? JSON.stringify(data) : null);
 
+let warming = true;
+const WARM_PAGE = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=3><title>Waking up</title><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0;color:#21242c"><p>AssignLoop is waking up. This page reloads by itself in a few seconds.</p>';
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
     const p = u.pathname;
+    if (warming && p !== '/healthz') {
+      if (p.startsWith('/api/')) { res.writeHead(503, { 'content-type': 'application/json', 'retry-after': '3' }); return res.end(JSON.stringify({ error: 'The server is waking up. Try again in a few seconds.' })); }
+      res.writeHead(503, { 'content-type': 'text/html; charset=utf-8', 'retry-after': '3' }); return res.end(WARM_PAGE);
+    }
     let m;
     if (req.method === 'POST' && (p === '/api/signup' || p === '/api/login')) {
       const b = await body(req);
@@ -431,7 +437,11 @@ const server = http.createServer(async (req, res) => {
       const lesson = JSON.parse(getA(m[1]).lesson);
       return json(res, 200, lesson.concepts.map((c) => ({ qid: 'c:' + c.id, stem: c.name, concept: c.name, items: getRes(m[1], 'c:' + c.id) })));
     }
-    if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+    if (p === '/healthz') {
+      let dbOk = true; try { db.prepare('SELECT 1').get(); } catch { dbOk = false; }
+      res.writeHead(dbOk ? 200 : 503, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ ok: dbOk, warming, uptimeSec: Math.round(process.uptime()), persist: persist.status() }));
+    }
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     const adminOk = () => process.env.IA_ADMIN_TOKEN && req.headers['x-admin'] === process.env.IA_ADMIN_TOKEN;
     if (p === '/api/llm-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, llmLog.slice(-50)); }
@@ -448,11 +458,19 @@ const server = http.createServer(async (req, res) => {
     (console.error('[500]', e.message), json(res, 500, { error: 'Something went wrong. Please try again.' }));
   }
 });
-try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { console.error('[persist] restore', e.message); }
-persist.start();
-process.on('SIGTERM', () => { persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
-try { const g = pruneGhostMembers(); if (g) console.log('[rooms] pruned ghost members', g); } catch (e) { console.error('[prune]', e.message); }
-if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
-startHelperWatch(log);
-try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while this was being built. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
 server.listen(PORT, () => console.log('interactive-assignments on', PORT));
+async function boot() {
+  let restoreOk = true;
+  try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
+  if (restoreOk) {
+    persist.start();
+    process.on('SIGTERM', () => { persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
+  }
+  try { const g = pruneGhostMembers(); if (g) console.log('[rooms] pruned ghost members', g); } catch (e) { console.error('[prune]', e.message); }
+  if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
+  startHelperWatch(log);
+  try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while this was being built. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
+  warming = false;
+}
+boot().catch((e) => { console.error('[boot]', e.message); warming = false; });
+

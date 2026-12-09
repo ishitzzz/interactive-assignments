@@ -65,7 +65,7 @@ Teacher pages authorise with either the session cookie (owner) or `?key=<teacher
     viz/*.js  step-through widgets                     lib/gateway.js  optional rate-limited LLM gateway
     board.js  whiteboard                               lib/simcheck.js headless check of generated sims
     graph.js  safe expression plotter                  lib/collab.js   groups, caps, flags
-                                                       lib/persist.js  optional Redis snapshot
+                                                       lib/persist.js  optional Redis persistence
                                                        lib/db.js       SQLite schema
 
 - One Node process serves static files from `public/`, the JSON API, and the SSE streams. State is SQLite (`node:sqlite`), plus an in-memory cache of live rooms.
@@ -166,7 +166,7 @@ Student side: `GET /api/assignments/:id`, `POST /api/assignments/:id/room`, `GET
 
 Teacher side (session or `key`): `POST /api/assignments`, `GET /api/assignments/:id/{status,results,events}`, `POST /api/assignments/:id/{student-delete,events-delete,challenge}`, block and sim edit routes under `/api/assignments/:id/`, and the collaboration routes `GET|POST /api/assignments/:id/collab` and `POST /api/assignments/:id/collab/mod`.
 
-Ops: `GET /healthz`, `GET /api/llm-log` and `GET /api/llm-stats` (header `x-admin`).
+Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: last good save, failure count, last error; 503 only if the database does not answer), `GET /api/llm-log` and `GET /api/llm-stats` (header `x-admin`).
 
 ## Configuration
 
@@ -183,14 +183,19 @@ Ops: `GET /healthz`, `GET /api/llm-log` and `GET /api/llm-stats` (header `x-admi
 | `IA_NO_OTF` | Skip on-the-fly visualization generation (tests). |
 | `IA_SIMCHECK`, `IA_SIMCHECK_MS`, `CHROME_PATH` | Sim check mode, its time limit in ms, and the Chrome binary. |
 | `DEMO_TEACHER_KEY`, `DEMO_TEACHER_PASSWORD` | Demo teacher credentials, applied on every boot. Random when unset. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional snapshot persistence for hosts with an ephemeral disk. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
+
+## Persistence on an ephemeral disk
+
+With the Upstash variables set, `lib/persist.js` copies every table (users, sessions, assignments, sims, versions, resources, events, meta, rooms, challenges, collab) to Redis every 30 s and on SIGTERM. Each table is cut into chunks of about 400 KB, gzipped, stored under `ia:v2:<table>:<n>`, and a manifest key lists the chunk counts. A chunk is written only when its hash changed, so an edit rewrites a chunk or two, and there is no total size cap. Failures are logged as JSON and shown in `/healthz`. On boot with an empty database it restores from the manifest (or from the old single `ia:snapshot` key once). If a restore fails, saving is switched off for that run so a broken restore cannot overwrite the stored copy. The server starts listening first and answers 503 "waking up" (HTML pages reload themselves) until the restore is done.
 
 ## Tests
 
     npm test                      # test/all.js
     node test/t-collab-api.js     # collaboration API, needs a running server on :3450
     node test/t-collab-vote.js
+    node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 
 `test/all.js` runs the suites against a mock model server (`test/mock-or.js`) and headless Chrome. Chrome tests check desktop and 390px widths. Browser tests need `puppeteer-core` and a Chrome binary.
