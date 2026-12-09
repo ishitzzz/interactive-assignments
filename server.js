@@ -11,7 +11,7 @@ import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
 import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
-import { getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
+import { inviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 const cleanName = (v) => String(v || '').replace(/<[^>]*>?/g, '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const cleanStudent = (v) => { const n = cleanName(v); return n.toLowerCase() === 'teacher' ? '' : n; };
@@ -158,11 +158,13 @@ const server = http.createServer(async (req, res) => {
       let c = getCollab(m[1]);
       if (req.method === 'POST') {
         if ((b.groups !== undefined || b.auto) && b.rev !== undefined && Number(b.rev) !== (c.rev || 0)) return json(res, 409, { error: 'Another session changed the groups. The page was refreshed with the latest, so make your change again.' });
+        if (b.invite !== undefined) { const r = inviteName(m[1], b.invite); if (r.error) return json(res, 400, r); c = r; }
         if (b.groups !== undefined) { const r = setGroups(m[1], b.groups); if (r.error) return json(res, 400, r); c = r; }
-        if (b.auto) { const r = autoGroups(m[1], studentNames(m[1]), b.auto.n); if (r.error) return json(res, 400, r); c = r; }
+        if (b.auto) { const r = autoGroups(m[1], [...new Set([...studentNames(m[1]), ...(c.invited || [])])], b.auto.n); if (r.error) return json(res, 400, r); c = r; }
         c = setFlags(m[1], b);
       }
-      return json(res, 200, { ...c, students: studentNames(m[1]), rooms: c.groups.map((g) => { const rid = findGroupRoom(m[1], g.id); const st = rid && getRoom(rid); return { gid: g.id, room: rid, online: st ? onlineNames(st) : [], muted: st?.group?.muted || {}, removed: st?.group?.removed || {} }; }) });
+      const opened = studentNames(m[1]); const have = new Set(opened.map((x) => x.toLowerCase())); const extra = [...(c.invited || []), ...c.groups.flatMap((g) => g.members)].filter((x, i, a) => !have.has(x.toLowerCase()) && a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);
+      return json(res, 200, { ...c, students: [...opened, ...extra].sort(), opened, rooms: c.groups.map((g) => { const rid = findGroupRoom(m[1], g.id); const st = rid && getRoom(rid); return { gid: g.id, room: rid, online: st ? onlineNames(st) : [], muted: st?.group?.muted || {}, removed: st?.group?.removed || {} }; }) });
     }
     if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/collab\/mod$/))) {
       const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });

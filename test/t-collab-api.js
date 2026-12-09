@@ -26,5 +26,6 @@ const cur=await j('GET',`/api/assignments/${A}/collab?key=${K}`);
 const stale=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[],rev:(cur.rev||0)-1});ck('stale rev rejected',stale.s===409,stale.s);
 const still=await j('GET',`/api/assignments/${A}/collab?key=${K}`);ck('stale save changed nothing',still.groups.length===cur.groups.length);
 const fresh=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[],rev:cur.rev});ck('current rev accepted',fresh.s===200&&fresh.rev===cur.rev+1,fresh.s);
+const inv=await j('POST',`/api/assignments/${A}/collab`,{key:K,invite:'Veera'});ck('invited name listed',inv.s===200&&inv.students.includes('Veera')&&!inv.opened.includes('Veera'),inv.students);
 console.log('pass',pass,'fail',fail);
 })();

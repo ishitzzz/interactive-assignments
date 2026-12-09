@@ -24,7 +24,7 @@ function draw(){
   if(C.enabled){
     h+=`<div class="gc sans"><h3>Groups</h3><div class="gr"><span>Make groups of</span><select id="an"><option>2</option><option selected>3</option><option>4</option></select><button id="auto" class="btn">Auto-make groups</button><button id="add" class="ghost">Add empty group</button></div>
     <div class="gr"><input type="text" id="nn" placeholder="Add a student name" maxlength="40"><button id="nb" class="ghost">Add name</button></div>
-    <p class="st">Students who opened the lesson: ${C.students.length||'none yet'}. Unassigned: ${free.length?free.map(esc).join(', '):'none'}.</p></div>`;
+    <p class="st">Students who opened the lesson: ${(C.opened||[]).length||'none yet'}. Unassigned: ${free.length?free.map(s=>esc(s)+((C.opened||[]).includes(s)?'':' (hasn\'t opened the lesson yet)')).join(', '):'none'}.</p></div>`;
     C.groups.forEach((g,i)=>{ const r=C.rooms[i]||{online:[],muted:{},removed:{}};
       h+=`<div class="gc sans" data-g="${i}"><div class="gr"><input type="text" class="gn" value="${esc(g.name)}" maxlength="40" aria-label="Group name"><span class="st">${g.members.length}/4 students, ${r.online.length} online</span><button class="ghost gdel">Delete group</button></div>`;
       g.members.forEach(m=>{ h+=`<div class="gr"><span class="sp">${esc(m)} <span class="st">${r.online.includes(m)?'online':''} ${r.muted[m]?'muted':''} ${r.removed[m]?'removed':''}</span></span>
@@ -39,7 +39,7 @@ function draw(){
   if(!C.enabled) return;
   $('#auto').onclick=()=>save({auto:{n:Number($('#an').value)}});
   $('#add').onclick=()=>save({groups:[...groupsOut(),{name:'Group '+(C.groups.length+1),members:[]}]});
-  $('#nb').onclick=()=>{ const v=$('#nn').value.trim(); if(!v) return; if(!C.students.includes(v)) C.students.push(v); const gs=groupsOut(); const t=gs.find(g=>g.members.length<4); if(t){ t.members.push(v); save({groups:gs}); } else { $('#nn').value=''; msg='All groups are full. Add a group first.'; draw(); } };
+  $('#nb').onclick=()=>{ const v=$('#nn').value.trim(); if(!v) return; (async()=>{ try{ C=await api('/collab',{invite:v}); }catch(e){ msg=e.message; draw(); return; } const gs=groupsOut(); const t=gs.find(g=>g.members.length<4); if(t){ t.members.push(v); save({groups:gs}); } else { msg=v+' was added to the list. No group has room, so add a group or free a spot to place them.'; draw(); } })(); };
   document.querySelectorAll('[data-g]').forEach(box=>{ const i=Number(box.dataset.g);
     box.querySelector('.gn').onchange=e=>{ const gs=groupsOut(); gs[i].name=e.target.value; save({groups:gs}); };
     box.querySelector('.gdel').onclick=()=>{ const gs=groupsOut(); gs.splice(i,1); save({groups:gs}); };
