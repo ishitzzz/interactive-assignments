@@ -17,7 +17,7 @@ async function save(b){ if(b.groups||b.auto) b={...b,rev:C.rev||0}; try{ C=await
 const groupsOut=()=>C.groups.map(g=>({id:g.id,name:g.name,members:g.members}));
 function draw(){
   const assigned=new Set(C.groups.flatMap(g=>g.members)); const free=C.students.filter(s=>!assigned.has(s));
-  let h=`<p class="mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>Student collaboration</h1><p class="mute">Off by default. When on, you decide who works with whom. Groups hold 2 to 4 students. Nothing is recorded, and you can mute or remove a student at any time.</p>`;
+  let h=`<p class="mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>Student collaboration</h1><p class="mute">Off by default. When on, you decide who works with whom. Groups hold 2 to 4 students. Nothing is recorded, and you can mute or remove a student at any time.</p>`;
   h+=`<div class="gc sans"><label class="sw"><input type="checkbox" id="en" ${C.enabled?'checked':''}> <b>Student collaboration</b></label>
   <label class="sw"><input type="checkbox" id="vo" ${C.voice?'checked':''} ${C.enabled?'':'disabled'}> Voice (students can talk to their group)</label>
   <label class="sw"><input type="checkbox" id="vi" ${C.video?'checked':''} ${C.voice?'':'disabled'}> Video (students choose to turn their camera on)</label>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}</div>`;

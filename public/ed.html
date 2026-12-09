@@ -62,7 +62,7 @@ function card(b,i){
 }
 async function load(){
   const r=await fetch(`/api/assignments/${AID}/lesson?key=${encodeURIComponent(KEY)}`); if(!r.ok){$('#m').innerHTML='<p>Wrong or missing key. Log in as the teacher who made this.</p>';return;}
-  L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1><p class="mute">Changes go live for new students straight away. A student already in the lesson keeps their progress and sees your edit the next time they reload. Each block has its own prompt box.</p>`;
+  L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1><p class="mute">Changes go live for new students straight away. A student already in the lesson keeps their progress and sees your edit the next time they reload. Each block has its own prompt box.</p>`;
   L.blocks.forEach((b,i)=>m.append(card(b,i)));
   const link=location.origin+'/a/'+AID;
   const top=document.createElement('div'); top.className='sans'; top.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0'; top.innerHTML=`<input readonly value="${esc(link)}" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn" id="cp" style="min-height:44px">Copy student link</button>`; m.insertBefore(top,m.children[2]);

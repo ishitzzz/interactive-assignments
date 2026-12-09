@@ -290,3 +290,4 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
 .cardmenu button{all:unset;font:500 14px system-ui;padding:9px 12px;border-radius:7px;cursor:pointer;color:var(--ink,#0f172a)}
 .cardmenu button:hover{background:rgba(15,23,42,.06)}
 .cardmenu button.danger{color:#b91c1c}
+@media(max-width:700px){.nav a,.nav .btn,.btn.sm,.backl{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}.nav .btn{justify-content:center}}

@@ -15,9 +15,9 @@ async function load(keepV){
 }
 function render(keepV){
   const s=sims.find(x=>x.sim_id===cur);
-  if(!s){ $('m').innerHTML=`<p class="sans mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Resources</h1><p class="sans mute">This assignment has graphs but no simulation. Students see these links when a concept needs a second explanation.</p><div class="card sans"><div id="res"></div></div>`; resources(); return; }
+  if(!s){ $('m').innerHTML=`<p class="sans mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Resources</h1><p class="sans mute">This assignment has graphs but no simulation. Students see these links when a concept needs a second explanation.</p><div class="card sans"><div id="res"></div></div>`; resources(); return; }
   const last=s.versions.at(-1).v; viewV=keepV||last;
-  $('m').innerHTML=`<p class="sans mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Edit: ${esc(s.title)}</h1>
+  $('m').innerHTML=`<p class="sans mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Edit: ${esc(s.title)}</h1>
   <div class="grid"><div><iframe class="sim" id="pv" sandbox="allow-scripts" style="height:560px"></iframe>
   <div class="card sans" style="margin-top:12px"><b>Versions</b> <span class="mute">(students see the published one)</span>
    ${s.versions.map(v=>`<div class="v"><span>v${v.v}</span><span class="mute" style="flex:1">${esc(v.note)}</span>${v.published?'<span class="pub">published</span>':`<button class="ghost" onclick="pub(${v.v})">Publish</button>`}<button class="ghost" onclick="viewVer(${v.v})">${viewV==v.v?'viewing':'View'}</button></div>`).join('')}</div></div>
