@@ -9,7 +9,7 @@ import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
-import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
+import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 const cleanName = (v) => String(v || '').replace(/<[^>]*>?/g, '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const cleanStudent = (v) => { const n = cleanName(v); return n.toLowerCase() === 'teacher' ? '' : n; };
@@ -229,6 +229,7 @@ const server = http.createServer(async (req, res) => {
         let st; try { st = JSON.parse(x.state); } catch { continue; }
         const ms = Object.keys(st.members || {});
         if (ms.length === 1 && ms[0] === name) rooms += db.prepare('DELETE FROM rooms WHERE id=?').run(x.id).changes;
+        else if (ms.includes(name)) dropMember(x.id, name);
       }
       persist.save().catch((e) => console.error('[persist] flush after delete', e.message));
       return json(res, 200, { ok: true, removed: n, rooms });
@@ -382,6 +383,7 @@ const server = http.createServer(async (req, res) => {
 try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { console.error('[persist] restore', e.message); }
 persist.start();
 process.on('SIGTERM', () => { persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
+try { const g = pruneGhostMembers(); if (g) console.log('[rooms] pruned ghost members', g); } catch (e) { console.error('[prune]', e.message); }
 if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
 startHelperWatch(log);
 try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while this was being built. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
