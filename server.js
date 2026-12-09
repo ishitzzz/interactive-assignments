@@ -230,6 +230,7 @@ const server = http.createServer(async (req, res) => {
         const ms = Object.keys(st.members || {});
         if (ms.length === 1 && ms[0] === name) rooms += db.prepare('DELETE FROM rooms WHERE id=?').run(x.id).changes;
       }
+      persist.save().catch((e) => console.error('[persist] flush after delete', e.message));
       return json(res, 200, { ok: true, removed: n, rooms });
     }
     if (req.method === 'GET' && (m = p.match(/^\/api\/assignments\/(\w+)\/events$/))) {
@@ -244,6 +245,7 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
       const ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter(Number.isInteger).slice(0, 500); if (!ids.length) return json(res, 400, { error: 'ids needed' });
       let n = 0; for (const id of ids) n += db.prepare('DELETE FROM events WHERE aid=? AND id=?').run(m[1], id).changes;
+      persist.save().catch((e) => console.error('[persist] flush after delete', e.message));
       return json(res, 200, { ok: true, removed: n });
     }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/results$/))) {
