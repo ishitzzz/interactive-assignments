@@ -11,6 +11,7 @@ import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
 import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
+const cleanName = (v) => String(v || '').replace(/<[^>]*>?/g, '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 const PORT = Number(process.env.PORT || 3000);
 const PUB = new URL('./public/', import.meta.url).pathname;
@@ -110,7 +111,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { id, teacher_key: key });
     }
     if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/room$/))) {
-      const b = await body(req); const name = String(b.name || '').trim().slice(0, 40);
+      const b = await body(req); const name = cleanName(b.name);
       if (!name || !getA(m[1]) || getA(m[1]).status !== 'ready') return json(res, 400, { error: 'name required / assignment not ready' });
       let ch = null; if (b.c) { const c = getChallenge(String(b.c)); if (!c || c.aid !== m[1]) return json(res, 400, { error: 'bad challenge' }); ch = { code: c.code, minutes: c.minutes }; }
       const st = createRoom(m[1], ch); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
@@ -119,7 +120,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); return json(res, 200, r ? { id: r.id, key: r.key, email: r.email, password: r.password } : { error: 'no fixture' }); }
     if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
-      const name = String(u.searchParams.get('name') || '').trim().slice(0, 40);
+      const name = cleanName(u.searchParams.get('name'));
       if (m[2] === 'state') { if (name && !u.searchParams.get('watch')) joinRoom(st, name); return json(res, 200, viewOf(st)); }
       if (m[2] === 'stream') {
         const watch = u.searchParams.get('watch');
@@ -132,7 +133,7 @@ const server = http.createServer(async (req, res) => {
         const ka = setInterval(() => res.write(': k\n\n'), 12000); res.on('close', () => clearInterval(ka));
         return;
       }
-      const b = await body(req); let who = String(b.name || '').trim().slice(0, 40);
+      const b = await body(req); let who = cleanName(b.name);
       const isT = (m[2] === 'chat' || m[2] === 'rtc') && b.key && authA(req, st.aid, String(b.key));
       if (isT) who = 'Teacher';
       if (!who || (!isT && !st.members[who])) return json(res, 403, { error: 'not in this room' });
