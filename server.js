@@ -220,6 +220,12 @@ const server = http.createServer(async (req, res) => {
       log(b.aid, String(b.student).slice(0, 60), 'answer', q.id, { option: b.option, correct: !!o.correct, ms: b.ms, misconception: o.misconception || '' });
       return json(res, 200, o.correct ? { correct: true, explanation: q.explanation } : { correct: false, remedial: o.remedial, resources: getRes(b.aid, q.id) });
     }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/student-delete$/))) {
+      const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+      const name = String(b.name || '').slice(0, 60); if (!name) return json(res, 400, { error: 'name needed' });
+      const n = db.prepare('DELETE FROM events WHERE aid=? AND student=?').run(m[1], name).changes;
+      return json(res, 200, { ok: true, removed: n });
+    }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/results$/))) {
       const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
       const ev = db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(m[1]);
