@@ -2,7 +2,7 @@
 <body><div class="nav" id="nav"></div><script src="/nav.js"></script><main>
 <p class="sans mute" style="margin:0">Interactive assignments</p>
 <h1>One link that teaches, tests, and shows you where each student went wrong.</h1>
-<form id="f" class="card">
+<form id="f" class="card" novalidate>
 <div class="seg" role="tablist"><button type="button" class="on" id="tabT">Start from a topic</button><button type="button" id="tabP">Paste my assignment</button></div>
 <div id="paneT"><label for="topic">Topic</label><input id="topic" placeholder="Projectile motion"></div>
 <div id="paneP" hidden><label for="source">Your assignment</label><textarea id="source" rows="9" placeholder="Paste questions or notes"></textarea>
@@ -23,11 +23,13 @@ const tab=t=>{ $('paneT').hidden=t!=='T'; $('paneP').hidden=t!=='P'; $('tabT').c
 $('tabT').onclick=()=>tab('T'); $('tabP').onclick=()=>tab('P');
 $('file').onchange=async()=>{const f=$('file').files[0]; if(f) $('source').value=(await f.text()).slice(0,20000); tab('P');};
 $('f').onsubmit=async e=>{
-  e.preventDefault(); if(!$('topic').value.trim()&&!$('source').value.trim()){alert('Add a topic or your own assignment text');return;} $('go').disabled=true;
+  e.preventDefault(); const bad=m=>{$('st').style.display='block';$('st').innerHTML='<b>'+m+'</b>';$('st').scrollIntoView({behavior:'smooth',block:'center'});}; if(!$('topic').value.trim()&&!$('source').value.trim()){bad('Add a topic or paste your own assignment text.');return;} if(!$('level').value.trim()){bad('Add a student level, for example Class 9.');$('level').focus();return;} $('go').disabled=true;
+  $('st').style.display='block'; $('st').textContent='Starting...'; $('st').scrollIntoView({behavior:'smooth',block:'center'});
   const r=await fetch('/api/assignments',{method:'POST',body:JSON.stringify({topic:$('topic').value,level:$('level').value,board:$('board').value,language:$('language').value||'English',notes:$('notes').value,source:$('source').value})});
   const {id,teacher_key,error}=await r.json(); if(r.status===401){location.href='/login';return;}
+  if(error){$('st').style.display='none';}
   if(error){alert(/key|env|OPENROUTER/i.test(error)?'We could not start building right now. Please try again in a minute.':error);$('go').disabled=false;return;}
-  $('st').style.display='block'; const t0=Date.now(); let stopped=false;
+  const t0=Date.now(); let stopped=false;
   const fail=msg=>{ if(stopped) return; stopped=true; $('st').innerHTML='<b>'+msg+'</b> Your inputs are kept, so you can press the button again.'; $('go').textContent='Try again'; $('go').disabled=false; };
   const poll=async()=>{
     if(stopped) return;
