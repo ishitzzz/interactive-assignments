@@ -128,15 +128,16 @@ function enter(){
   connect();
 }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='wbt'){ openPanel('board'); } else if(e.target&&e.target.id==='wbd'){ openPanel(''); } });
+let cTry=0;
 function connect(){
   const fl=$('flow'); if(fl&&!fl.children.length){ fl.innerHTML='<div class="skl"></div><div class="skl s2"></div><div class="skl s3"></div>'; }
-  let got=false; const bad=()=>{ if(got) return; const f=$('flow'); if(f) f.innerHTML='<section class="card sans"><b>Can\'t load the lesson.</b><p class="mute">The connection to the server failed.</p><button class="pri" id="rty">Retry</button></section>'; $('rty')&&($('rty').onclick=()=>{ try{es.close()}catch(e){} connect(); }); };
-  setTimeout(bad,10000);
+  let got=false; const bad=()=>{ if(got) return; const f=$('flow'); if(f) f.innerHTML='<section class="card sans"><b>Can\'t load the lesson.</b><p class="mute" id="why">The connection to the server failed.</p><button class="pri" id="rty">Retry</button></section>'; $('rty')&&($('rty').onclick=()=>{ try{es.close()}catch(e){} cTry=0; connect(); }); fetch('/api/room/'+RID+'/state?name='+encodeURIComponent(me)).then(r=>{ if($('why')) $('why').textContent=r.ok?'The live connection dropped. Tap Retry.':r.status===404?'This room is gone. Open the assignment link again to start a new one.':r.status===403?'You are not part of this room.':'The server answered with an error ('+r.status+'). Tap Retry in a moment.'; }).catch(()=>{}); };
+  setTimeout(bad,20000);
   es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}&tok=${encodeURIComponent(TK())}${WATCH?'&watch=1&key='+encodeURIComponent(KEYQ):''}`);
   const apply=d=>{ got=true; $('side').hidden=false; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=d; if(S.ch) clockOff=S.ch.now-Date.now(); render(); };
   const pollState=async()=>{ if(es&&es.readyState===1) return; try{ const r=await fetch('/api/room/'+RID+'/state?name='+encodeURIComponent(me)+'&tok='+encodeURIComponent(TK())+(WATCH?'&watch=1':'&join=1')); if(r.ok){ const d=await r.json(); saveTok(d); apply(d); if(d.tok&&!WATCH){ try{es.close()}catch(e){} setTimeout(connect,0); } } }catch(e){} };
   pollState(); clearInterval(window._pt); window._pt=setInterval(pollState,3000);
-  es.onerror=()=>setTimeout(bad,2500);
+  es.onerror=()=>{ if(got) return; try{es.close()}catch(e){} if(++cTry<=4){ setTimeout(()=>{ if(!got) connect(); },1000*cTry); } else bad(); };
   es.addEventListener('state',e=>{got=true; $('side').hidden=false; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=JSON.parse(e.data); if(S.ch) clockOff=S.ch.now-Date.now(); render();});
   es.addEventListener('vizev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const w=vizs.get(d.bid); if(w) w.hold(()=>w.v.set(d.state));});
   es.addEventListener('simev',e=>{const d=JSON.parse(e.data); if(d.by===me) return; const f=frameEls.get(d.sim); if(f&&f.contentWindow) f.contentWindow.postMessage(d.kind==='click'?{ia:'click',i:d.i}:{ia:'set',i:d.i,v:d.v},'*');});
