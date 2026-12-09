@@ -141,13 +141,13 @@ Per concept per student, mastery starts at 0.45 and moves with each answer (firs
 
 ## Group collaboration (spike)
 
-Status: backend done and tested, browser UI and voice/video in progress. Everything is off unless the teacher turns it on.
+Status: built and deployed. Teacher Groups page (`/g/:id`), student group room and dock, shared-answer voting, voice and opt-in video, and TURN relay all run on the live demo. Everything is off unless the teacher turns it on. Not tested on iPhone Safari.
 
 - Per assignment: `Student collaboration` (default off), plus `Voice` and `Video` sub-switches (default off). Turning collaboration off turns the others off. Solo and the pair race are unchanged.
 - Groups of 2 to 4, hard cap of 4 enforced on the server. A student can only enter a group room assigned to them. There are no public links to a group room.
 - Shared answer: any member proposes an option, others agree or disagree, and the answer commits when strictly more than half of the present members agree. Wrong commits follow the normal retry flow. Events record the group and the individual contributions.
 - Teacher can mute or remove a student live.
-- Voice and video: WebRTC mesh, signalling relayed over the existing SSE and `POST` channel. The server never carries media and nothing is recorded. ICE servers come from `GET /api/room/:id/ice`: public STUN, plus TURN from environment variables.
+- Voice and video: WebRTC mesh, signalling relayed over the existing SSE and `POST` channel. The server never carries media and nothing is recorded. ICE servers come from `GET /api/room/:id/ice`: public STUN, plus TURN from environment variables (`TURN_JSON`, or `METERED_APP` and `METERED_API_KEY` for Metered Open Relay). TURN credentials are never in the repo or client source. Groups saves carry a revision, so a stale page gets a 409 instead of overwriting another session. Names a teacher adds by hand are stored with the collaboration settings and shown as not yet opened.
 - Group events logged: `member_joined`, `member_left`, `member_reconnected`, `mic_on`, `mic_off`, `cam_on`, `cam_off`, `speaking_started`, `speaking_stopped`, `answer_proposed`, `answer_vote`, `answer_committed`, `hint_requested`, `sim_interaction`, `chat_sent` (length only), `conn_quality`, `media_failed`.
 
 ## LLM layer
