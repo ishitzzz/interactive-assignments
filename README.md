@@ -101,7 +101,7 @@ Lesson JSON: `title`, `summary`, `concepts[]` (each with a re-explanation), `blo
 4. `buildSim` generates each simulation, runs `checkSim`, and feeds any problems back to the model for one repair pass.
 5. `findResources` attaches videos and articles (YouTube if a key is set, Wikipedia otherwise).
 
-After the lesson, `runStages` runs three steps (`sims`, `bank`, `resources`). Each step is a row in the `jobs` table (stage, status, attempts, error). A failed or interrupted step shows on the editor page with a Retry button; retry runs only the failed steps (for sims, only the ones still on the placeholder). `GET /api/assignments/:id/jobs` lists them and `POST /api/assignments/:id/retry` re-runs them.
+After the lesson, `runStages` runs four steps (`sims`, `bank`, `keys`, `resources`). The `keys` step (`lib/keycheck.js`) gives a second model every question without the answer, and flags questions where it picks a different option. The editor lists them with "My answer is right" and "Use the checker's answer"; `GET/POST /api/assignments/:id/key-review`. A flagged question still reaches students until the teacher decides. The checker is one free model and can be wrong, so it only flags. `POST .../retry` with `{stage:'keys'}` checks an older assignment. Each step is a row in the `jobs` table (stage, status, attempts, error). A failed or interrupted step shows on the editor page with a Retry button; retry runs only the failed steps (for sims, only the ones still on the placeholder). `GET /api/assignments/:id/jobs` lists them and `POST /api/assignments/:id/retry` re-runs them.
 
 Teachers are limited to two builds at a time and twelve per hour. A build stuck for more than eight minutes is marked failed.
 
@@ -216,6 +216,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     N=100 node test/load-rooms.mjs # latency and error count with N students (running server on :3450)
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-log.mjs           # JSON log lines and the alert webhook (rate limited)
+    BASE=http://localhost:3450 node test/t-keys.mjs  # answer-key flags, approve and switch, API auth
     node test/t-jobs.mjs          # jobs list and retry auth, retry with nothing failed
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 

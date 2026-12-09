@@ -6,6 +6,7 @@ import { extname, join, normalize } from 'node:path';
 import { db, newId } from './lib/db.js';
 import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from './lib/generate.js';
 import { findResources } from './lib/resources.js';
+import { verifyKeys, review, questionsOf } from './lib/keycheck.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
@@ -80,6 +81,13 @@ async function runStages(id, lesson, input, which) {
     db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(lesson), id);
   });
   if (aborted()) return;
+  await stage('keys', async () => {
+    setP('Checking the answer keys');
+    const r = await verifyKeys(lesson);
+    db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(lesson), id);
+    return `${r.agree} agree, ${r.disputed} disputed, ${r.unchecked} not checked`;
+  });
+  if (aborted()) return;
   await stage('resources', async () => {
     setP('Finding resources for each concept');
     let failed = 0;
@@ -113,7 +121,7 @@ async function runGeneration(id, input) {
     if (aborted()) return;
     db.prepare("UPDATE assignments SET status='ready', lesson=?, progress=? WHERE id=?").run(JSON.stringify(lesson), sims.length ? `Link ready to share. Building ${sims.length} simulation${sims.length === 1 ? '' : 's'}...` : 'Link ready to share. Finishing touches...', id);
     setJob(id, 'lesson', 'done', '');
-    await runStages(id, lesson, input, ['sims', 'bank', 'resources']);
+    await runStages(id, lesson, input, ['sims', 'bank', 'keys', 'resources']);
   } catch (e) {
     console.error('[generation failed]', id, e.message);
     db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=?").run('We could not build this one right now. Please try again in a minute.', id);
@@ -174,6 +182,21 @@ const server = http.createServer(async (req, res) => {
         return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived };
       }));
     }
+    if ((m = p.match(/^\/api\/assignments\/(\w+)\/key-review$/))) {
+      if (req.method === 'GET') {
+        if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+        const l = JSON.parse(getA(m[1]).lesson || '{"blocks":[]}');
+        const qs = questionsOf(l);
+        return json(res, 200, { checked: qs.filter((q) => q.keycheck).length, total: qs.length, disputed: qs.filter((q) => q.keycheck === 'disputed').map((q) => ({ id: q.id, stem: q.stem, options: q.options.map((o) => ({ text: o.text, correct: o.correct === true })), alt: q.keyalt })) });
+      }
+      const b = await body(req);
+      if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+      if (!['keep', 'switch'].includes(b.action)) return json(res, 400, { error: 'bad action' });
+      const l = JSON.parse(getA(m[1]).lesson);
+      if (!review(l, String(b.qid), b.action)) return json(res, 404, { error: 'No such question or no alternative answer.' });
+      db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
+      return json(res, 200, { ok: true });
+    }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/jobs$/))) {
       if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
       return json(res, 200, db.prepare('SELECT stage, status, attempts, error, updated FROM jobs WHERE aid=?').all(m[1]));
@@ -186,6 +209,7 @@ const server = http.createServer(async (req, res) => {
       if (throttled('retry|' + m[1], 10, 3600000)) return json(res, 429, { error: 'Too many retries this hour.' });
       if (runningJobs.has(m[1])) return json(res, 409, { error: 'A retry is already running.' });
       const failed = db.prepare("SELECT stage FROM jobs WHERE aid=? AND status IN ('failed','running')").all(m[1]).map((x) => x.stage).filter((x) => x !== 'lesson');
+      if (b.stage === 'keys' && !failed.includes('keys')) failed.push('keys');
       if (!failed.length) return json(res, 200, { ok: true, stages: [] });
       runningJobs.add(m[1]);
       runStages(m[1], JSON.parse(a.lesson), { level: a.level }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));

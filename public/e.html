@@ -13,7 +13,7 @@ async function load(keepV){
   if(!r.ok){$('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
   sims=await r.json(); cur=cur||sims[0]?.sim_id; render(keepV);
 }
-const STAGE={sims:'Simulations',bank:'Extra practice questions',resources:'Resources'};
+const STAGE={sims:'Simulations',bank:'Extra practice questions',keys:'Answer check',resources:'Resources'};
 async function showJobs(){
   let j=[];try{j=await (await fetch(`/api/assignments/${AID}/jobs?key=${encodeURIComponent(KEY||"")}`)).json()}catch{}
   const bad=j.filter(x=>x.status==='failed'&&STAGE[x.stage]), run=j.filter(x=>x.status==='running');
@@ -23,7 +23,14 @@ async function showJobs(){
   if($('rty')) $('rty').onclick=async()=>{$('rty').disabled=true;$('rts').textContent='Retrying...';const r=await post(`/api/assignments/${AID}/retry`,{});if(r.error){$('rts').textContent=r.error;$('rty').disabled=false;return}setTimeout(()=>{load(viewV);},4000)};
   if(run.length&&!bad.length) setTimeout(()=>load(viewV),5000);
 }
-function render(keepV){render0(keepV);showJobs();}
+async function showKeys(){
+  let r=null;try{r=await (await fetch(`/api/assignments/${AID}/key-review?key=${encodeURIComponent(KEY||"")}`)).json()}catch{}
+  const old=$('kc'); if(old) old.remove();
+  if(!r||!r.disputed||!r.disputed.length) return;
+  $('m').insertAdjacentHTML('afterbegin',`<div class="card sans" id="kc" style="border-color:var(--bad)"><b>${r.disputed.length} answer${r.disputed.length>1?'s':''} to check</b><p class="mute" style="margin:6px 0 0">A second pass solved these questions without seeing the answer and got a different one. It can be wrong. Please look.</p>${r.disputed.map(q=>`<div style="margin-top:14px"><p style="margin:0 0 6px"><b>${esc(q.stem)}</b></p>${q.options.map((o,i)=>`<div>${o.correct?'<b>Your answer:</b> ':i===q.alt?'<b>Checker picked:</b> ':''}${esc(o.text)}</div>`).join('')}<p style="margin:8px 0 0"><button class="ghost" data-q="${esc(q.id)}" data-a="keep">My answer is right</button> <button class="ghost" data-q="${esc(q.id)}" data-a="switch">Use the checker's answer</button></p></div>`).join('')}</div>`);
+  document.querySelectorAll('#kc button').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await post(`/api/assignments/${AID}/key-review`,{qid:b.dataset.q,action:b.dataset.a});if(x.error){alert(x.error);b.disabled=false;return}showKeys()});
+}
+function render(keepV){render0(keepV);showJobs();showKeys();}
 function render0(keepV){
   const s=sims.find(x=>x.sim_id===cur);
   if(!s){ $('m').innerHTML=`<p class="sans mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Resources</h1><p class="sans mute">This assignment has graphs but no simulation. Students see these links when a concept needs a second explanation.</p><div class="card sans"><div id="res"></div></div>`; resources(); return; }
