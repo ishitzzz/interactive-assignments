@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assignment</title><link rel="stylesheet" href="/style.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assignment</title><link rel="stylesheet" href="/style.css"><style>body.grp #cva,body.grp #cvv{display:none}</style></head>
 <body>
 <div class="room" id="room" style="display:none"><div><span class="rl">Assign<span style="color:var(--acc)">Loop</span></span>
 <span id="me"></span><span id="mem"></span>
@@ -96,7 +96,7 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   if($('notme'))$('notme').onclick=e=>{e.preventDefault();$('nm').value='';localStorage.removeItem('ia-name');$('notme').parentNode.remove();$('nm').focus();};
   if($('contas'))$('contas').onclick=()=>{$('nm').value=me;$('contas').remove();$('nm').focus();};
   $('st').onclick=async()=>{const v=$('nm').value.replace(/<[^>]*>?/g,'').replace(/[<>\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,30); if(!v){ $('nmerr').hidden=false; $('nm').focus(); return; } me=v; localStorage.setItem('ia-name',v);
-    if(!RID){let j; try{ const rr=await fetch(`/api/assignments/${AID}/room`,{method:'POST',body:JSON.stringify({name:v,c:CQ||undefined})}); j=await rr.json(); }catch(e){ alert("Can't reach the server. Check your connection and try again."); return; } if(j.error){alert(j.error==='no such challenge'||CQ?'This challenge link is not valid.':"Couldn't start: "+j.error);return;} RID=j.room;}
+    if(!RID){let j; try{ const gg=await fetch(`/api/assignments/${AID}/group?name=${encodeURIComponent(v)}`).then(r=>r.json()).catch(()=>({})); const rr=await fetch(gg.group?`/api/assignments/${AID}/group-room`:`/api/assignments/${AID}/room`,{method:'POST',body:JSON.stringify({name:v,c:CQ||undefined})}); j=await rr.json(); }catch(e){ alert("Can't reach the server. Check your connection and try again."); return; } if(j.error){alert(j.error==='no such challenge'||CQ?'This challenge link is not valid.':"Couldn't start: "+j.error);return;} RID=j.room;}
     localStorage.setItem('ia-room-'+AID,RID); history.replaceState(null,'','/a/'+AID+'?r='+RID); enter();};
 })();
 function enter(){
@@ -142,6 +142,9 @@ function connect(){
   es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));
   { const go=async()=>{ if(!window.IAC){ const m=await import('/chat.js'); window.IAC=m.initChat({post:(p,b)=>post(p,b),me:()=>me,rid:()=>RID}); updateBar(); } return window.IAC; };
     es.addEventListener('state',async e=>{ (await go()).onState(JSON.parse(e.data)); });
+    let gc=null; const gm=async()=>{ if(!gc){ const m=await import('/collab.js'); gc=window.IACollab=m.initCollab({post:(p,b)=>post(p,b),me,rid:RID,relay:qs.get('relay')==='1'}); } return gc; };
+    es.addEventListener('state',async e=>{ const d=JSON.parse(e.data); document.body.classList.toggle('grp',!!d.group); if(d.group||gc) (await gm()).onState(d); });
+    es.addEventListener('rtc',async e=>{ if(gc) gc.onRtc(JSON.parse(e.data)); });
     es.addEventListener('chat',async e=>{ (await go()).onChat(JSON.parse(e.data)); });
     es.addEventListener('rtc',async e=>{ (await go()).onRtc(JSON.parse(e.data)); }); }
 }
@@ -223,7 +226,7 @@ function paint(n,b,i){
     else if(b.type==='question'){
       el.innerHTML=`<span class="tag">${esc(S.names[b.concept]||'Question')}${b.extra?', practice':''}</span><p style="margin:.6em 0"><b>${esc(b.stem)}</b></p><div class="ob"></div><div class="fb"></div>`;
       const box=el.querySelector('.ob'); n.opts=b.options.map((o,k)=>{const x=document.createElement('button');x.className='opt';x.textContent=o.text;x.onclick=()=>{ if(x.disabled) return; n.sel=k; n.opts.forEach((y,j)=>y.classList.toggle('sel',j===k)); updateBar(); };box.append(x);return x;});
-      n.submit=()=>{ const k=n.sel; if(k==null) return; const x=n.opts[k]; x.disabled=true; x.classList.remove('sel'); n.sel=null; act({type:'answer',qid:b.bid,option:k,ms:Date.now()-(n.t0||Date.now())}).then(r=>{ if(!r.ok){ const A=S.answers[b.bid]; const dead=A&&(A.correct||A.tries.some(t=>t.option===k)); x.disabled=!!dead; note(dead?'Your partner already tried that one. Pick another.':'That did not go through. Pick it again to retry.'); } updateBar(); }).catch(()=>{ x.disabled=false; note('No connection. Your pick was not sent - try again.'); }); updateBar(); };
+      n.submit=()=>{ const k=n.sel; if(k==null) return; const x=n.opts[k]; if(S.group){ act({type:'propose',qid:b.bid,option:k}).then(r=>r.json()).then(r=>{ if(r&&r.error) note(r.error); }).catch(()=>note('No connection. Try again.')); n.sel=null; n.opts.forEach(y=>y.classList.remove('sel')); updateBar(); return; } x.disabled=true; x.classList.remove('sel'); n.sel=null; act({type:'answer',qid:b.bid,option:k,ms:Date.now()-(n.t0||Date.now())}).then(r=>{ if(!r.ok){ const A=S.answers[b.bid]; const dead=A&&(A.correct||A.tries.some(t=>t.option===k)); x.disabled=!!dead; note(dead?'Your partner already tried that one. Pick another.':'That did not go through. Pick it again to retry.'); } updateBar(); }).catch(()=>{ x.disabled=false; note('No connection. Your pick was not sent - try again.'); }); updateBar(); };
       n.t0=Date.now(); n.fbN=0;
       if(i===S.idx) hintT[b.bid]=setTimeout(()=>{ if(S.answers[b.bid]?.correct||n.hint) return; n.hint=true; ev('hint',b.bid,{}); el.querySelector('.fb').insertAdjacentHTML('afterbegin',`<div class="hint"><b>Stuck? </b>${esc(b.hint||'Re-read the last step and try again.')}</div>`);},b.hint_after_seconds*1000);
     }
