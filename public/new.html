@@ -40,7 +40,9 @@ $('f').onsubmit=async e=>{
     if(s.status==='ready'){
       $('st').style.display='none'; $('out').style.display='block';
       const o=location.origin;
-      $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a></p>`;
+      $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><button type="button" class="btn" id="cpl">Copy link</button> <a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a> <button type="button" class="btn ghost" id="again">Make another</button></p>`;
+      $('cpl').onclick=async()=>{ try{ await navigator.clipboard.writeText(o+'/a/'+id); $('cpl').textContent='Copied'; }catch(e){ prompt('Copy this link',o+'/a/'+id); } };
+      $('again').onclick=()=>{ $('f').reset(); $('go').disabled=false; $('go').textContent='Create assignment'; $('out').style.display='none'; $('topic').focus(); window.scrollTo({top:0,behavior:'smooth'}); };
       return;
     }
     if(s.status==='failed'){ fail(s.error||'We could not build this one right now. Please try again in a minute.'); return; }

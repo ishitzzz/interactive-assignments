@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from '../lib/db.js';
-import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
+import { generateLesson, pickLanguage, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
 import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
 import { canCheck, checkSim } from '../lib/simcheck.js';
@@ -72,8 +72,8 @@ export default async function (req, res, u, p) {
     if (db.prepare("SELECT count(*) n FROM assignments WHERE owner_id=? AND status='generating'").get(me.id).n >= 2) return json(res, 429, { error: 'Two assignments are already being built. Wait for one to finish.' });
     const id = newId(4), key = newId(8);
     db.prepare("INSERT INTO assignments(id,teacher_key,topic,level,board,language,status,created_at,progress,owner_id) VALUES(?,?,?,?,?,?,'generating',?,?,?)")
-      .run(id, key, (b.topic || '').trim() || String(b.source).trim().slice(0, 60), b.level.trim(), (b.board || '').trim(), (b.language || 'English').trim(), Date.now(), 'Starting', me.id);
-    runGeneration(id, { source: String(b.source || '').slice(0, 20000), topic: (b.topic || '').trim(), level: b.level.trim(), board: b.board, language: b.language || 'English', notes: b.notes });
+      .run(id, key, (b.topic || '').trim() || String(b.source).trim().slice(0, 60), b.level.trim(), (b.board || '').trim(), pickLanguage(b.language, b.topic, b.level, b.notes, String(b.source || '').slice(0, 500)), Date.now(), 'Starting', me.id);
+    runGeneration(id, { source: String(b.source || '').slice(0, 20000), topic: (b.topic || '').trim(), level: b.level.trim(), board: b.board, language: pickLanguage(b.language, b.topic, b.level, b.notes, String(b.source || '').slice(0, 500)), notes: b.notes });
     return json(res, 200, { id, teacher_key: key });
   }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/room$/))) {
