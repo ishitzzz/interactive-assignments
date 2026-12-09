@@ -263,7 +263,10 @@ const server = http.createServer(async (req, res) => {
         const rows = qz.players.map((n) => { const ans = Object.values((qz.by && qz.by[n]) || {}); return { name: n, points: ans.reduce((t, y) => t + (y.pts || 0), 0), prog: ans.length, total: qz.qs.length, seconds: Math.round(((qz.fin || Date.now()) - qz.t0) / 1000), done: !!qz.fin }; }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
         races.push({ kind: 'pair', minutes: qz.minutes, rows });
       }
-      return json(res, 200, { ...summarize(JSON.parse(r.lesson), ev), topic: r.topic, level: r.level, sims, races });
+      const out = summarize(JSON.parse(r.lesson), ev);
+      const have = new Set(db.prepare('SELECT id FROM rooms WHERE aid=?').all(m[1]).map((x) => x.id));
+      for (const x of out.rooms) x.replay = have.has(x.room);
+      return json(res, 200, { ...out, topic: r.topic, level: r.level, sims, races });
     }
     if ((m = p.match(/^\/api\/resources\/(\w+)\/(\w+)$/))) return json(res, 200, getRes(m[1], m[2]));
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/lesson$/))) {
@@ -377,6 +380,7 @@ const server = http.createServer(async (req, res) => {
 });
 try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { console.error('[persist] restore', e.message); }
 persist.start();
+process.on('SIGTERM', () => { persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
 if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
 startHelperWatch(log);
 try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while this was being built. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
