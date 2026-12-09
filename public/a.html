@@ -38,7 +38,7 @@ const act=b=>WATCH?Promise.resolve({}):post('act',b);
 const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
 window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   if(d.ia==='h'){const f=frames.get(e.source)&&frameEls.get(frames.get(e.source)); if(f){ const hh=Math.min(820,Math.max(360,d.v+6)); if(Math.abs(hh-f.offsetHeight)>=8||!f.parentNode.classList.contains('on')){ f.style.height=hh+'px'; f.parentNode.style.minHeight=hh+'px'; try{sessionStorage.setItem('ih:'+f.dataset.k,hh);}catch{} } if(!f.parentNode.classList.contains('on')) setTimeout(()=>f.parentNode.classList.add('on'),120); } return;}
-  if(d.ia==='ctl'||d.ia==='click'){const sim=frames.get(e.source); if(sim) act({type:'simctl',sim,kind:d.ia,i:d.i,v:d.v}); return;}const cur=S.blocks[S.idx];if(d.ia==='sim'){if(Date.now()-(window._ls||0)<400)return;window._ls=Date.now();ev('sim',cur?.bid,{k:d.k,v:d.v});}if(d.ia==='simerror')ev('simerror',cur?.bid,{m:d.m});});
+  if(d.ia==='ctl'||d.ia==='click'){const sim=frames.get(e.source); if(sim){ act({type:'simctl',sim,kind:d.ia,i:d.i,v:d.v}); try{sessionStorage.setItem('mv:'+AID+sim,'1');}catch{} const bt=document.querySelector('.nxt button[data-sim="'+sim+'"]'); if(bt&&!bt.dataset.done){ bt.disabled=false; const h=bt.parentNode.querySelector('.nh'); if(h) h.remove(); } } return;}const cur=S.blocks[S.idx];if(d.ia==='sim'){if(Date.now()-(window._ls||0)<400)return;window._ls=Date.now();ev('sim',cur?.bid,{k:d.k,v:d.v});}if(d.ia==='simerror')ev('simerror',cur?.bid,{m:d.m});});
 (async()=>{
   const r=await fetch('/api/assignments/'+AID); if(!r.ok){$('gate').innerHTML='<main><p class="sans">We could not find this assignment. Check the link with your teacher, or ask them to send it again.</p><p><a class="btn" href="/">Go to AssignLoop home</a></p></main>';return;}
   const A=await r.json(); document.title=A.title;
@@ -150,7 +150,7 @@ function updateBar(){
   $('qbn').textContent=cur.extra?'Bonus question':(qs.length?`Question ${qs.findIndex(x=>x.bid===cur.bid)+1} of ${qs.length}`:'');
   $('qbd').innerHTML=qs.map(x=>`<i class="${S.answers[x.bid]?.correct?'on':''}"></i>`).join('');
   { const sk=$('qbs'); sk.hidden=!!A.correct; sk.onclick=()=>act({type:'next',skip:true}); }
-  { const w=$('qbw'); const lastWrong=(A.feedback||[]).filter(f=>!f.correct).length&&!A.correct; const picking=[...els.values()].some(x=>x.sel!=null&&x.submit); if(lastWrong&&!picking){ w.textContent='Not quite. '+(cur.hint||'Look at the explanation above and try another option.'); w.hidden=false; } else w.hidden=true; }
+  { const w=$('qbw'); const lastWrong=(A.feedback||[]).filter(f=>!f.correct).length&&!A.correct; const picking=[...els.values()].some(x=>x.sel!=null&&x.submit); if(lastWrong&&!picking){ const msg='Not quite. '+(cur.hint||'Look at the explanation above and try another option.'); if(w.dataset.m!==msg){ w.dataset.m=msg; w.innerHTML=''; const sp=document.createElement('span'); sp.textContent=msg; const bt=document.createElement('button'); bt.type='button'; bt.className='pick'; bt.textContent='Pick another answer'; bt.onclick=()=>{ const o=n&&n.opts&&n.opts.find(x=>!x.disabled); if(o){ o.scrollIntoView({block:'center',behavior:'smooth'}); o.focus({preventScroll:true}); } }; w.append(sp,bt); } w.hidden=false; } else { w.hidden=true; w.dataset.m=''; } }
   if(A.correct){ c.textContent='Next'; c.className='chk next'; c.disabled=false; c.onclick=()=>{ const nb=n.el.querySelector('.nxt button'); if(nb&&!nb.disabled) nb.click(); else act({type:'next'}); }; }
   else { c.textContent='Check'; c.className='chk'; const pend=()=>[...els.values()].find(x=>x.sel!=null&&x.submit); c.disabled=!pend(); c.onclick=()=>{ const p=pend(); if(p) p.submit(); }; }
 }
@@ -158,8 +158,8 @@ function nextBtn(n,b,i,enabled){
   let w=n.el.querySelector('.nxt'); const isCur=i===S.idx;
   if(!isCur||!enabled){ if(w) w.remove(); return; }
   if(w) return;
-  w=document.createElement('p'); w.className='nxt'; w.innerHTML=`<button>${b.type==='sim'?'I have tried it, continue':'Continue'}</button>`;
-  w.firstChild.onclick=()=>{w.firstChild.disabled=true;act({type:'next'});}; n.el.append(w);
+  w=document.createElement('p'); w.className='nxt'; const gate=b.type==='sim'&&!(()=>{try{return sessionStorage.getItem('mv:'+AID+b.bid);}catch{return 1;}})(); w.innerHTML=`<button data-sim="${b.type==='sim'?b.bid:''}" ${gate?'disabled':''}>${b.type==='sim'?'I have tried it, continue':'Continue'}</button>${gate?'<span class="nh mute sans" style="margin-left:10px;font-size:13.5px">Move a slider or button above first.</span>':''}`;
+  w.firstChild.onclick=()=>{w.firstChild.disabled=true;w.firstChild.dataset.done='1';act({type:'next'});}; n.el.append(w); if(gate) setTimeout(()=>{ const bt=w.firstChild; if(bt&&!bt.dataset.done){ bt.disabled=false; const h=w.querySelector('.nh'); if(h) h.remove(); } },25000);
 }
 function paint(n,b,i){
   const el=n.el;

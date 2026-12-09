@@ -277,3 +277,7 @@ body.wb #side.side{display:block}
 .dlg input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9dcea;border-radius:10px;font:inherit;margin-bottom:14px;min-height:44px}
 .dlg .row2{display:flex;gap:8px;justify-content:flex-end}.dlg button{color:#1f2433;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #d9dcea;background:#fff;font:inherit;font-weight:700;cursor:pointer}.dlg button.go{background:#1865f2;border-color:#1865f2;color:#fff}
 button:focus-visible,a:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid #1865f2;outline-offset:2px}
+#nyou{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:#e3e8f5!important;text-decoration:underline}
+#me .chip{min-height:44px;box-sizing:border-box}
+#qbw .pick{margin-left:14px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #b02020;background:#fff;color:#b02020;font:700 15px Lato,system-ui,sans-serif;cursor:pointer}
+@media(max-width:600px){#qbw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}#qbw .pick{margin-left:0}}
