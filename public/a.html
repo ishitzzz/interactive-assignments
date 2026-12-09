@@ -17,7 +17,7 @@
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div><div id="pcbox"></div></main>
-<div id="wbd"></div><aside class="side" id="side" hidden><button id="wbx" class="ghost" aria-label="Close whiteboard">Close</button><div id="board"></div><p class="mute sans" style="font-size:13px">In a simulation, each of you moves your own controls. Answers, graphs and the drawing board are shared.</p></aside>
+<div id="wbd"></div><aside class="side" id="side" hidden><div id="wbh"><span>Whiteboard</span><button id="wbx" class="ghost" type="button" aria-label="Close whiteboard">&#10005;</button></div><div id="board"></div><p class="mute sans" style="font-size:13px">In a simulation, each of you moves your own controls. Answers, graphs and the drawing board are shared.</p></aside>
 </div>
 <script type="module">
 import { mountGraph } from '/graph.js';
@@ -127,8 +127,7 @@ function enter(){
     if(WATCH){ rl.querySelector('[data-p=chal]').hidden=true; rl.querySelector('[data-p=people]').hidden=true; } }
   connect();
 }
-document.addEventListener('click',e=>{ if(e.target&&(e.target.id==='wbt'||e.target.id==='wbx'||e.target.id==='wbd')){ document.body.classList.toggle('wb'); } });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.body.classList.remove('wb'); });
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='wbt'){ openPanel('board'); } else if(e.target&&e.target.id==='wbd'){ openPanel(''); } });
 function connect(){
   const fl=$('flow'); if(fl&&!fl.children.length){ fl.innerHTML='<div class="skl"></div><div class="skl s2"></div><div class="skl s3"></div>'; }
   let got=false; const bad=()=>{ if(got) return; const f=$('flow'); if(f) f.innerHTML='<section class="card sans"><b>Can\'t load the lesson.</b><p class="mute">The connection to the server failed.</p><button class="pri" id="rty">Retry</button></section>'; $('rty')&&($('rty').onclick=()=>{ try{es.close()}catch(e){} connect(); }); };
