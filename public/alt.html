@@ -50,8 +50,9 @@ a{color:inherit;text-decoration:none}
 .opt.on i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--navy)}
 .opt small{display:block;color:rgba(247,238,218,.6);font-size:12.5px;margin-top:2px}
 .pick .ph{position:relative;border-radius:22px;overflow:hidden;background:var(--cream);border:1px solid var(--cream2);box-shadow:0 40px 90px -34px rgba(0,0,0,.55)}
-.pick .ph .tape{position:absolute;top:16px;right:20px}
+.pick .ph .tape{position:absolute;top:16px;right:20px;z-index:2}
 .pick .ph img{width:100%;display:block}
+.pick .ph iframe{width:100%;height:560px;border:0;display:block;background:#fff}
 .feel{position:relative;background:var(--cream);padding:90px 26px 0;text-align:center;overflow:hidden}
 .feel h2{font-family:var(--serif);font-weight:500;color:var(--navy);font-size:46px;line-height:1.15}
 .feel h2 em{font-style:italic;color:#a3864a}
@@ -86,6 +87,7 @@ a{color:inherit;text-decoration:none}
 .manifesto h2 .dsk{display:none}
 .manifesto h2 .mob{display:inline-block}
 .pick{grid-template-columns:1fr}
+.pick .ph iframe{height:470px}
 .arch{width:112px;height:158px;border-radius:60px 60px 16px 16px}
 .pills{justify-content:flex-start;padding:26px 16px 30px}
 .feel h2,.teach h2,.end h2{font-size:31px}
@@ -141,12 +143,12 @@ a{color:inherit;text-decoration:none}
 <div class="pick">
 <div>
 <h2>What will you<br>teach first?</h2>
-<div class="opt on"><i></i><div>Projectile motion<small>live sim: which angle flies furthest?</small></div></div>
-<div class="opt"><i></i><div>Ratios and proportions<small>the classic trap, caught and explained</small></div></div>
-<div class="opt"><i></i><div>Binary search trees<small>build it, then traverse it</small></div></div>
-<div class="opt"><i></i><div>Your own topic<small>describe it, get the lesson in a minute</small></div></div>
+<a class="opt on" href="/a/demo0001"><i></i><div>Projectile motion<small>live sim: which angle flies furthest?</small></div></a>
+<a class="opt" href="/gallery"><i></i><div>Ratios and proportions<small>the classic trap, caught and explained</small></div></a>
+<a class="opt" href="/a/abdba3ab"><i></i><div>Binary search trees<small>build it, then traverse it</small></div></a>
+<a class="opt" href="/signup"><i></i><div>Your own topic<small>describe it, get the lesson in a minute</small></div></a>
 </div>
-<div class="ph"><span class="tape">Live lesson</span><img src="/assets/shot-lesson.jpg" alt="A live projectile simulation inside a lesson"></div>
+<div class="ph"><span class="tape">Live lesson</span><iframe id="liveSim" title="Live projectile simulation" src="/api/sim/demo0001/sim1" sandbox="allow-scripts" loading="lazy"></iframe></div>
 </div>
 </div>
 </section>
@@ -176,4 +178,17 @@ a{color:inherit;text-decoration:none}
 <span>AssignLoop</span>
 <span><a href="/gallery">Explore assignments</a> · <a href="/">Main page</a></span>
 </div></footer>
+<script>
+(function(){
+  document.querySelectorAll('.opt').forEach(function(o){ o.addEventListener('click',function(){ document.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('on'); }); o.classList.add('on'); }); });
+  var f=document.getElementById('liveSim'); if(!f) return;
+  var seq=[14,16,18,20,22,24,26,24,22,20,18,16], i=0, timer=null, touched=false;
+  function tick(){ if(touched) return; try{ f.contentWindow.postMessage({ia:'set',i:0,v:seq[i%seq.length]},'*'); i++; }catch(e){} }
+  function start(){ if(!timer&&!touched) timer=setInterval(tick,900); }
+  function stop(){ clearInterval(timer); timer=null; }
+  f.addEventListener('pointerdown',function(){ touched=true; stop(); });
+  f.addEventListener('load',function(){ setTimeout(tick,700); });
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ en.forEach(function(x){ x.isIntersecting?start():stop(); }); },{threshold:.25}).observe(f); } else start();
+})();
+</script>
 </body></html>
