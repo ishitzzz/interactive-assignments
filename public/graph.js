@@ -4,6 +4,7 @@ const colOf = (b, i) => (/^#[0-9a-f]{3,8}$/i.test(b.series[i]?.color || '') ? b.
 export function mountGraph(el, b, init, onChange) {
   const vals = {}; b.params.forEach((p) => (vals[p.name] = init?.[p.name] ?? p.value));
   const fns = b.series.map((s) => compile(s.expr, ['x', ...b.params.map((p) => p.name)]));
+  const used = b.params.map((p) => b.series.some((s) => new RegExp('\\b' + p.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(s.expr)));
   el.innerHTML = `<h2 style="margin-top:0">${esc(b.title)}</h2><canvas class="gcv" width="640" height="380" role="img" aria-label="Graph: ${esc(b.title)}. ${esc((b.series||[]).map(s=>s.label).join(', '))}"></canvas><div class="gleg sans"></div><div class="gctl sans"></div><p class="mute sans gcap">${esc(b.caption || '')}</p>`;
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), ctl = el.querySelector('.gctl');
   el.querySelector('.gleg').innerHTML = b.series.map((s, i) => `<span><i style="background:${colOf(b, i)}"></i>${esc(s.label)}</span>`).join('');
@@ -51,6 +52,15 @@ export function mountGraph(el, b, init, onChange) {
       ctx.beginPath(); ctx.moveTo(X(mx), H - Bt); ctx.lineTo(X(mx), Number.isFinite(my) ? Y(my) : T); ctx.stroke(); ctx.setLineDash([]);
       if (Number.isFinite(my)) { ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
       if (m.label) { ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c; ctx.fillText(String(m.label), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), (Number.isFinite(my) ? Y(my) : T + 14) - 10); }
+      ctx.restore();
+    });
+    b.params.forEach((p, pi) => {
+      if (used[pi] || !fns.length) return; const mx = vals[p.name]; if (!(mx >= b.xmin && mx <= b.xmax)) return;
+      const my = fns[0]({ x: mx, ...vals }); if (!Number.isFinite(my)) return;
+      const c = colOf(b, 0); ctx.save(); ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c;
+      ctx.fillText(fmt(mx) + ' → ' + fmt(my), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), Y(my) - 10);
       ctx.restore();
     });
   }

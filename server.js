@@ -142,7 +142,7 @@ const server = http.createServer(async (req, res) => {
     if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc|challenge)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
       const name = cleanStudent(u.searchParams.get('name'));
-      if (m[2] === 'state') { if (name && !u.searchParams.get('watch')) joinRoom(st, name); return json(res, 200, viewOf(st)); }
+      if (m[2] === 'state') { if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1') joinRoom(st, name); return json(res, 200, viewOf(st)); }
       if (m[2] === 'stream') {
         const watch = u.searchParams.get('watch');
         if (watch && !authA(req, st.aid, u.searchParams.get('key'))) return json(res, 403, { error: 'only the teacher can watch' });
