@@ -4,7 +4,7 @@ const j=async(m,u,b)=>{const r=await fetch(B+u,{method:m,headers:{'content-type'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0;const ck=(n,c,x)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)))};
 (async()=>{
-const sd=await j('POST','/api/dev/seed');const A=sd.id,K=sd.key||'demo-teacher-key';
+const sd=await j('POST','/api/dev/seed');const A=sd.id,K=sd.key;
 const names=['Ann','Bob','Cy','Di'];
 await j('POST',`/api/assignments/${A}/collab`,{key:K,enabled:true,voice:true,video:VIDEO,groups:[{name:'G1',members:names}]});
 const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']});

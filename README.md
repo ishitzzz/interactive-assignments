@@ -110,6 +110,8 @@ Two kinds of interactive block:
 - Generated sims: a model writes one self-contained HTML page for the block. `lib/simcheck.js` opens it in headless Chrome (or `jsdom` when Chrome is missing or `IA_SIMCHECK=lite`), collects JS errors, moves every slider, checks that `report()` fires and that the canvas is not blank. The sim never states the answer to a question, and its default control value is never the answer.
 - Viz widgets: hand-written step-through components in `public/viz/` (`algo`, `structure`, `prob`, `geo`, `frac`, `scatter`, `games`), loaded lazily by `viz/index.js`. They share state with the room, so two students see the same step.
 
+Sim library and generator: the standalone sim generation engine lives in a separate private repository, https://github.com/ishitzzz/proto-sim-engine (branch `lib-sim-gen`). It is not part of this repository.
+
 Controls in a sim are relayed to the room through the parent page (`ctl` messages), so a partner sees the sliders move. Sims are re-checked at 420px width because students use phones.
 
 ## Rooms, sync, the sim gate and replay

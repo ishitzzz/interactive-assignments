@@ -84,6 +84,7 @@ export function initCollab({ post, me, rid, relay }) {
         if (me < peer && !links.has(peer)) await offerTo(peer);
       } else if (m.kind === 'goffer') {
         const L = mk(peer); await L.pc.setRemoteDescription(m.data); await flush(L);
+        const vt = L.pc.getTransceivers().find((t) => t.mid && t.receiver.track.kind === 'video'); if (vt) { vt.direction = 'sendrecv'; L.vt = vt; if (camTrack) { await vt.sender.replaceTrack(camTrack); capVideo(L); } }
         const a = await L.pc.createAnswer(); await L.pc.setLocalDescription(a); post('rtc', { to: peer, kind: 'ganswer', data: L.pc.localDescription }).catch(() => {});
       } else if (m.kind === 'ganswer') {
         const L = links.get(peer); if (L && L.pc.signalingState === 'have-local-offer') { await L.pc.setRemoteDescription(m.data); await flush(L); }
