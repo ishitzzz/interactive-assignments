@@ -57,7 +57,8 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/neon-parity') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await neon.parity()) || { enabled: false }); }
     if (p === '/api/llm-stats') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await gateway()).stats(Number(new URL(req.url, 'http://x').searchParams.get('s') || 3600) * 1000)); }
     // pages
-    const pages = { '/': 'landing.html', '/alt': 'alt.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html', '/gallery': 'gallery.html' };
+    if (p === '/alt') { res.writeHead(301, { Location: '/' }); return res.end(); }
+    const pages = { '/': 'landing.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html', '/gallery': 'gallery.html' };
     let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/ed\/\w+$/) ? 'ed.html' : p.match(/^\/g\/\w+$/) ? 'g.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.slice(1));
     const fp = normalize(join(PUB, file));
     if (!fp.startsWith(PUB) || !existsSync(fp)) { if (p.length > 1 && p.endsWith('/') && !p.startsWith('/api/')) { res.writeHead(301, { Location: p.replace(/\/+$/, '') + (u.search || '') }); return res.end(); } res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(readFileSync(join(PUB, '404.html'))); }
