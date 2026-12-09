@@ -27,5 +27,7 @@ const stale=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[],rev:(
 const still=await j('GET',`/api/assignments/${A}/collab?key=${K}`);ck('stale save changed nothing',still.groups.length===cur.groups.length);
 const fresh=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[],rev:cur.rev});ck('current rev accepted',fresh.s===200&&fresh.rev===cur.rev+1,fresh.s);
 const inv=await j('POST',`/api/assignments/${A}/collab`,{key:K,invite:'Veera'});ck('invited name listed',inv.s===200&&inv.students.includes('Veera')&&!inv.opened.includes('Veera'),inv.students);
+const un=await j('POST',`/api/assignments/${A}/collab`,{key:K,uninvite:'Veera'});ck('uninvite removes name',un.s===200&&!un.students.includes('Veera'),un.students);
+const unb=await j('POST',`/api/assignments/${A}/collab`,{key:K,uninvite:'Asha'});ck('opened student cannot be uninvited',unb.s===400,unb.s);
 console.log('pass',pass,'fail',fail);
 })();

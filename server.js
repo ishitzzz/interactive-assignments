@@ -11,7 +11,7 @@ import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
 import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
-import { inviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
+import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 const cleanName = (v) => String(v || '').replace(/<[^>]*>?/g, '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const cleanStudent = (v) => { const n = cleanName(v); return n.toLowerCase() === 'teacher' ? '' : n; };
@@ -158,6 +158,7 @@ const server = http.createServer(async (req, res) => {
       let c = getCollab(m[1]);
       if (req.method === 'POST') {
         if ((b.groups !== undefined || b.auto) && b.rev !== undefined && Number(b.rev) !== (c.rev || 0)) return json(res, 409, { error: 'Another session changed the groups. The page was refreshed with the latest, so make your change again.' });
+        if (b.uninvite !== undefined) { const r = uninviteName(m[1], b.uninvite, studentNames(m[1])); if (r.error) return json(res, 400, r); c = r; }
         if (b.invite !== undefined) { const r = inviteName(m[1], b.invite); if (r.error) return json(res, 400, r); c = r; }
         if (b.groups !== undefined) { const r = setGroups(m[1], b.groups); if (r.error) return json(res, 400, r); c = r; }
         if (b.auto) { const r = autoGroups(m[1], [...new Set([...studentNames(m[1]), ...(c.invited || [])])], b.auto.n); if (r.error) return json(res, 400, r); c = r; }
