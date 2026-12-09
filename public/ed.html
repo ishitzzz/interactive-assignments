@@ -14,6 +14,8 @@
 @media(max-width:760px){.cmp{grid-template-columns:1fr}}
 .q .o{padding:6px 10px;border-radius:8px;margin:4px 0;border:1px solid var(--line);font-size:14px}.q .o.c{background:var(--okbg);border-color:var(--ok)}
 .msg{font-size:13px;color:var(--mute)}
+.eb .top{flex-wrap:wrap}.eb button.sm{min-height:44px}main{max-width:100%}.eb .ask input,.eb .ask textarea{min-width:0}
+@media(max-width:520px){html,body{overflow-x:hidden}#m input[readonly]{min-width:0!important;width:100%}}
 </style></head><body><div class="nav" id="nav"></div><main style="max-width:860px"><div id="m"><p class="mute">Loading...</p></div></main>
 <script src="/nav.js"></script>
 <script type="module">
@@ -60,7 +62,7 @@ function card(b,i){
 }
 async function load(){
   const r=await fetch(`/api/assignments/${AID}/lesson?key=${encodeURIComponent(KEY)}`); if(!r.ok){$('#m').innerHTML='<p>Wrong or missing key. Log in as the teacher who made this.</p>';return;}
-  L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1><p class="mute">Changes go live for new students straight away. Each block has its own prompt box.</p>`;
+  L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1><p class="mute">Changes go live for new students straight away. A student already in the lesson keeps their progress and sees your edit the next time they reload. Each block has its own prompt box.</p>`;
   L.blocks.forEach((b,i)=>m.append(card(b,i)));
   const link=location.origin+'/a/'+AID;
   const top=document.createElement('div'); top.className='sans'; top.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0'; top.innerHTML=`<input readonly value="${esc(link)}" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn" id="cp" style="min-height:44px">Copy student link</button>`; m.insertBefore(top,m.children[2]);
