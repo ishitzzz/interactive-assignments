@@ -99,8 +99,13 @@ export function initChat({ post, me, rid }) {
   const drop = (name) => { const pc = peers.get(name); if (pc) { try { pc.close(); } catch {} peers.delete(name); } const v = $('cdv').querySelector(`[data-n="${CSS.escape(name)}"]`); if (v) v.remove(); };
   async function startCall(video) {
     if (inCall) return endCall();
+    const btn = $(video ? 'cvv' : 'cva'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = video ? 'Waiting for camera...' : 'Waiting for mic...';
+    let settled = false;
+    const slow = setTimeout(() => { if (!settled) note('Still waiting for ' + (video ? 'camera' : 'microphone') + ' permission. Check the browser prompt, usually near the address bar.'); }, 8000);
     try { local = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!video }); }
-    catch (e) { note('Could not use your ' + (video ? 'camera or microphone' : 'microphone') + '. Check browser permission.'); return; }
+    catch (e) { settled = true; clearTimeout(slow); btn.disabled = false; btn.textContent = label; note('Could not use your ' + (video ? 'camera or microphone' : 'microphone') + '. Check browser permission.'); return; }
+    settled = true; clearTimeout(slow); btn.disabled = false; btn.textContent = label;
     inCall = true; wantVideo = !!video; $(video ? 'cvv' : 'cva').classList.add('end'); $(video ? 'cvv' : 'cva').textContent = 'End'; $(video ? 'cva' : 'cvv').disabled = true;
     if (video) tile('__me', local);
     note('You joined the call'); post('rtc', { kind: 'hello' });
