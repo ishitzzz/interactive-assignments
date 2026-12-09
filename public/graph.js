@@ -45,13 +45,21 @@ export function mountGraph(el, b, init, onChange) {
       ctx.stroke();
     });
     ctx.restore();
+    const placed = [];
+    const lbl = (txt, x, y, align) => {
+      const w = ctx.measureText(txt).width, x0 = align === 'right' ? x - w : x;
+      const hit = (yy) => placed.some((r) => x0 < r.x1 && x0 + w > r.x0 && yy - 12 < r.y1 && yy + 3 > r.y0);
+      let yy = y, n = 0; while (hit(yy) && n++ < 8) yy -= 16;
+      if (hit(yy)) { yy = y; n = 0; while (hit(yy) && n++ < 8) yy += 16; }
+      placed.push({ x0, x1: x0 + w, y0: yy - 12, y1: yy + 3 }); ctx.fillText(txt, x, yy);
+    };
     (b.markers || []).forEach((m) => {
       const si = Math.min(Math.max(0, m.series | 0), fns.length - 1), mx = Number(m.x); if (!(mx >= b.xmin && mx <= b.xmax)) return;
       const my = fns[si]({ x: mx, ...vals }), c = m.color || colOf(b, si);
       ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(X(mx), H - Bt); ctx.lineTo(X(mx), Number.isFinite(my) ? Y(my) : T); ctx.stroke(); ctx.setLineDash([]);
       if (Number.isFinite(my)) { ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
-      if (m.label) { ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c; ctx.fillText(String(m.label), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), (Number.isFinite(my) ? Y(my) : T + 14) - 10); }
+      if (m.label) { ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c; lbl(String(m.label), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), (Number.isFinite(my) ? Y(my) : T + 14) - 10, ctx.textAlign); }
       ctx.restore();
     });
     b.params.forEach((p, pi) => {
@@ -60,7 +68,7 @@ export function mountGraph(el, b, init, onChange) {
       const c = colOf(b, 0); ctx.save(); ctx.fillStyle = c;
       ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
       ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c;
-      ctx.fillText(fmt(mx) + ' → ' + fmt(my), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), Y(my) - 10);
+      lbl(fmt(mx) + ' → ' + fmt(my), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), Y(my) - 10, ctx.textAlign);
       ctx.restore();
     });
   }
