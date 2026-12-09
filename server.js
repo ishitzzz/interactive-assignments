@@ -9,7 +9,9 @@ import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
-import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
+import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
+import { groupView } from './lib/collab.js';
+import { getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 const cleanName = (v) => String(v || '').replace(/<[^>]*>?/g, '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const cleanStudent = (v) => { const n = cleanName(v); return n.toLowerCase() === 'teacher' ? '' : n; };
@@ -24,6 +26,17 @@ const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'applic
 const body = (req) => new Promise((ok, no) => { let b = ''; req.on('data', (c) => { b += c; if (b.length > 1e6) req.destroy(); }); req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch (e) { no(e); } }); });
 const getRes = (aid, qid) => { const r = db.prepare('SELECT data FROM resources WHERE aid=? AND qid=?').get(aid, qid); return r ? JSON.parse(r.data).items : []; };
 const authA = (req, id, key) => { const r = getA(id); if (!r) return null; const u = userFrom(req); return (u && r.owner_id === u.id) || (key && r.teacher_key === key) ? r : null; };
+const CEV = new Set(['mic_on', 'mic_off', 'cam_on', 'cam_off', 'speaking_started', 'speaking_stopped', 'hint_requested', 'sim_interaction', 'chat_sent', 'conn_quality', 'media_failed', 'link_state']);
+let iceCache = { t: 0, v: null };
+async function iceServers() {
+  const base = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+  if (process.env.TURN_JSON) { try { return [...base, ...JSON.parse(process.env.TURN_JSON)]; } catch { return base; } }
+  const app = process.env.METERED_APP, key = process.env.METERED_API_KEY; if (!app || !key) return base;
+  if (iceCache.v && Date.now() - iceCache.t < 600000) return iceCache.v;
+  try { const r = await fetch(`https://${app}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(key)}`); const j = await r.json(); if (Array.isArray(j) && j.length) { iceCache = { t: Date.now(), v: j }; return j; } } catch (e) { console.error('[ice]', e.message); }
+  return iceCache.v || base;
+}
+const studentNames = (aid) => db.prepare("SELECT DISTINCT student FROM events WHERE aid=? AND type='start' ORDER BY student").all(aid).map((r) => r.student);
 const getA = (id) => db.prepare('SELECT * FROM assignments WHERE id=?').get(id);
 
 async function runGeneration(id, input) {
@@ -139,15 +152,56 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { room: st.id });
     }
     if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); return json(res, 200, r ? { id: r.id, key: r.key, email: r.email, password: r.password } : { error: 'no fixture' }); }
-    if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc|challenge)$/))) {
+    if ((m = p.match(/^\/api\/assignments\/(\w+)\/collab$/))) {
+      const b = req.method === 'POST' ? await body(req) : {};
+      const a = authA(req, m[1], req.method === 'POST' ? b.key : u.searchParams.get('key')); if (!a) return json(res, 403, { error: 'wrong key' });
+      let c = getCollab(m[1]);
+      if (req.method === 'POST') {
+        if (b.groups !== undefined) { const r = setGroups(m[1], b.groups); if (r.error) return json(res, 400, r); c = r; }
+        if (b.auto) { const r = autoGroups(m[1], studentNames(m[1]), b.auto.n); if (r.error) return json(res, 400, r); c = r; }
+        c = setFlags(m[1], b);
+      }
+      return json(res, 200, { ...c, students: studentNames(m[1]), rooms: c.groups.map((g) => { const rid = findGroupRoom(m[1], g.id); const st = rid && getRoom(rid); return { gid: g.id, room: rid, online: st ? onlineNames(st) : [], muted: st?.group?.muted || {}, removed: st?.group?.removed || {} }; }) });
+    }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/collab\/mod$/))) {
+      const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+      const c = getCollab(m[1]); const g = c.groups.find((x) => x.id === b.gid); const name = cleanName(b.name);
+      if (!g || !g.members.includes(name)) return json(res, 400, { error: 'not in that group' });
+      const rid = findGroupRoom(m[1], g.id); const st = rid && getRoom(rid); if (!st) return json(res, 404, { error: 'group has not started' });
+      st.group.muted ??= {}; st.group.removed ??= {};
+      if (b.action === 'mute') st.group.muted[name] = true; else if (b.action === 'unmute') delete st.group.muted[name];
+      else if (b.action === 'remove') { st.group.removed[name] = true; delete st.members[name]; } else if (b.action === 'restore') delete st.group.removed[name];
+      else return json(res, 400, { error: 'bad action' });
+      log(m[1], name, 'teacher_' + b.action, null, { room: st.id, group_id: g.id }); persistRoom(st); broadcast(st);
+      return json(res, 200, { ok: true });
+    }
+    if (req.method === 'GET' && (m = p.match(/^\/api\/assignments\/(\w+)\/group$/))) {
+      const g = groupOf(m[1], cleanStudent(u.searchParams.get('name')));
+      return json(res, 200, { group: g ? { name: g.name, members: g.members, voice: g.voice, video: g.video } : null });
+    }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/group-room$/))) {
+      const b = await body(req); const name = cleanStudent(b.name); const a = getA(m[1]);
+      if (!name || !a || a.status !== 'ready') return json(res, 400, { error: 'name required / assignment not ready' });
+      const g = groupOf(m[1], name); if (!g) return json(res, 403, { error: 'You are not in a group for this assignment.' });
+      let rid = findGroupRoom(m[1], g.id); let st = rid ? getRoom(rid) : null;
+      if (!st) st = createGroupRoom(m[1], g);
+      if (!joinRoom(st, name)) return json(res, 403, { error: 'This group cannot take you right now.' });
+      log(m[1], name, 'member_joined', null, { room: st.id, group_id: g.id });
+      return json(res, 200, { room: st.id });
+    }
+    if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc|challenge|ice|cev)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
       const name = cleanStudent(u.searchParams.get('name'));
-      if (m[2] === 'state') { if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1') joinRoom(st, name); let v; try { v = viewOf(st); } catch (e) { console.error('[room] view failed for', m[1], e.message); return json(res, 404, { error: 'no such room' }); } return json(res, 200, v); }
+      if (m[2] === 'state') { if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1' && !joinRoom(st, name)) return json(res, 403, { error: 'You are not part of this group room.' }); let v; try { v = viewOf(st); } catch (e) { console.error('[room] view failed for', m[1], e.message); return json(res, 404, { error: 'no such room' }); } return json(res, 200, v); }
       if (m[2] === 'stream') {
         const watch = u.searchParams.get('watch');
         if (watch && !authA(req, st.aid, u.searchParams.get('key'))) return json(res, 403, { error: 'only the teacher can watch' });
         if (!name && !watch) return json(res, 400, { error: 'name' });
-        if (!watch) { joinRoom(st, name); log(st.aid, name, 'start', null, { room: st.id, joined: true }); }
+        if (!watch) {
+          if (!joinRoom(st, name)) return json(res, 403, { error: 'You are not part of this group room.' });
+          if (st.group) { const was = (db.prepare("SELECT 1 FROM events WHERE aid=? AND student=? AND type='member_joined' AND data LIKE ?").get(st.aid, name, '%' + st.group.id + '%')); log(st.aid, name, was ? 'member_reconnected' : 'member_joined', null, { room: st.id, group_id: st.group.id }); res.on('close', () => log(st.aid, name, 'member_left', null, { room: st.id, group_id: st.group.id })); }
+          else log(st.aid, name, 'start', null, { room: st.id, joined: true });
+        }
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
         res.write('retry: 2000\n' + ': ' + ' '.repeat(2048) + '\n\n');
         subscribe(st, watch ? '\u0000teacher' : name, res);
@@ -158,6 +212,16 @@ const server = http.createServer(async (req, res) => {
       const isT = (m[2] === 'chat' || m[2] === 'rtc') && b.key && authA(req, st.aid, String(b.key));
       if (isT) who = 'Teacher';
       if (!who || (!isT && !st.members[who])) return json(res, 403, { error: 'not in this room' });
+      if (st.group && !isT && (!getCollab(st.aid).enabled || st.group.removed?.[who] || (!canEnter(st, who) && !st.members[who]))) return json(res, 403, { error: 'not in this group' });
+      if (m[2] === 'ice') return json(res, 200, { iceServers: await iceServers() });
+      if (m[2] === 'cev') {
+        if (!st.group || isT) return json(res, 400, { error: 'group rooms only' });
+        const t = String(b.type || ''); if (!CEV.has(t)) return json(res, 400, { error: 'bad type' });
+        const d = { room: st.id, group_id: st.group.id }; if (b.data && typeof b.data === 'object') for (const [k, v] of Object.entries(b.data).slice(0, 12)) d[String(k).slice(0, 24)] = typeof v === 'number' ? v : String(v).slice(0, 60);
+        if (t === 'chat_sent') d.len = Number(b.data?.len) || 0;
+        log(st.aid, who, t, b.qid ? String(b.qid).slice(0, 40) : null, d); return json(res, 200, { ok: true });
+      }
+      if (m[2] === 'rtc' && st.group) { const gv = groupView(st); if (!gv.voice || st.group.removed?.[who]) return json(res, 403, { error: 'voice is off' }); }
       if (m[2] === 'cursor') { ephemeral(st, 'cur', { name: who, x: b.x, y: b.y, tab: b.tab }); return json(res, 200, {}); }
       if (m[2] === 'rtc') { ephemeral(st, 'rtc', { from: who, to: b.to ? String(b.to).slice(0, 40) : null, kind: String(b.kind || '').slice(0, 12), data: b.data ?? null }); return json(res, 200, {}); }
       if (m[2] === 'chat' && b.toggle) { if (isT) return json(res, 403, { error: 'students only' }); helperSetOn(st, !!b.on); return json(res, 200, { ok: true }); }
