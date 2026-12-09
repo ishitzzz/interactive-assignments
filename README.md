@@ -123,6 +123,8 @@ Controls in a sim are relayed to the room through the parent page (`ctl` message
 - A dead room link (`?r=` pointing at nothing) shows a notice instead of silently starting solo.
 - Ghost members (joined, never acted, in a room of two or more) are pruned on boot. Deleting a student from the roster cascades to multi-member rooms.
 
+Room performance: the parsed lesson is cached per assignment (re-parsed only when the stored text changes), room state writes are debounced to at most one per room every 1.5 s (`IA_ROOM_SAVE_MS`, 0 disables) and flushed on SIGTERM, before leaderboard and teacher reads of the `rooms` table, and when a group room is created. A hard kill can lose up to 1.5 s of room actions. Rooms idle for 30 minutes with no open stream are dropped from memory and reload from SQLite on the next visit. Measured locally on one core with the load generator on the same machine (`test/load-rooms.mjs`, one student per room, one action per second): server CPU for 100 students fell from about 5.3 s to about 2.7 s per 18 s run; room saves went from 3.6 s to 0.5 s. Deltas instead of full views are not done.
+
 ## Adaptive engine
 
 Per concept per student, mastery starts at 0.45 and moves with each answer (first-try correct raises it most, a wrong answer lowers it). In `lib/room.js`:
@@ -183,6 +185,7 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `IA_NO_OTF` | Skip on-the-fly visualization generation (tests). |
 | `IA_SIMCHECK`, `IA_SIMCHECK_MS`, `CHROME_PATH` | Sim check mode, its time limit in ms, and the Chrome binary. |
 | `IA_SIGNUP_CODE` | Optional. When set, sign-up needs this invite code (`code` field). |
+| `IA_ROOM_SAVE_MS` | Room save debounce in ms (default 1500). |
 | `IA_GEN_DAILY`, `IA_PROXY_HOPS` | Daily cap on new assignments across everyone (default 40); proxies in front of the app (default 1, 0 to ignore `X-Forwarded-For`). Client IP is `CF-Connecting-IP` when present, else the entry that many hops from the end of `X-Forwarded-For`. |
 | `DEMO_TEACHER_KEY`, `DEMO_TEACHER_PASSWORD` | Demo teacher credentials, applied on every boot. Random when unset. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
@@ -202,6 +205,8 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-collab-api.js     # collaboration API, needs a running server on :3450
     node test/t-collab-vote.js
     node test/t-limits.mjs        # sign-up limits, headers, async login, dev seed gating (running server on :3450)
+    node test/t-roomsave.mjs      # debounced room saves survive SIGTERM and a hard kill
+    N=100 node test/load-rooms.mjs # latency and error count with N students (running server on :3450)
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 

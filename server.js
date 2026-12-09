@@ -10,7 +10,7 @@ import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { clientIp, overLimit } from './lib/limits.js';
 import { summarize } from './lib/results.js';
-import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
+import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
@@ -313,7 +313,7 @@ const server = http.createServer(async (req, res) => {
       const name = String(b.name || '').slice(0, 60); if (!name) return json(res, 400, { error: 'name needed' });
       const n = db.prepare('DELETE FROM events WHERE aid=? AND student=?').run(m[1], name).changes;
       let rooms = 0;
-      for (const x of db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1])) {
+      for (const x of (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]))) {
         let st; try { st = JSON.parse(x.state); } catch { continue; }
         const ms = Object.keys(st.members || {});
         if (ms.length === 1 && ms[0] === name) rooms += db.prepare('DELETE FROM rooms WHERE id=?').run(x.id).changes;
@@ -346,7 +346,7 @@ const server = http.createServer(async (req, res) => {
         const lb = leaderboard(c.code);
         if (lb && lb.rows.length) races.push({ kind: 'link', code: c.code, minutes: c.minutes, rows: lb.rows.map((x) => ({ name: x.name, points: x.points, prog: x.prog || 0, total: x.total, seconds: x.seconds, done: x.done })) });
       }
-      for (const x of db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1])) {
+      for (const x of (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]))) {
         let st; try { st = JSON.parse(x.state); } catch { continue; }
         const qz = st.quiz; if (!qz || !qz.players) continue;
         const rows = qz.players.map((n) => { const ans = Object.values((qz.by && qz.by[n]) || {}); return { name: n, points: ans.reduce((t, y) => t + (y.pts || 0), 0), prog: ans.length, total: qz.qs.length, seconds: Math.round(((qz.fin || Date.now()) - qz.t0) / 1000), done: !!qz.fin }; }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
@@ -354,7 +354,7 @@ const server = http.createServer(async (req, res) => {
       }
       const out = summarize(JSON.parse(r.lesson), ev);
       const have = new Set();
-      for (const x of db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1])) { try { JSON.parse(x.state); have.add(x.id); } catch {} }
+      for (const x of (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]))) { try { JSON.parse(x.state); have.add(x.id); } catch {} }
       for (const x of out.rooms) x.replay = have.has(x.room);
       return json(res, 200, { ...out, topic: r.topic, level: r.level, sims, races });
     }
@@ -478,7 +478,7 @@ async function boot() {
   try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
   if (restoreOk) {
     persist.start();
-    process.on('SIGTERM', () => { persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
+    process.on('SIGTERM', () => { try { flushRooms(); } catch {} persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
   }
   try { const g = pruneGhostMembers(); if (g) console.log('[rooms] pruned ghost members', g); } catch (e) { console.error('[prune]', e.message); }
   if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
