@@ -42,7 +42,7 @@ const mmssF=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padS
 function startQuiz(){
   if(!S||WATCH)return;
   const few=()=>dlg({title:'Two players needed',text:'Invite a friend to this lesson first.',copy:location.origin+'/a/'+AID+'?r='+RID,ok:'OK',cancel:false});
-  if((S.members||[]).length<2){few();return;}
+  if((S.members||[]).filter(m=>m.online).length<2){few();return;}
   dlg({title:'Timed challenge',text:'Minutes (1 to 60)',input:'10',numeric:true,ok:'Start the clock',cancel:'Cancel'}).then(m=>{
     if(!m)return; if(!(Number(m)>=1&&Number(m)<=60)){dlg({title:'Pick 1 to 60 minutes',text:'Enter a whole number of minutes.',ok:'OK',cancel:'Close'});return;}
     act({type:'qstart',minutes:Number(m)}).then(r=>r.json()).then(j=>{ if(j&&j.error==='need two')few(); else if(j&&j.error)dlg({title:'Could not start',text:String(j.error),ok:'OK',cancel:'Close'}); }).catch(()=>note('No connection. Try again.'));
@@ -118,7 +118,7 @@ function enter(){
     $('wbx').onclick=()=>openPanel('');
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.dataset.panel) openPanel(''); });
     $('ppi').onclick=()=>$('inv').click(); $('pci').onclick=()=>{ $('chal')?.click(); };
-    window.peopleUpdate=()=>{ if(!S) return; $('ppl').innerHTML=S.members.map(m=>`<div class="pr"><i class="${m.online?'on':''}"></i>${esc(m.name)}${m.name===me?' (you)':''}</div>`).join(''); const n=(S.members||[]).length, pb=$('pci'), ph=$('pch'); if(pb) pb.disabled=n<2; if(ph) ph.hidden=n>=2; };
+    window.peopleUpdate=()=>{ if(!S) return; $('ppl').innerHTML=S.members.map(m=>`<div class="pr"><i class="${m.online?'on':''}"></i>${esc(m.name)}${m.name===me?' (you)':''}</div>`).join(''); const n=(S.members||[]).filter(m=>m.online).length, pb=$('pci'), ph=$('pch'); if(pb) pb.disabled=n<2; if(ph) ph.hidden=n>=2; };
     if(WATCH){ rl.querySelector('[data-p=chal]').hidden=true; rl.querySelector('[data-p=people]').hidden=true; } }
   connect();
 }
