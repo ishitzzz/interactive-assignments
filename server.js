@@ -8,11 +8,12 @@ import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
+import { clientIp, overLimit } from './lib/limits.js';
 import { summarize } from './lib/results.js';
 import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
-import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
+import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 const cleanName = (v) => String(v || '').replace(/<[^>]*>?/g, '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const cleanStudent = (v) => { const n = cleanName(v); return n.toLowerCase() === 'teacher' ? '' : n; };
 
@@ -104,6 +105,8 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
     const p = u.pathname;
+    res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    if (req.headers['x-forwarded-proto'] === 'https') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
     if (warming && p !== '/healthz') {
       if (p.startsWith('/api/')) { res.writeHead(503, { 'content-type': 'application/json', 'retry-after': '3' }); return res.end(JSON.stringify({ error: 'The server is waking up. Try again in a few seconds.' })); }
       res.writeHead(503, { 'content-type': 'text/html; charset=utf-8', 'retry-after': '3' }); return res.end(WARM_PAGE);
@@ -111,9 +114,15 @@ const server = http.createServer(async (req, res) => {
     let m;
     if (req.method === 'POST' && (p === '/api/signup' || p === '/api/login')) {
       const b = await body(req);
-      if (throttled(p + '|' + String(b.email || '').toLowerCase() + '|' + req.socket.remoteAddress)) return json(res, 429, { error: 'Too many attempts. Wait a few minutes.' });
+      const ip = clientIp(req);
+      if (throttled(p + '|' + String(b.email || '').toLowerCase() + '|' + ip)) return json(res, 429, { error: 'Too many attempts. Wait a few minutes.' });
+      if (p === '/api/signup') {
+        if (overLimit('signup|' + ip, 5, 3600000) || overLimit('signup|all', 60, 3600000)) return json(res, 429, { error: 'Too many new accounts from here. Try again later.' });
+        if (process.env.IA_SIGNUP_CODE && String(b.code || '') !== process.env.IA_SIGNUP_CODE) return json(res, 403, { error: 'Sign-up needs an invite code. Ask the person who shared this site.' });
+      }
       try {
-        const uid = p === '/api/signup' ? signup(b.email, b.name, b.password) : login(b.email, b.password);
+        const pw = String(b.password || '');
+        const uid = p === '/api/signup' ? signup(b.email, b.name, pw.slice(0, 200), pw.length >= 8 ? await hashPwAsync(pw) : undefined) : await loginAsync(b.email, pw);
         res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': cookieFor(startSession(uid), req.headers['x-forwarded-proto'] === 'https') });
         return res.end(JSON.stringify({ ok: true }));
       } catch (e) { return json(res, 400, { error: e.message }); }
@@ -143,6 +152,8 @@ const server = http.createServer(async (req, res) => {
       const me = userFrom(req); if (!me) return json(res, 401, { error: 'Log in to create assignments' });
       if (!(b.topic?.trim() || b.source?.trim()) || !b.level?.trim()) return json(res, 400, { error: 'topic and level are required' });
       if (throttled('gen|' + me.id, 12, 3600000)) return json(res, 429, { error: 'Too many assignments this hour. Try again later.' });
+      if (overLimit('gen|ip|' + clientIp(req), 20, 3600000)) return json(res, 429, { error: 'Too many assignments from here this hour. Try again later.' });
+      if (overLimit('gen|all', Number(process.env.IA_GEN_DAILY) || 40, 86400000)) return json(res, 429, { error: 'The free daily limit for new assignments is used up. Try again tomorrow.' });
       if (db.prepare("SELECT count(*) n FROM assignments WHERE owner_id=? AND status='generating'").get(me.id).n >= 2) return json(res, 429, { error: 'Two assignments are already being built. Wait for one to finish.' });
       const id = newId(4), key = newId(8);
       db.prepare("INSERT INTO assignments(id,teacher_key,topic,level,board,language,status,created_at,progress,owner_id) VALUES(?,?,?,?,?,?,'generating',?,?,?)")
@@ -154,10 +165,11 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req); const name = cleanStudent(b.name);
       if (!name || !getA(m[1]) || getA(m[1]).status !== 'ready') return json(res, 400, { error: 'name required / assignment not ready' });
       let ch = null; if (b.c) { const c = getChallenge(String(b.c)); if (!c || c.aid !== m[1]) return json(res, 400, { error: 'bad challenge' }); ch = { code: c.code, minutes: c.minutes }; }
+      if (overLimit('room|ip|' + clientIp(req), 300, 3600000)) return json(res, 429, { error: 'Too many lessons started from this network. Try again in a little while.' });
       const st = createRoom(m[1], ch); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
       return json(res, 200, { room: st.id });
     }
-    if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); const local = !req.headers['x-forwarded-for'] && /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || ''); return json(res, 200, r ? (local ? { id: r.id, key: r.key, email: r.email, password: r.password } : { id: r.id }) : { error: 'no fixture' }); }
+    if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED && !req.headers['x-forwarded-for']) { const r = seedDemo(); const local = /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || ''); return json(res, 200, r ? (local ? { id: r.id, key: r.key, email: r.email, password: r.password } : { id: r.id }) : { error: 'no fixture' }); }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/collab$/))) {
       const b = req.method === 'POST' ? await body(req) : {};
       const a = authA(req, m[1], req.method === 'POST' ? b.key : u.searchParams.get('key')); if (!a) return json(res, 403, { error: 'wrong key' });
@@ -242,6 +254,8 @@ const server = http.createServer(async (req, res) => {
         const solo = !isT && Object.keys(st.members || {}).length === 1;
         const hm = (b.helper || solo) && !isT ? [text, text] : text.match(/^@helper\b\s*(.*)$/is);
         if (hm) {
+          st.helperCalls = (st.helperCalls || 0) + 1;
+          if (st.helperCalls > 40 || overLimit('helper|ip|' + clientIp(req), 200, 3600000)) { json(res, 200, { ok: true }); const r3 = { id: newId(4), from: 'Helper', text: 'I have answered a lot of questions in this lesson. Try the hint on the question, or ask your teacher.', ts: Date.now(), bot: true }; st.chat.push(r3); persistRoom(st); ephemeral(st, 'chat', r3); return; }
           json(res, 200, { ok: true });
           helperAnswer(st, who, String(b.bid || st.seq[st.idx] || '').slice(0, 40), hm[1] || 'Help me with this lesson.').then((t) => { const r2 = { id: newId(4), from: 'Helper', text: t, ts: Date.now(), bot: true }; st.chat.push(r2); if (st.chat.length > 200) st.chat.shift(); persistRoom(st); ephemeral(st, 'chat', r2); }).catch(() => { const r2 = { id: newId(4), from: 'Helper', text: 'I could not answer just now. Try again in a moment.', ts: Date.now(), bot: true }; st.chat.push(r2); ephemeral(st, 'chat', r2); });
           return;
@@ -470,6 +484,7 @@ async function boot() {
   if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
   startHelperWatch(log);
   try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while this was being built. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
+  setInterval(() => { try { purgeSessions(); } catch {} }, 3600000).unref();
   warming = false;
 }
 boot().catch((e) => { console.error('[boot]', e.message); warming = false; });

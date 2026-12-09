@@ -182,9 +182,15 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `IA_SEED` | Enables seeding. |
 | `IA_NO_OTF` | Skip on-the-fly visualization generation (tests). |
 | `IA_SIMCHECK`, `IA_SIMCHECK_MS`, `CHROME_PATH` | Sim check mode, its time limit in ms, and the Chrome binary. |
+| `IA_SIGNUP_CODE` | Optional. When set, sign-up needs this invite code (`code` field). |
+| `IA_GEN_DAILY`, `IA_PROXY_HOPS` | Daily cap on new assignments across everyone (default 40); proxies in front of the app (default 1, 0 to ignore `X-Forwarded-For`). Client IP is `CF-Connecting-IP` when present, else the entry that many hops from the end of `X-Forwarded-For`. |
 | `DEMO_TEACHER_KEY`, `DEMO_TEACHER_PASSWORD` | Demo teacher credentials, applied on every boot. Random when unset. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
+
+## Abuse limits and headers
+
+`lib/limits.js` holds in-memory sliding windows. Sign-up: 5 per hour per IP and 60 per hour overall. New assignments: 12 per hour per teacher, 20 per hour per IP, 40 per day overall (`IA_GEN_DAILY`). Starting lessons: 300 per hour per IP. Helper replies: 40 per room and 200 per hour per IP, after which the helper tells the student to use the hint or ask the teacher. Login attempts are limited per email and IP. Passwords are hashed with async scrypt and expired sessions are purged hourly. Every response carries `X-Content-Type-Options`, `Referrer-Policy: no-referrer` (so a `?key=` URL is not sent to other sites) and `X-Frame-Options: SAMEORIGIN`, plus HSTS over https. `/api/dev/seed` answers only direct loopback calls. The teacher key still travels in the URL for existing links; moving to cookie-only is not done yet.
 
 ## Persistence on an ephemeral disk
 
@@ -195,6 +201,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     npm test                      # test/all.js
     node test/t-collab-api.js     # collaboration API, needs a running server on :3450
     node test/t-collab-vote.js
+    node test/t-limits.mjs        # sign-up limits, headers, async login, dev seed gating (running server on :3450)
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 
