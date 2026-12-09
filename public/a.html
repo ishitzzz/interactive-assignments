@@ -13,7 +13,7 @@
 <button data-p="chal" aria-label="Challenge" title="Challenge"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg><span>Challenge</span></button>
 </nav>
 <section class="tp" id="pp" hidden><header><h3>People</h3><button class="x" data-x aria-label="Close">&#10005;</button></header><div class="tb"><div id="ppl"></div><p><button id="ppi">Copy invite link</button></p><p class="mute" style="font-size:14px">Send the link to a friend. They will see your answers and the whiteboard. You can both answer. Your teacher sees you as a pair.</p></div></section>
-<section class="tp" id="pc" hidden><header><h3>Challenge</h3><button class="x" data-x aria-label="Close">&#10005;</button></header><div class="tb"><p>Race a friend on this lesson. Points for right answers and speed, with a timer and a leaderboard.</p><p><button id="pci">Start a challenge</button></p></div></section>
+<section class="tp" id="pc" hidden><header><h3>Challenge</h3><button class="x" data-x aria-label="Close">&#10005;</button></header><div class="tb"><p>Race everyone in this room on the lesson's questions. Points for right answers and speed.</p><p><button id="pci">Start a challenge</button></p></div></section>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div><div id="pcbox"></div></main>
@@ -37,6 +37,48 @@ const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringif
 const act=b=>WATCH?Promise.resolve({}):post('act',b);
 const note=t=>{ const d=document.createElement('div'); d.className='sans'; d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2400); };
 const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
+let qzSeen=-1,qzPauseUntil=0,qzTmr=null,qzNextSent=false,qzShownAt=0,qzBidShown='';
+const mmssF=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function startQuiz(){
+  if(!S||WATCH)return;
+  const few=()=>dlg({title:'Two players needed',text:'Invite a friend to this room first: People, then Copy invite link.',ok:'OK',cancel:'Close'});
+  if((S.members||[]).length<2){few();return;}
+  dlg({title:'Timed challenge',text:'Minutes (1 to 60)',input:'10',numeric:true,ok:'Start the clock',cancel:'Cancel'}).then(m=>{
+    if(!m)return; if(!(Number(m)>=1&&Number(m)<=60)){dlg({title:'Pick 1 to 60 minutes',text:'Enter a whole number of minutes.',ok:'OK',cancel:'Close'});return;}
+    act({type:'qstart',minutes:Number(m)}).then(r=>r.json()).then(j=>{ if(j&&j.error==='need two')few(); else if(j&&j.error)dlg({title:'Could not start',text:String(j.error),ok:'OK',cancel:'Close'}); }).catch(()=>note('No connection. Try again.'));
+  });
+}
+function renderQuiz(){
+  const qz=S&&S.quiz, flow=$('flow'); if(!flow)return;
+  let card=$('qz');
+  const cb=$('chal'); if(cb)cb.style.display=qz&&!qz.fin?'none':'';
+  if(!qz){ if(card)card.remove(); if(qzTmr){clearInterval(qzTmr);qzTmr=null;} return; }
+  const left=()=>qz.t0+qz.minutes*60000-Date.now();
+  if(qz.i!==qzSeen){ qzSeen=qz.i; qzPauseUntil=qz.reveal&&!qz.fin?Date.now()+3500:0; qzNextSent=false; if(qz.reveal&&!qz.fin)setTimeout(renderQuiz,3550); }
+  if(!qzTmr&&!qz.fin)qzTmr=setInterval(()=>{ const t=left(); const e=$('qzt'); if(e)e.textContent=mmssF(t/1000); const p=$('pcl'); if(p)p.textContent=mmssF(t/1000); if(t<=0&&!qzNextSent){qzNextSent=true;act({type:'qnext'});} },500);
+  if(qz.fin&&qzTmr){clearInterval(qzTmr);qzTmr=null;}
+  const rows=qz.board.map((r,i)=>`<div class="lr ${r.name===me?'me':''}"><span>${i+1}. ${esc(r.name)}</span><b>${r.pts}</b><em>${r.right}/${qz.total}</em></div>`).join('');
+  const pctb=$('pc')&&$('pc').querySelector('.tb');
+  if(pctb)pctb.innerHTML=qz.fin?`<p><b>Challenge finished.</b> Final scores:</p><div id="lb" class="lbx">${rows}</div>`:`<p id="pcs">Question <b>${Math.min(qz.i+1,qz.total)}</b> of ${qz.total} - <b id="pcl">${mmssF(left()/1000)}</b> left</p><div id="lb" class="lbx"><b>Leaderboard</b>${rows}</div>`;
+  if(!card){ card=document.createElement('section'); card.id='qz'; card.className='card'; flow.prepend(card); }
+  if(qz.fin){
+    const top=qz.board[0]||{name:'',pts:0}, tie=qz.board.length>1&&qz.board[1].pts===top.pts;
+    card.innerHTML=`<h2 style="margin-top:0">Challenge over</h2><p><b>${tie?'A dead heat - it is a tie.':esc(top.name)+' wins.'}</b></p><div class="sans" style="margin:8px 0">${qz.board.map((r,i)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${i+1}. ${esc(r.name)}</span><b>${r.pts} - ${r.right} of ${qz.total} right</b></div>`).join('')}</div><p><button type="button" class="ghost" id="qzback">Back to the lesson</button></p>`;
+    card.querySelector('#qzback').onclick=()=>card.remove();
+    return;
+  }
+  if(qz.reveal&&Date.now()<qzPauseUntil){
+    const rv=qz.reveal;
+    card.innerHTML=`<p class="mute sans" style="margin:0 0 6px">Question ${qz.i} of ${qz.total} - <b id="qzt">${mmssF(left()/1000)}</b> left</p><h3 style="margin:0 0 6px">${esc(rv.stem)}</h3><div style="counter-reset:o">${rv.options.map((o,k)=>`<button type="button" class="opt${k===rv.correct?' right':''}" disabled>${esc(o.text)}</button>`).join('')}</div><p class="sans" style="margin-top:8px">${qz.players.map(n=>{const p=rv.per[n];return p?esc(n)+(p.correct?' +'+p.pts:' missed'):esc(n)+' ran out of time';}).join(' · ')}</p>`;
+    return;
+  }
+  const cur=qz.cur; if(!cur){card.innerHTML='';return;}
+  if(qzBidShown!==cur.bid){qzBidShown=cur.bid;qzShownAt=Date.now();}
+  const mine=cur.answered.includes(me), player=qz.players.includes(me);
+  const waiting=qz.players.filter(n=>!cur.answered.includes(n));
+  card.innerHTML=`<p class="mute sans" style="margin:0 0 6px">Question ${qz.i+1} of ${qz.total} - <b id="qzt">${mmssF(left()/1000)}</b> left</p><h3 style="margin:0 0 6px">${esc(cur.stem)}</h3><div style="counter-reset:o">${cur.options.map((o,k)=>`<button type="button" class="opt" data-k="${k}" ${mine||!player?'disabled':''}>${esc(o.text)}</button>`).join('')}</div><p class="mute sans" style="margin-top:8px">${!player?'You joined after this challenge started, so you are watching this one.':mine?(waiting.length?'Waiting for '+waiting.map(esc).join(', ')+'...':''):'Tap your answer. Fast and right scores more.'}</p>`;
+  card.querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>{ card.querySelectorAll('.opt').forEach(x=>x.disabled=true); act({type:'qanswer',option:Number(b.dataset.k),ms:Date.now()-qzShownAt}); });
+}
 window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   if(d.ia==='h'){const f=frames.get(e.source)&&frameEls.get(frames.get(e.source)); if(f){ const hh=Math.min(820,Math.max(360,d.v+6)); if(Math.abs(hh-f.offsetHeight)>=8||!f.parentNode.classList.contains('on')){ f.style.height=hh+'px'; f.parentNode.style.minHeight=hh+'px'; try{sessionStorage.setItem('ih:'+f.dataset.k,hh);}catch{} } if(!f.parentNode.classList.contains('on')) setTimeout(()=>f.parentNode.classList.add('on'),120); } return;}
   if(d.ia==='ctl'||d.ia==='click'){const sim=frames.get(e.source); if(sim){ act({type:'simctl',sim,kind:d.ia,i:d.i,v:d.v}); try{sessionStorage.setItem('mv:'+AID+sim,'1');}catch{} const bt=document.querySelector('.nxt button[data-sim="'+sim+'"]'); if(bt&&!bt.dataset.done){ bt.disabled=false; const h=bt.parentNode.querySelector('.nh'); if(h) h.remove(); } } return;}const cur=S.blocks[S.idx];if(d.ia==='sim'){if(Date.now()-(window._ls||0)<400)return;window._ls=Date.now();ev('sim',cur?.bid,{k:d.k,v:d.v});}if(d.ia==='simerror')ev('simerror',cur?.bid,{m:d.m});});
@@ -63,7 +105,7 @@ function enter(){
   if($('nyou')) $('nyou').onclick=e=>{e.preventDefault(); localStorage.removeItem('ia-name'); localStorage.removeItem('ia-room-'+AID); location.href='/a/'+AID+(qs.get('r')?'?r='+encodeURIComponent(qs.get('r')):'');};
   $('inv').onclick=async()=>{const url=location.origin+'/a/'+AID+'?r='+RID; try{await navigator.clipboard.writeText(url);$('inv').textContent='Link copied';}catch{await dlg({title:'Invite a friend',text:'Copy this link and send it to them.',input:url,readonly:true,ok:'Done',cancel:'Close'});} setTimeout(()=>$('inv').textContent='Invite a friend',2500);};
   if(!WATCH){ const cb=document.createElement('button'); cb.className='ghost'; cb.id='chal'; cb.style.cssText='padding:4px 12px;font-size:14px'; cb.textContent='Challenge a friend'; $('inv').after(cb);
-    cb.onclick=async()=>{ const m=await dlg({title:'Timed challenge',text:'Minutes (1 to 120)',input:'10',numeric:true,ok:'Start the clock',cancel:'Cancel'}); if(!m) return; if(!(Number(m)>=1&&Number(m)<=120)){ await dlg({title:'Pick 1 to 120 minutes',text:'Enter a whole number of minutes.',ok:'OK',cancel:'Close'}); return; } const j=await (await fetch(`/api/assignments/${AID}/challenge`,{method:'POST',body:JSON.stringify({minutes:Number(m),name:me})})).json(); if(j.error){ await dlg({title:'Could not start',text:j.error,ok:'OK',cancel:'Close'}); return; } const url=location.origin+'/a/'+AID+'?c='+j.code; if(RID)fetch(`/api/room/${RID}/challenge`,{method:'POST',body:JSON.stringify({name:me,code:j.code})}); try{await navigator.clipboard.writeText(url);cb.textContent='Timer started - link copied';}catch{ await dlg({title:'Send this link to a friend',text:'Copy it and send it.',input:url,readonly:true,ok:'Done',cancel:'Close'}); } setTimeout(()=>cb.textContent='Challenge a friend',3000); }; }
+    cb.onclick=()=>startQuiz(); }
   const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('show',w==='b');};
   $('tl').onclick=()=>pane('l'); $('tb').onclick=()=>pane('b');
   board=mountBoard($('board'),me,b=>act(b),(x,y)=>{if(!WATCH)post('cursor',{x,y});});
@@ -137,9 +179,10 @@ function render(){
   });
   updateBar();
   let fin=$('fin');
-  if(S.idx>=total){ if(!fin){fin=document.createElement('section');fin.id='fin';fin.className='card';const qq=S.blocks.filter(x=>x.type==='question'&&!x.extra); const per=S.concepts.map(c=>{ const l=qq.filter(x=>x.concept===c.id); const ok=l.filter(x=>{const A=S.answers[x.bid]; return A&&A.tries&&A.tries[0]&&A.tries[0].correct;}).length; return {n:c.name,ok,t:l.length}; }).filter(r=>r.t); const tot=per.reduce((x,r)=>x+r.t,0), good=per.reduce((x,r)=>x+r.ok,0); const praise=!tot?'Nice work finishing.':good===tot?'Perfect, every answer right on the first try.':good/tot>=0.6?'Strong work. You got most of them on the first try.':'You stuck with it and finished. The topics below show where another look will help.'; fin.innerHTML=`<h2 style="margin-top:0">Finished.</h2><p><b>${esc(praise)}</b></p>${per.length?`<div class="sans" style="margin:8px 0">${per.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(r.n)}</span><b>${r.ok} of ${r.t} first try</b></div>`).join('')}</div>`:''}<p class="mute">Your teacher can see how each of you did.</p><p><a class="btn" href="/a/${AID}" onclick="localStorage.removeItem('ia-room-${AID}')">Try it again</a>${!S.ch&&!WATCH?' <button type="button" class="ghost" id="finrc">Race a friend on this lesson</button>':''}</p>`; const rc=fin.querySelector('#finrc'); if(rc) rc.onclick=async()=>{ const m=await dlg({title:'Timed challenge',text:'Minutes (1 to 120)',input:'10',numeric:true,ok:'Start the clock',cancel:'Cancel'}); if(!m||!(Number(m)>=1&&Number(m)<=120)) return; const j=await (await fetch(`/api/assignments/${AID}/challenge`,{method:'POST',body:JSON.stringify({minutes:Number(m),name:me})})).json(); if(j.error){ await dlg({title:'Could not start',text:j.error,ok:'OK',cancel:'Close'}); return; } const url=location.origin+'/a/'+AID+'?c='+j.code; try{await navigator.clipboard.writeText(url);}catch{} localStorage.removeItem('ia-room-'+AID); location.href=url; }; flow.append(fin); fin.scrollIntoView({behavior:'smooth'});} }
+  if(S.idx>=total){ if(!fin){fin=document.createElement('section');fin.id='fin';fin.className='card';const qq=S.blocks.filter(x=>x.type==='question'&&!x.extra); const per=S.concepts.map(c=>{ const l=qq.filter(x=>x.concept===c.id); const ok=l.filter(x=>{const A=S.answers[x.bid]; return A&&A.tries&&A.tries[0]&&A.tries[0].correct;}).length; return {n:c.name,ok,t:l.length}; }).filter(r=>r.t); const tot=per.reduce((x,r)=>x+r.t,0), good=per.reduce((x,r)=>x+r.ok,0); const praise=!tot?'Nice work finishing.':good===tot?'Perfect, every answer right on the first try.':good/tot>=0.6?'Strong work. You got most of them on the first try.':'You stuck with it and finished. The topics below show where another look will help.'; fin.innerHTML=`<h2 style="margin-top:0">Finished.</h2><p><b>${esc(praise)}</b></p>${per.length?`<div class="sans" style="margin:8px 0">${per.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(r.n)}</span><b>${r.ok} of ${r.t} first try</b></div>`).join('')}</div>`:''}<p class="mute">Your teacher can see how each of you did.</p><p><a class="btn" href="/a/${AID}" onclick="localStorage.removeItem('ia-room-${AID}')">Try it again</a>${!S.ch&&!WATCH?' <button type="button" class="ghost" id="finrc">Race a friend on this lesson</button>':''}</p>`; const rc=fin.querySelector('#finrc'); if(rc) rc.onclick=()=>startQuiz(); flow.append(fin); fin.scrollIntoView({behavior:'smooth'});} }
   else if(fin) fin.remove();
   if(S.idx!==shownIdx){shownIdx=S.idx; const cur=els.get(S.blocks[S.idx]?.bid); if(cur) setTimeout(()=>cur.el.scrollIntoView({behavior:'smooth',block:'start'}),50);}
+  renderQuiz();
 }
 
 function updateBar(){
