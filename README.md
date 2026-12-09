@@ -81,7 +81,7 @@ SQLite tables (`lib/db.js`, `lib/room.js`, `lib/collab.js`):
 | --- | --- |
 | `users`, `sessions` | Teacher accounts (scrypt hashes) and cookie sessions. |
 | `assignments` | One row per lesson: topic, level, status (`generating`, `ready`, `failed`, `cancelled`), `lesson` JSON, `teacher_key`, owner. |
-| `sims`, `sim_versions` | Generated simulation HTML and its edit history. |
+| `sims`, `sim_versions` | Generated simulation HTML and its edit history. `sims` also stores `verified` (1 passed the check, 0 shipped unverified), `rounds` and `vnote` (why); the teacher editor shows a warning when `verified` is 0. |
 | `resources` | Per-question and per-concept learning resources. |
 | `events` | Append-only log of everything a student does (`start`, `block_view`, `answer`, `hint`, `sim`, `adapt`, `complete`, and group events). Teacher stats are computed from this. |
 | `rooms` | Full room state as JSON (step, answers, mastery, board, chat, controls, group membership). |
@@ -107,7 +107,7 @@ Teachers are limited to two builds at a time and twelve per hour. A build stuck 
 
 Two kinds of interactive block:
 
-- Generated sims: a model writes one self-contained HTML page for the block. `lib/simcheck.js` opens it in headless Chrome (or `jsdom` when Chrome is missing or `IA_SIMCHECK=lite`), collects JS errors, moves every slider, checks that `report()` fires and that the canvas is not blank. The sim never states the answer to a question, and its default control value is never the answer.
+- Generated sims: a model writes one self-contained HTML page for the block. `lib/simcheck.js` runs the check in a child process (`lib/simcheck-worker.js`, stripped environment, hard kill after `IA_SIMCHECK_MS`, default 25 s, one check at a time), so an endless loop in a sim cannot freeze the server. The worker opens it in headless Chrome (or `jsdom` when Chrome is missing or `IA_SIMCHECK=lite`), collects JS errors, moves every slider, checks that `report()` fires and that the canvas is not blank. The sim never states the answer to a question, and its default control value is never the answer.
 - Viz widgets: hand-written step-through components in `public/viz/` (`algo`, `structure`, `prob`, `geo`, `frac`, `scatter`, `games`), loaded lazily by `viz/index.js`. They share state with the room, so two students see the same step.
 
 Sim library and generator: the standalone sim generation engine lives in a separate private repository, https://github.com/ishitzzz/proto-sim-engine (branch `lib-sim-gen`). It is not part of this repository.
@@ -181,7 +181,8 @@ Ops: `GET /healthz`, `GET /api/llm-log` and `GET /api/llm-stats` (header `x-admi
 | `IA_ADMIN_TOKEN` | Enables the admin endpoints. |
 | `IA_SEED` | Enables seeding. |
 | `IA_NO_OTF` | Skip on-the-fly visualization generation (tests). |
-| `IA_SIMCHECK`, `CHROME_PATH` | Sim check mode and Chrome binary. |
+| `IA_SIMCHECK`, `IA_SIMCHECK_MS`, `CHROME_PATH` | Sim check mode, its time limit in ms, and the Chrome binary. |
+| `DEMO_TEACHER_KEY`, `DEMO_TEACHER_PASSWORD` | Demo teacher credentials, applied on every boot. Random when unset. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional snapshot persistence for hosts with an ephemeral disk. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
 
@@ -190,6 +191,7 @@ Ops: `GET /healthz`, `GET /api/llm-log` and `GET /api/llm-stats` (header `x-admi
     npm test                      # test/all.js
     node test/t-collab-api.js     # collaboration API, needs a running server on :3450
     node test/t-collab-vote.js
+    node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 
 `test/all.js` runs the suites against a mock model server (`test/mock-or.js`) and headless Chrome. Chrome tests check desktop and 390px widths. Browser tests need `puppeteer-core` and a Chrome binary.
 

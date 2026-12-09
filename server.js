@@ -55,9 +55,9 @@ async function runGeneration(id, input) {
     await Promise.all(sims.map(async (b) => {
       try {
         if (aborted()) return;
-        const { html, model } = await buildSim(b, lesson);
+        const { html, model, verified, rounds, note } = await buildSim(b, lesson);
         if (aborted()) return;
-        db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, html, model);
+        db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model,verified,rounds,vnote) VALUES(?,?,?,?,?,?,?)').run(id, b.id, html, model, verified ? 1 : 0, rounds || 0, note || '');
         db.prepare('INSERT OR REPLACE INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,1,?,?,?)').run(id, b.id, html, 'Generated', Date.now());
       } catch (e) { console.error('[sim build failed]', id, b.id, e.message); }
       setP(`Built ${++done} of ${sims.length} simulations`);
@@ -380,8 +380,8 @@ const server = http.createServer(async (req, res) => {
     }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/sims$/))) {
       if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
-      const out = db.prepare('SELECT sim_id, html FROM sims WHERE aid=?').all(m[1]).map((x) => ({
-        sim_id: x.sim_id, title: JSON.parse(getA(m[1]).lesson).blocks.find((b) => b.id === x.sim_id)?.title,
+      const out = db.prepare('SELECT sim_id, html, verified, rounds, vnote FROM sims WHERE aid=?').all(m[1]).map((x) => ({
+        sim_id: x.sim_id, verified: x.verified, rounds: x.rounds, vnote: x.vnote, title: JSON.parse(getA(m[1]).lesson).blocks.find((b) => b.id === x.sim_id)?.title,
         versions: db.prepare('SELECT v, note, ts, (html = ?) AS published FROM sim_versions WHERE aid=? AND sim_id=? ORDER BY v').all(x.html, m[1], x.sim_id),
       }));
       return json(res, 200, out);
@@ -412,7 +412,7 @@ const server = http.createServer(async (req, res) => {
         const r = await editSim(base.html, b.instruction.trim(), JSON.parse(a.lesson));
         html = r.html; note = 'Asked: ' + b.instruction.trim().slice(0, 140); problems = r.problems;
       }
-      if (m[3] === 'save' && canCheck()) problems = await checkSim(wrapSim(html));
+      if (m[3] === 'save' && canCheck()) { try { problems = await checkSim(wrapSim(html)); } catch { problems = ['The check could not run right now, so this version was not tested.']; } }
       const v = nextV();
       db.prepare('INSERT INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,?,?,?,?)').run(m[1], m[2], v, html, note, Date.now());
       return json(res, 200, { v, problems });
