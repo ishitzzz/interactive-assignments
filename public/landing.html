@@ -1,18 +1,19 @@
 <!doctype html><html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,800;1,400;1,700&display=swap"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AssignLoop: homework that feels like a game</title><meta name="description" content="One link. Two students. Live graphs and questions that adapt to how they answer.">
 <style>
-:root{--bg:#0b1130;--bg2:#101943;--ink:#f3f5ff;--mut:#aab3dd;--amber:#ffb43a;--amber2:#ffcf7d;--card:#141d4e;--line:rgba(170,179,221,.16)}
+:root{--bg:#fff;--bg2:#f4f7fe;--ink:#21242c;--mut:#626569;--amber:#1865f2;--amber2:#0f4fc4;--card:#fff;--line:#dcdee0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:Lato,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.hd{position:sticky;top:0;z-index:20;background:rgba(11,17,48,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .hd .in{max-width:1120px;margin:auto;height:64px;padding:0 22px;display:flex;align-items:center;gap:28px}
 .wm{font-weight:800;font-size:20px;letter-spacing:-.5px;text-decoration:none}
 .wm b{color:var(--amber)}
 .hd nav{flex:1;display:flex;gap:22px}
 .hd nav a{color:var(--mut);text-decoration:none;font-size:14.5px;font-weight:500}
 .hd nav a:hover{color:var(--ink)}
-.btn{display:inline-block;background:var(--amber);color:#231600;font-weight:700;text-decoration:none;padding:11px 20px;border-radius:12px;font-size:15px;border:0;cursor:pointer}
+.btn{display:inline-block;background:var(--amber);color:#fff;font-weight:700;text-decoration:none;padding:11px 20px;border-radius:12px;font-size:15px;border:0;cursor:pointer}
 .btn:hover{background:var(--amber2)}
+.hd .btn.sm{padding:8px 15px}
 .ghostb{display:inline-block;border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:11px 20px;border-radius:12px;font-size:15px;font-weight:600}
 .ghostb:hover{border-color:var(--mut)}
 .hd .sm{padding:8px 15px;font-size:14px}
@@ -23,7 +24,7 @@ a{color:inherit}
 .hero h1 em{font-style:italic;color:var(--amber)}
 .hero p{font-size:17.5px;color:var(--mut);max-width:460px;line-height:1.55;margin-bottom:26px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
-.ph{border-radius:22px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.7);border:1px solid var(--line)}
+.ph{border-radius:22px;overflow:hidden;box-shadow:0 24px 60px -28px rgba(24,60,140,.35);border:1px solid var(--line)}
 .ph img{width:100%;height:auto;display:block}
 .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:26px}
 .strip .in{max-width:1120px;margin:auto;padding:20px 22px;display:flex;gap:34px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:14.5px}
@@ -33,15 +34,17 @@ a{color:inherit}
 .feat p{color:var(--mut);font-size:16px;line-height:1.6;max-width:440px}
 .feat ul{list-style:none;margin-top:18px}
 .feat li{padding:9px 0 9px 26px;position:relative;color:var(--ink);font-size:15px;border-bottom:1px solid var(--line)}
-.feat li:before{content:"";position:absolute;left:0;top:15px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--amber2),var(--amber))}
+.feat li:before{content:"";position:absolute;left:0;top:15px;width:14px;height:14px;border-radius:50%;background:var(--accbg,#e8f0fe);box-shadow:inset 0 0 0 4px #1865f2}
 .rev .txt{order:2}
-.band{margin:76px 0 0;background:linear-gradient(135deg,#1a2360,#3b2a7a 55%,#7a4a1d);border-radius:28px;padding:44px;display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:center}
+.band{margin:76px 0 0;background:linear-gradient(135deg,#1865f2,#0c3c9c);border-radius:28px;padding:44px;display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:center}
 .band h2{font-size:30px;letter-spacing:-1px;margin-bottom:10px}
-.band p{color:#e6ddff;font-size:15.5px;line-height:1.55}
+.band h2,.band p{color:#fff}
+.band p{color:#e3ecff;font-size:15.5px;line-height:1.55}
 .lbb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px 18px;font-size:14.5px}
 .lbb div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .lbb div:last-child{border:0}
-.lbb b{color:var(--amber2)}
+.lbb b{color:#fff}
+.lbb{color:#fff}
 .end{text-align:center;padding:84px 0 90px}
 .end h2{font-size:40px;letter-spacing:-1.5px;margin-bottom:14px}
 .end p{color:var(--mut);margin-bottom:26px;font-size:16.5px}
@@ -69,9 +72,9 @@ a{color:inherit}
 <main class="wrap">
 <section class="hero">
 <div class="txt">
-<div class="kick">Homework, reinvented</div>
+<div class="kick">For teachers and tutors</div>
 <h1>Assignments that <em>teach back.</em></h1>
-<p>Describe a topic. Get one link with live graphs, simulations and questions that adapt to each student. Two students share the link and learn side by side, and you watch them get it.</p>
+<p>Describe a topic. Get one link with live graphs, simulations and questions that adapt to each student. Two students share the link and learn side by side.</p>
 <div class="cta"><a class="btn" href="/signup">Make an assignment</a><a class="ghostb" href="/a/demo0001">Try the demo</a></div>
 </div>
 <div class="ph"><img src="/assets/land-group-table.jpg" alt="Two students working together on one laptop"></div>
@@ -114,18 +117,18 @@ a{color:inherit}
 <div><span>Rohan</span><b>stuck on Q2 - inverts the ratio</b></div>
 <div><span>Meera</span><b>hint shown, solved on retry</b></div>
 </div>
-<img src="/assets/land-teacher-dashboard.jpg" alt="A teacher checking the class dashboard on her laptop" style="width:100%;border-radius:18px;margin-top:28px;display:block">
+<img src="/assets/land-dashboard-ui.jpg" alt="The AssignLoop teacher dashboard listing assignments with results, edit and copy link buttons" style="width:100%;height:auto;border-radius:14px;margin-top:28px;display:block;grid-column:1/-1;border:1px solid rgba(255,255,255,.3)">
 </section>
 
 <section class="end">
 <h2>Ready when your next class is.</h2>
 <p>Free for teachers and students. No card needed.</p>
-<div class="cta" style="justify-content:center"><a class="btn" href="/signup">Sign up free</a><a class="ghostb" href="/alt">See the painted-classic page</a></div>
+<div class="cta" style="justify-content:center"><a class="btn" href="/signup">Sign up free</a><a class="ghostb" href="/alt">See another look</a></div>
 </section>
 </main>
 
 <footer class="ft"><div class="in">
 <span>AssignLoop</span>
-<span><a href="/gallery" style="text-decoration:none">Explore assignments</a> &nbsp;·&nbsp; <a href="/alt" style="text-decoration:none">Painted-classic page</a></span>
+<span><a href="/gallery" style="text-decoration:none">Explore assignments</a> &nbsp;·&nbsp; <a href="/alt" style="text-decoration:none">Another look</a></span>
 </div></footer>
 </body></html>
