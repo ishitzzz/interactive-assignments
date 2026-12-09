@@ -202,7 +202,7 @@ const server = http.createServer(async (req, res) => {
     if ((m = p.match(/^\/api\/sim\/(\w+)\/(\w+)$/))) {
       const s = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]);
       if (!s) { res.writeHead(404); return res.end('no sim'); }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:" });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:" });
       return res.end(wrapSim(s.html));
     }
     if (req.method === 'POST' && p === '/api/event') {
@@ -335,7 +335,7 @@ const server = http.createServer(async (req, res) => {
     let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/ed\/\w+$/) ? 'ed.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.slice(1));
     const fp = normalize(join(PUB, file));
     if (!fp.startsWith(PUB) || !existsSync(fp)) { if (p.length > 1 && p.endsWith('/') && !p.startsWith('/api/')) { res.writeHead(301, { Location: p.replace(/\/+$/, '') + (u.search || '') }); return res.end(); } res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(readFileSync(join(PUB, '404.html'))); }
-    res.writeHead(200, { 'Content-Type': MIME[extname(fp)] || 'application/octet-stream' });
+    res.writeHead(200, { 'Content-Type': MIME[extname(fp)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(readFileSync(fp));
   } catch (e) {
     console.error(e);

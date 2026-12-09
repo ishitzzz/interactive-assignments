@@ -100,6 +100,7 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
 function enter(){
   history.replaceState(null,'','/a/'+AID+'?r='+RID);
   $('gate').style.display='none'; $('room').style.display='block'; $('app').classList.add('on');
+  window.scrollTo(0,0);
   if(WATCH){document.body.classList.add('watch'); $('inv').style.display='none';}
   $('me').innerHTML=WATCH?`<span class="chip on" style="color:#1f2433"><i></i>Watching live (read only)</span>`:`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span> <a href="#" id="nyou" style="color:#c4cbd8;font-size:13px">Not you? Switch name</a>`;
   if($('nyou')) $('nyou').onclick=e=>{e.preventDefault(); localStorage.removeItem('ia-name'); localStorage.removeItem('ia-room-'+AID); location.href='/a/'+AID+(qs.get('r')?'?r='+encodeURIComponent(qs.get('r')):'');};
@@ -181,7 +182,7 @@ function render(){
   let fin=$('fin');
   if(S.idx>=total){ if(!fin){fin=document.createElement('section');fin.id='fin';fin.className='card';const qq=S.blocks.filter(x=>x.type==='question'&&!x.extra); const per=S.concepts.map(c=>{ const l=qq.filter(x=>x.concept===c.id); const ok=l.filter(x=>{const A=S.answers[x.bid]; return A&&A.tries&&A.tries[0]&&A.tries[0].correct;}).length; return {n:c.name,ok,t:l.length}; }).filter(r=>r.t); const tot=per.reduce((x,r)=>x+r.t,0), good=per.reduce((x,r)=>x+r.ok,0); const praise=!tot?'Nice work finishing.':good===tot?'Perfect, every answer right on the first try.':good/tot>=0.6?'Strong work. You got most of them on the first try.':'You stuck with it and finished. The topics below show where another look will help.'; fin.innerHTML=`<h2 style="margin-top:0">Finished.</h2><p><b>${esc(praise)}</b></p>${per.length?`<div class="sans" style="margin:8px 0">${per.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(r.n)}</span><b>${r.ok} of ${r.t} first try</b></div>`).join('')}</div>`:''}<p class="mute">Your teacher can see how each of you did.</p><p><a class="btn" href="/a/${AID}" onclick="localStorage.removeItem('ia-room-${AID}')">Try it again</a>${!S.ch&&!WATCH?' <button type="button" class="ghost" id="finrc">Race a friend on this lesson</button>':''}</p>`; const rc=fin.querySelector('#finrc'); if(rc) rc.onclick=()=>startQuiz(); flow.append(fin); fin.scrollIntoView({behavior:'smooth'});} }
   else if(fin) fin.remove();
-  if(S.idx!==shownIdx){shownIdx=S.idx; const cur=els.get(S.blocks[S.idx]?.bid); if(cur) setTimeout(()=>cur.el.scrollIntoView({behavior:'smooth',block:'start'}),50);}
+  if(S.idx!==shownIdx){ const first=shownIdx===-1; shownIdx=S.idx; const cur=els.get(S.blocks[S.idx]?.bid); if(cur&&!(first&&S.idx===0)) setTimeout(()=>cur.el.scrollIntoView({behavior:'smooth',block:'start'}),50);}
   renderQuiz();
 }
 
