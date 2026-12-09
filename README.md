@@ -194,6 +194,10 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
 
+## Prompt versions and the eval report
+
+`lib/prompts.js` holds one version string per prompt (`PV`). Bump it when you edit a prompt. Each model call logs its `pv`, and each lesson stores `lesson.pv`, so quality can be compared across prompt and model changes. `node tools/eval.mjs [path/to/ia.sqlite]` reads the stored lessons and prints, per model and prompt version: structural checks passed (the golden checks), how often the answer-key checker agreed, was disputed or approved by a teacher, and how many sims passed the automatic check. It needs no API key. Model lists are still the constants in `lib/llm.js`; `IA_MODELS` overrides the default list. Not built: a judge-based eval of answer quality and a CI job.
+
 ## Logs and alerts
 
 All logs are one JSON line each (`ts`, `level`, `msg`); set `IA_TEXT_LOGS=1` for plain text. Requests that return 5xx or take over 3 s are logged with path, status and ms. `IA_ALERT_URL` (optional, a Slack or Discord style webhook) gets a message when saving to Redis has failed 3, 6, 9... times, at most one per 30 minutes. `/healthz` shows the same state for an external uptime monitor.
@@ -217,6 +221,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-log.mjs           # JSON log lines and the alert webhook (rate limited)
     BASE=http://localhost:3450 node test/t-keys.mjs  # answer-key flags, approve and switch, API auth
+    node test/t-pv.mjs            # prompt version reaches the call log
     node test/t-jobs.mjs          # jobs list and retry auth, retry with nothing failed
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 

@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+process.env.OPENROUTER_API_KEY = 'x';
+globalThis.fetch = async () => ({ status: 200, json: async () => ({ choices: [{ message: { content: '{"answers":[]}' } }] }) });
+const { chat, llmLog } = await import('../lib/llm.js');
+const { PV } = await import('../lib/prompts.js');
+await chat([{ role: 'user', content: 'hi' }], { models: ['m1'], pv: PV.keys });
+assert.equal(llmLog.at(-1).pv, 'keys-1'); assert.equal(llmLog.at(-1).model, 'm1');
+await chat([{ role: 'user', content: 'hi' }], { models: ['m1'] });
+assert.equal(llmLog.at(-1).pv, '');
+console.log('pv ok');
