@@ -18,9 +18,20 @@ body{margin:0;background:#fff;font-family:Lato,system-ui,sans-serif;color:#21242
 </style>
 <script>
 const su=location.pathname==='/signup'; const $=id=>document.getElementById(id);
-$('h').textContent=su?'Create your teacher account':'Log in'; $('go').textContent=su?'Sign up':'Log in'; const chk=()=>{ $('go').disabled=!($('em').value.includes('@')&&$('pw').value.length>=8&&(!su||$('nm').value.trim())); }; ['nm','em','pw'].forEach(i=>$(i).addEventListener('input',chk)); $('nmw').style.display=su?'block':'none';
+$('h').textContent=su?'Create your teacher account':'Log in'; $('go').textContent=su?'Sign up':'Log in'; $('go').disabled=false; $('pw').setAttribute('autocomplete',su?'new-password':'current-password'); if(su) $('pw').insertAdjacentHTML('afterend','<div class="hint" style="font-size:13px;color:#626569;margin-top:4px">At least 8 characters.</div>'); ['nm','em','pw'].forEach(i=>$(i).addEventListener('input',()=>{$('er').textContent='';})); $('nmw').style.display=su?'block':'none';
 $('alt').innerHTML=su?'Already have an account? <a href="/login">Log in</a>':'New here? <a href="/signup">Create an account</a>';
 $('f').onsubmit=async e=>{e.preventDefault();$('er').textContent='';
- const r=await fetch(su?'/api/signup':'/api/login',{method:'POST',body:JSON.stringify({name:$('nm').value,email:$('em').value,password:$('pw').value})});
- const j=await r.json(); if(!r.ok){$('er').textContent=j.error;return;} location.href='/dashboard';};
+ const bad=m=>{$('er').textContent=m;};
+ if(su&&!$('nm').value.trim()) return bad('Enter your name.');
+ if(!$('em').value.includes('@')) return bad('Enter a valid email address.');
+ if(su&&$('pw').value.length<8) return bad('Password must be at least 8 characters.');
+ if(!$('pw').value) return bad('Enter your password.');
+ const go=$('go'), lab=go.textContent; go.disabled=true; go.textContent=su?'Creating account...':'Logging in...';
+ try{
+  const r=await fetch(su?'/api/signup':'/api/login',{method:'POST',body:JSON.stringify({name:$('nm').value,email:$('em').value,password:$('pw').value})});
+  let j={}; try{ j=await r.json(); }catch(x){}
+  if(!r.ok){ bad(j.error||(r.status===429?'Too many tries from this network. Wait a few minutes and try again.':'Something went wrong ('+r.status+'). Try again.')); go.disabled=false; go.textContent=lab; return; }
+  location.href='/dashboard';
+ }catch(x){ bad('Cannot reach the server. Check your connection and try again.'); go.disabled=false; go.textContent=lab; }
+};
 </script></body></html>
