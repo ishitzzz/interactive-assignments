@@ -34,7 +34,9 @@ const CQ=new URLSearchParams(location.search).get('c'); let chInfo=null, clockOf
 let pcShown='',pcDismiss=new Set();
 const FRESH=!!qs.get('fresh');
 let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||(FRESH?(localStorage.removeItem('ia-room-'+AID),null):localStorage.getItem('ia-room-'+AID)), S=null, board, es;
-const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...(WATCH?{key:KEYQ}:{}),...b}),keepalive:true});
+const TK=()=>{try{return WATCH?'':(localStorage.getItem('ia-tok-'+RID+'-'+me)||'')}catch(e){return ''}};
+const saveTok=d=>{try{if(d&&d.tok&&!WATCH)localStorage.setItem('ia-tok-'+RID+'-'+me,d.tok)}catch(e){}};
+const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',headers:{'x-ia-token':TK()},body:JSON.stringify({name:me,...(WATCH?{key:KEYQ}:{}),...b}),keepalive:true});
 const act=b=>WATCH?Promise.resolve({}):post('act',b);
 const note=t=>{ const d=document.createElement('div'); d.className='sans'; d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2400); };
 const ev=(type,block,data)=>fetch('/api/event',{method:'POST',body:JSON.stringify({aid:AID,student:me,type,block,data:{...data,room:RID}}),keepalive:true});
@@ -131,9 +133,9 @@ function connect(){
   const fl=$('flow'); if(fl&&!fl.children.length){ fl.innerHTML='<div class="skl"></div><div class="skl s2"></div><div class="skl s3"></div>'; }
   let got=false; const bad=()=>{ if(got) return; const f=$('flow'); if(f) f.innerHTML='<section class="card sans"><b>Can\'t load the lesson.</b><p class="mute">The connection to the server failed.</p><button class="pri" id="rty">Retry</button></section>'; $('rty')&&($('rty').onclick=()=>{ try{es.close()}catch(e){} connect(); }); };
   setTimeout(bad,10000);
-  es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}${WATCH?'&watch=1&key='+encodeURIComponent(KEYQ):''}`);
+  es=new EventSource(`/api/room/${RID}/stream?name=${encodeURIComponent(me)}&tok=${encodeURIComponent(TK())}${WATCH?'&watch=1&key='+encodeURIComponent(KEYQ):''}`);
   const apply=d=>{ got=true; $('side').hidden=false; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=d; if(S.ch) clockOff=S.ch.now-Date.now(); render(); };
-  const pollState=async()=>{ if(es&&es.readyState===1) return; try{ const r=await fetch('/api/room/'+RID+'/state?name='+encodeURIComponent(me)+(WATCH?'&watch=1':'&join=1')); if(r.ok) apply(await r.json()); }catch(e){} };
+  const pollState=async()=>{ if(es&&es.readyState===1) return; try{ const r=await fetch('/api/room/'+RID+'/state?name='+encodeURIComponent(me)+'&tok='+encodeURIComponent(TK())+(WATCH?'&watch=1':'&join=1')); if(r.ok){ const d=await r.json(); saveTok(d); apply(d); if(d.tok&&!WATCH){ try{es.close()}catch(e){} setTimeout(connect,0); } } }catch(e){} };
   pollState(); clearInterval(window._pt); window._pt=setInterval(pollState,3000);
   es.onerror=()=>setTimeout(bad,2500);
   es.addEventListener('state',e=>{got=true; $('side').hidden=false; if(fl&&fl.querySelector('.skl,#rty')) fl.innerHTML=''; S=JSON.parse(e.data); if(S.ch) clockOff=S.ch.now-Date.now(); render();});

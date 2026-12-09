@@ -10,7 +10,7 @@ const SHIM="<script>window.report=function(){};<\/script>";
 let sims=[],cur=null,viewV=null;
 async function load(keepV){
   const r=await fetch(`/api/assignments/${AID}/sims?key=${encodeURIComponent(KEY||"")}`);
-  if(!r.ok){$('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
+  if(!r.ok){$('m').innerHTML='<div class="card sans"><b>This teacher link is not valid.</b><p class="mute">Log in as the teacher who made this assignment, or ask them for a new link.</p><p><a class="btn" href="/login">Log in</a></p></div>';return;}
   sims=await r.json(); cur=cur||sims[0]?.sim_id; render(keepV);
 }
 const STAGE={sims:'Simulations',bank:'Extra practice questions',keys:'Answer check',resources:'Resources'};

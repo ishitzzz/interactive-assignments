@@ -13,6 +13,7 @@ import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { clientIp, overLimit } from './lib/limits.js';
 import { summarize } from './lib/results.js';
+import * as tokens from './lib/token.js';
 import { migrate, SCHEMA_V } from './lib/migrate.js';
 import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
@@ -304,7 +305,9 @@ const server = http.createServer(async (req, res) => {
     if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc|challenge|ice|cev)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
       const name = cleanStudent(u.searchParams.get('name'));
-      if (m[2] === 'state') { if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1' && !joinRoom(st, name)) return json(res, 403, { error: 'You are not part of this group room.' }); let v; try { v = viewOf(st); } catch (e) { console.error('[room] view failed for', m[1], e.message); return json(res, 404, { error: 'no such room' }); } return json(res, 200, v); }
+      const tok = String(u.searchParams.get('tok') || req.headers['x-ia-token'] || '');
+      if (name && !u.searchParams.get('watch') && (m[2] === 'state' || m[2] === 'stream')) { const g = tokens.gate(st, name, tok); if (g) return json(res, g.status, { error: g.error }); }
+      if (m[2] === 'state') { if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1' && !joinRoom(st, name)) return json(res, 403, { error: 'You are not part of this group room.' }); let v; try { v = viewOf(st); } catch (e) { console.error('[room] view failed for', m[1], e.message); return json(res, 404, { error: 'no such room' }); } if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1') { const t = tokens.issue(st, name); if (t) v = { ...v, tok: t }; } return json(res, 200, v); }
       if (m[2] === 'stream') {
         const watch = u.searchParams.get('watch');
         if (watch && !authA(req, st.aid, u.searchParams.get('key'))) return json(res, 403, { error: 'only the teacher can watch' });
@@ -324,6 +327,7 @@ const server = http.createServer(async (req, res) => {
       const isT = (m[2] === 'chat' || m[2] === 'rtc') && b.key && authA(req, st.aid, String(b.key));
       if (isT) who = 'Teacher';
       if (!who || (!isT && !st.members[who])) return json(res, 403, { error: 'not in this room' });
+      if (!isT) { const g = tokens.gate(st, who, tok); if (g) return json(res, g.status, { error: g.error }); }
       if (st.group && !isT && (!getCollab(st.aid).enabled || st.group.removed?.[who] || (!canEnter(st, who) && !st.members[who]))) return json(res, 403, { error: 'not in this group' });
       if (m[2] === 'ice') return json(res, 200, { iceServers: await iceServers() });
       if (m[2] === 'cev') {
@@ -546,7 +550,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/healthz') {
       let dbOk = true; try { db.prepare('SELECT 1').get(); } catch { dbOk = false; }
       res.writeHead(dbOk ? 200 : 503, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ ok: dbOk, warming, uptimeSec: Math.round(process.uptime()), persist: persist.status() }));
+      return res.end(JSON.stringify({ ok: dbOk, warming, uptimeSec: Math.round(process.uptime()), persist: persist.status(), tokens: { ...tokens.stats, enforcing: tokens.enforcing() } }));
     }
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     const adminOk = () => process.env.IA_ADMIN_TOKEN && req.headers['x-admin'] === process.env.IA_ADMIN_TOKEN;

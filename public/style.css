@@ -163,7 +163,7 @@ textarea{field-sizing:content;min-height:3em;max-height:60vh;resize:vertical}
 .drop{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px;padding:18px;border:2px dashed #cfd3e6;border-radius:14px;color:var(--ink2);cursor:pointer;text-align:center}.drop:hover{border-color:var(--acc);background:var(--accbg)}
 .more{margin:12px 0 4px}.more summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--ink2)}
 [hidden]{display:none!important}
-@media(max-width:520px){.nav{gap:10px}.nav a{white-space:nowrap;font-size:14px}.nav .btn.sm{padding:8px 12px}}
+@media(max-width:520px){.nav{gap:8px;padding:14px 14px}.nav a{white-space:nowrap;font-size:14px}.nav .btn.sm{padding:8px 12px}}
 .vz-mb,.vz-chip{color:var(--ink);min-height:44px;font-size:15px}
 .vz-mb.sel,.vz-chip.sel{color:var(--ink)}
 .vz-mb.ok,.vz-chip.ok{color:#0b6b43}

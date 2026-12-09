@@ -196,6 +196,10 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 
 Design decisions and known limits are in `docs/adr/`. Room ids are 16 hex characters (older 6 character ids still work).
 
+## Student tokens
+
+The first time a name joins a room (`GET /api/room/:id/state?join=1`), the server returns an HMAC token for that room and name (secret from `IA_TOKEN_SECRET`, or a random one kept in the `meta` table). The page stores it in localStorage and sends it as the `x-ia-token` header (POST) or `tok` query parameter (stream, state). Today a missing or wrong token is only counted (`/healthz` shows `tokens.ok`, `bad`, `issued`); nothing is refused. Set `IA_TOKEN_ENFORCE=1` to refuse a name that was already issued a token when the token is missing. Names that joined before the token existed are not affected. Known cost of enforcing: a student who clears browser storage or switches device cannot rejoin under the same name in that room. Graph and game scores are still sent by the browser; scores that arrive less than 2 seconds after the same student's previous action are logged with `too_fast` and not changed.
+
 ## Schema version and dashboard stats
 
 Lessons carry `schema_v`. `lib/migrate.js` runs numbered migrations at boot (after restore, before serving) and records the version in the `meta` table; migration 1 backfills `schema_v`, `concepts` and `bank` on older lessons. Add a new object to `MIGRATIONS` for each shape change. The dashboard's student and completed counts are cached in memory per assignment and recomputed only when its event count, last event id or lesson size changes (measured locally with 100,000 events on one assignment: 823 ms cold, 8 to 10 ms after). This is a cache, not a stored rollup table; the results page still computes from all events.
@@ -227,6 +231,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-log.mjs           # JSON log lines and the alert webhook (rate limited)
     BASE=http://localhost:3450 node test/t-keys.mjs  # answer-key flags, approve and switch, API auth
+    node test/t-token.mjs         # token issued once, warn-only mode lets a missing token through, /healthz counters
     node test/t-migrate.mjs       # numbered migrations and idempotence
     node test/t-pv.mjs            # prompt version reaches the call log
     node test/t-jobs.mjs          # jobs list and retry auth, retry with nothing failed

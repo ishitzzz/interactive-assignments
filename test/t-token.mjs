@@ -1,0 +1,13 @@
+import assert from 'node:assert';
+const B = process.env.BASE || 'http://localhost:3450';
+const sd = await (await fetch(B + '/api/dev/seed', { method: 'POST' })).json();
+const j = (r) => r.json();
+const room = (await j(await fetch(B + `/api/assignments/${sd.id}/room`, { method: 'POST', body: JSON.stringify({ name: 'Tokia' }) }))).room;
+let r = await fetch(B + `/api/room/${room}/state?name=Tokia&join=1`); let d = await j(r); assert(d.tok && d.tok.length === 32, 'token issued on first join');
+const tok = d.tok;
+r = await fetch(B + `/api/room/${room}/state?name=Tokia&join=1&tok=${tok}`); d = await j(r); assert.equal(d.tok, undefined, 'not issued twice');
+r = await fetch(B + `/api/room/${room}/state?name=Tokia&join=1`); assert.equal(r.status, 200, 'warn only: missing token still allowed');
+r = await fetch(B + `/api/room/${room}/act`, { method: 'POST', headers: { 'x-ia-token': tok }, body: JSON.stringify({ name: 'Tokia', type: 'noop' }) }); assert(r.status !== 403, 'act with token not blocked');
+const h = await j(await fetch(B + '/healthz')); assert(h.tokens && h.tokens.issued >= 1 && h.tokens.bad >= 1, JSON.stringify(h.tokens));
+assert.equal(h.tokens.enforcing, false);
+console.log('token ok', JSON.stringify(h.tokens));

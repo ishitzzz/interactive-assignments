@@ -13,7 +13,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',not_reached:'-'};
 async function load(){
   const r=await fetch(`/api/assignments/${AID}/results?key=${encodeURIComponent(KEY||"")}`);
-  if(!r.ok){document.getElementById('m').innerHTML='<p class="sans">Wrong or missing key.</p>';return;}
+  if(!r.ok){document.getElementById('m').innerHTML='<div class="card sans"><b>This teacher link is not valid.</b><p class="mute">Log in as the teacher who made this assignment, or ask them for a new link.</p><p><a class="btn" href="/login">Log in</a></p></div>';return;}
   const d=await r.json(); const qs=d.questions;
   let h=`<p class="sans mute" style="margin:0">Results</p><h1>${esc(d.title)}</h1>
   <p class="sans"><b>${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b>${d.completed}</b> finished. Student link: <a href="/a/${AID}">/a/${AID}</a> | <a href="/ed/${AID}?key=${encodeURIComponent(KEY||"")}">Edit assignment</a> | <a href="/g/${AID}?key=${encodeURIComponent(KEY||"")}">Groups</a> | <a href="/e/${AID}?key=${encodeURIComponent(KEY||"")}">Edit simulation and resources</a></p>`;
