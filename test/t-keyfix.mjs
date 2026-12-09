@@ -1,0 +1,10 @@
+import { fixAnswerKey } from '../lib/keyfix.js';
+let f = 0; const ck = (n, c) => { if (!c) f++; console.log(c ? 'ok' : 'FAIL', n); };
+const mk = () => ({ explanation: 'Using R = V/I = 6 V / 0.5 A = 12 Ω.', options: [{ text: '0.083 Ω', remedial: { body: 'a' } }, { text: '3 Ω', correct: true }, { text: '12 Ω', remedial: { body: 'b' } }, { text: '5.5 Ω', remedial: { body: 'c' } }] });
+let q = mk(); const r = fixAnswerKey(q);
+ck('moves key to 12', r && q.options[2].correct === true && !q.options[1].correct);
+ck('old key gets remedial', !!q.options[1].remedial.body);
+ck('correct key untouched', fixAnswerKey({ explanation: '4 x 4 = 16 Ω.', options: [{ text: '16 Ω', correct: true }, { text: '8 Ω' }] }) === null);
+ck('text answers skipped', fixAnswerKey({ explanation: 'Silver conducts.', options: [{ text: 'A', correct: true }, { text: 'B' }] }) === null);
+ck('no match reports error', !!fixAnswerKey({ explanation: 'x = 7.', options: [{ text: '1', correct: true }, { text: '2' }] })?.error);
+process.exit(f ? 1 : 0);
