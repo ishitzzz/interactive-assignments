@@ -9,9 +9,10 @@ import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { summarize } from './lib/results.js';
-import { makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
+import { attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { signup, login, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
 const cleanName = (v) => String(v || '').replace(/<[^>]*>?/g, '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+const cleanStudent = (v) => { const n = cleanName(v); return n.toLowerCase() === 'teacher' ? '' : n; };
 
 const PORT = Number(process.env.PORT || 3000);
 const PUB = new URL('./public/', import.meta.url).pathname;
@@ -111,16 +112,16 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { id, teacher_key: key });
     }
     if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/room$/))) {
-      const b = await body(req); const name = cleanName(b.name);
+      const b = await body(req); const name = cleanStudent(b.name);
       if (!name || !getA(m[1]) || getA(m[1]).status !== 'ready') return json(res, 400, { error: 'name required / assignment not ready' });
       let ch = null; if (b.c) { const c = getChallenge(String(b.c)); if (!c || c.aid !== m[1]) return json(res, 400, { error: 'bad challenge' }); ch = { code: c.code, minutes: c.minutes }; }
       const st = createRoom(m[1], ch); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
       return json(res, 200, { room: st.id });
     }
     if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); return json(res, 200, r ? { id: r.id, key: r.key, email: r.email, password: r.password } : { error: 'no fixture' }); }
-    if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc)$/))) {
+    if ((m = p.match(/^\/api\/room\/(\w+)\/(state|stream|act|cursor|chat|rtc|challenge)$/))) {
       const st = getRoom(m[1]); if (!st) return json(res, 404, { error: 'no such room' });
-      const name = cleanName(u.searchParams.get('name'));
+      const name = cleanStudent(u.searchParams.get('name'));
       if (m[2] === 'state') { if (name && !u.searchParams.get('watch')) joinRoom(st, name); return json(res, 200, viewOf(st)); }
       if (m[2] === 'stream') {
         const watch = u.searchParams.get('watch');
@@ -154,6 +155,13 @@ const server = http.createServer(async (req, res) => {
         if (!isT && !(b.helper)) { helperHuman(st); if (looksStuck(text)) setTimeout(() => helperStep(st, 'chat', log).catch(() => {}), 2500); }
         return json(res, 200, { ok: true });
       }
+      if (m[2] === 'challenge') {
+        if (isT) return json(res, 403, { error: 'students only' });
+        const c = getChallenge(String(b.code || '')); if (!c || c.aid !== st.aid) return json(res, 400, { error: 'bad challenge' });
+        if (st.ch) return json(res, 400, { error: 'challenge already running' });
+        attachChallenge(st, c.code, c.minutes);
+        return json(res, 200, { ok: true });
+      }
       const r = roomAct(st, who, b, (type, block, data) => log(st.aid, who, type, block, data));
       return json(res, r.error ? 400 : 200, r);
     }
@@ -164,6 +172,7 @@ const server = http.createServer(async (req, res) => {
     if ((m = p.match(/^\/api\/challenge\/(\w+)$/))) { const lb = leaderboard(m[1]); if (!lb) return json(res, 404, { error: 'no such challenge' }); const a = getA(lb.aid); return json(res, 200, { ...lb, title: a?.topic || '' }); }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/status$/))) {
       const r = getA(m[1]); if (!r) return json(res, 404, { error: 'not found' });
+      if (r.status === 'generating' && Date.now() - Number(r.created_at || 0) > 8 * 60000) { db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run('We could not build this one right now. Please try again in a minute.', m[1]); return json(res, 200, { status: 'failed', progress: r.progress, error: 'We could not build this one right now. Please try again in a minute.' }); }
       return json(res, 200, { status: r.status, progress: r.progress, error: r.error });
     }
     if ((m = p.match(/^\/api\/assignments\/(\w+)$/)) && req.method === 'GET') {
@@ -311,4 +320,5 @@ try { if (await persist.restore()) console.log('[persist] restored snapshot'); }
 persist.start();
 if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
 startHelperWatch(log);
+try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while this was being built. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
 server.listen(PORT, () => console.log('interactive-assignments on', PORT));
