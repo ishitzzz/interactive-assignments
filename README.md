@@ -106,6 +106,8 @@ After the lesson, `runStages` runs four steps (`sims`, `bank`, `keys`, `resource
 
 Teachers are limited to two builds at a time and twelve per hour. A build stuck for more than eight minutes is marked failed.
 
+- Answer key check: `lib/keyfix.js` moves the correct flag when the explanation's final number matches exactly one other option, and rejects the question if it matches none. Boot migration v2 applies it to stored lessons. Wikipedia links are kept only when the title shares a topic word.
+
 ## Simulations and the viz library
 
 Two kinds of interactive block:
@@ -142,6 +144,7 @@ Per concept per student, mastery starts at 0.45 and moves with each answer (firs
 
 - Results (`/t`): per-concept understanding, pairs versus solo, stuck points, common wrong ideas ranked, resources opened, per-student drill-down, attempts with replay. Anonymous visitors only ever see aggregate stats.
 - Block editor (`/ed`): every block has quick changes (easier, harder, different example, add a hint, fix wording), a free prompt, and "mark a weak spot" which draws a box on the preview. Changes go live for new students at once. A student already in the lesson keeps their progress and sees the edit on reload.
+- Results mark a main question "skipped (already mastered)" when nobody saw it, show a bonus question that replaced it, and list bonus questions separately.
 - Roster: `student-delete` removes a student's events and drops them from rooms.
 
 ## Group collaboration (spike)
