@@ -194,6 +194,8 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
 
+Design decisions and known limits are in `docs/adr/`. Room ids are 16 hex characters (older 6 character ids still work).
+
 ## Schema version and dashboard stats
 
 Lessons carry `schema_v`. `lib/migrate.js` runs numbered migrations at boot (after restore, before serving) and records the version in the `meta` table; migration 1 backfills `schema_v`, `concepts` and `bank` on older lessons. Add a new object to `MIGRATIONS` for each shape change. The dashboard's student and completed counts are cached in memory per assignment and recomputed only when its event count, last event id or lesson size changes (measured locally with 100,000 events on one assignment: 823 ms cold, 8 to 10 ms after). This is a cache, not a stored rollup table; the results page still computes from all events.
