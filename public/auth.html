@@ -18,7 +18,7 @@ body{margin:0;background:#fff;font-family:Lato,system-ui,sans-serif;color:#21242
 </style>
 <script>
 const su=location.pathname==='/signup'; const $=id=>document.getElementById(id);
-$('h').textContent=su?'Create your teacher account':'Log in now!'; $('go').textContent=su?'Sign up':'Log in'; const chk=()=>{ $('go').disabled=!($('em').value.includes('@')&&$('pw').value.length>=8&&(!su||$('nm').value.trim())); }; ['nm','em','pw'].forEach(i=>$(i).addEventListener('input',chk)); $('nmw').style.display=su?'block':'none';
+$('h').textContent=su?'Create your teacher account':'Log in'; $('go').textContent=su?'Sign up':'Log in'; const chk=()=>{ $('go').disabled=!($('em').value.includes('@')&&$('pw').value.length>=8&&(!su||$('nm').value.trim())); }; ['nm','em','pw'].forEach(i=>$(i).addEventListener('input',chk)); $('nmw').style.display=su?'block':'none';
 $('alt').innerHTML=su?'Already have an account? <a href="/login">Log in</a>':'New here? <a href="/signup">Create an account</a>';
 $('f').onsubmit=async e=>{e.preventDefault();$('er').textContent='';
  const r=await fetch(su?'/api/signup':'/api/login',{method:'POST',body:JSON.stringify({name:$('nm').value,email:$('em').value,password:$('pw').value})});

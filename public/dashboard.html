@@ -11,6 +11,7 @@ const closeMenu=()=>{ if(menu){ menu.remove(); menu=null; } };
 document.addEventListener('click',closeMenu);
 const act=async(id,what,body)=>{ const r=await fetch(`/api/assignments/${id}/${what}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); return r.ok; };
 const load=async()=>{
+ l.innerHTML='<p class="mute">Loading...</p>';
  const r=await fetch('/api/my/assignments'+(arch?'?archived=1':''));
  if(r.status===401){location.href='/login';return;}
  const a=await r.json();
