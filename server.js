@@ -264,7 +264,8 @@ const server = http.createServer(async (req, res) => {
         races.push({ kind: 'pair', minutes: qz.minutes, rows });
       }
       const out = summarize(JSON.parse(r.lesson), ev);
-      const have = new Set(db.prepare('SELECT id FROM rooms WHERE aid=?').all(m[1]).map((x) => x.id));
+      const have = new Set();
+      for (const x of db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1])) { try { JSON.parse(x.state); have.add(x.id); } catch {} }
       for (const x of out.rooms) x.replay = have.has(x.room);
       return json(res, 200, { ...out, topic: r.topic, level: r.level, sims, races });
     }
