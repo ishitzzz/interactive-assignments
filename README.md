@@ -194,6 +194,10 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
 
+## Schema version and dashboard stats
+
+Lessons carry `schema_v`. `lib/migrate.js` runs numbered migrations at boot (after restore, before serving) and records the version in the `meta` table; migration 1 backfills `schema_v`, `concepts` and `bank` on older lessons. Add a new object to `MIGRATIONS` for each shape change. The dashboard's student and completed counts are cached in memory per assignment and recomputed only when its event count, last event id or lesson size changes (measured locally with 100,000 events on one assignment: 823 ms cold, 8 to 10 ms after). This is a cache, not a stored rollup table; the results page still computes from all events.
+
 ## Prompt versions and the eval report
 
 `lib/prompts.js` holds one version string per prompt (`PV`). Bump it when you edit a prompt. Each model call logs its `pv`, and each lesson stores `lesson.pv`, so quality can be compared across prompt and model changes. `node tools/eval.mjs [path/to/ia.sqlite]` reads the stored lessons and prints, per model and prompt version: structural checks passed (the golden checks), how often the answer-key checker agreed, was disputed or approved by a teacher, and how many sims passed the automatic check. It needs no API key. Model lists are still the constants in `lib/llm.js`; `IA_MODELS` overrides the default list. Not built: a judge-based eval of answer quality and a CI job.
@@ -221,6 +225,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-log.mjs           # JSON log lines and the alert webhook (rate limited)
     BASE=http://localhost:3450 node test/t-keys.mjs  # answer-key flags, approve and switch, API auth
+    node test/t-migrate.mjs       # numbered migrations and idempotence
     node test/t-pv.mjs            # prompt version reaches the call log
     node test/t-jobs.mjs          # jobs list and retry auth, retry with nothing failed
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running

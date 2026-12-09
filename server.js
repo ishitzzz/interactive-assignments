@@ -13,6 +13,7 @@ import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
 import { clientIp, overLimit } from './lib/limits.js';
 import { summarize } from './lib/results.js';
+import { migrate, SCHEMA_V } from './lib/migrate.js';
 import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
@@ -107,6 +108,18 @@ async function runStages(id, lesson, input, which) {
   db.prepare("UPDATE assignments SET progress=? WHERE id=?").run(bad ? 'Ready, but some steps failed' : 'Ready', id);
 }
 
+const statsCache = new Map();
+function statsFor(r) {
+  const f = db.prepare('SELECT count(*) n, coalesce(max(id),0) m FROM events WHERE aid=?').get(r.id);
+  const key = `${f.n}:${f.m}:${r.lesson.length}`;
+  const hit = statsCache.get(r.id);
+  if (hit && hit.key === key) return hit.st;
+  const sm = summarize(JSON.parse(r.lesson), db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(r.id));
+  const st = { n: sm.total_students, c: sm.completed };
+  statsCache.set(r.id, { key, st });
+  return st;
+}
+
 const runningJobs = new Set();
 async function runGeneration(id, input) {
   const setP = (p) => db.prepare('UPDATE assignments SET progress=? WHERE id=?').run(p, id);
@@ -178,7 +191,7 @@ const server = http.createServer(async (req, res) => {
       const arch = u.searchParams.get('archived') === '1' ? 1 : 0;
       const rows = db.prepare("SELECT id,topic,level,board,status,created_at,lesson,archived FROM assignments WHERE owner_id=? AND status!='cancelled' AND archived=? ORDER BY created_at DESC").all(me.id, arch);
       return json(res, 200, rows.map((r) => {
-        let st = { n: 0, c: 0 }; if (r.lesson) { try { const sm = summarize(JSON.parse(r.lesson), db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(r.id)); st = { n: sm.total_students, c: sm.completed }; } catch {} }
+        let st = { n: 0, c: 0 }; if (r.lesson) { try { st = statsFor(r); } catch {} }
         return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived };
       }));
     }
@@ -556,6 +569,7 @@ async function boot() {
   let restoreOk = true;
   try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
   if (restoreOk) {
+    try { const ran = migrate(db); if (ran.length) console.log('[migrate]', JSON.stringify(ran)); } catch (e) { console.error('[migrate]', e.message); }
     persist.start();
     process.on('SIGTERM', () => { try { flushRooms(); } catch {} persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
   }

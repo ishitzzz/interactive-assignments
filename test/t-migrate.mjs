@@ -1,0 +1,15 @@
+import assert from 'node:assert';
+import { DatabaseSync } from 'node:sqlite';
+import { migrate, migrateLesson, SCHEMA_V } from '../lib/migrate.js';
+const db = new DatabaseSync(':memory:');
+db.exec('CREATE TABLE assignments(id TEXT, lesson TEXT)');
+db.prepare('INSERT INTO assignments VALUES(?,?)').run('a', JSON.stringify({ title: 't', blocks: [{ id: 'q1' }] }));
+db.prepare('INSERT INTO assignments VALUES(?,?)').run('b', JSON.stringify({ title: 'u', schema_v: 1, blocks: [], concepts: [], bank: [] }));
+db.prepare('INSERT INTO assignments VALUES(?,?)').run('c', 'not json');
+db.prepare('INSERT INTO assignments VALUES(?,?)').run('d', null);
+let ran = migrate(db); assert.deepEqual(ran, [{ v: 1, changed: 1 }]);
+const a = JSON.parse(db.prepare("SELECT lesson FROM assignments WHERE id='a'").get().lesson); assert.equal(a.schema_v, 1); assert.deepEqual(a.bank, []); assert.equal(a.blocks.length, 1);
+ran = migrate(db); assert.deepEqual(ran, []);
+assert.equal(db.prepare("SELECT v FROM meta WHERE k='schema_v'").get().v, String(SCHEMA_V));
+assert.equal(migrateLesson(null), null);
+console.log('migrate ok');
