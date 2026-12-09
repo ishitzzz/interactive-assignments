@@ -157,6 +157,7 @@ const server = http.createServer(async (req, res) => {
       const a = authA(req, m[1], req.method === 'POST' ? b.key : u.searchParams.get('key')); if (!a) return json(res, 403, { error: 'wrong key' });
       let c = getCollab(m[1]);
       if (req.method === 'POST') {
+        if ((b.groups !== undefined || b.auto) && b.rev !== undefined && Number(b.rev) !== (c.rev || 0)) return json(res, 409, { error: 'Another session changed the groups. The page was refreshed with the latest, so make your change again.' });
         if (b.groups !== undefined) { const r = setGroups(m[1], b.groups); if (r.error) return json(res, 400, r); c = r; }
         if (b.auto) { const r = autoGroups(m[1], studentNames(m[1]), b.auto.n); if (r.error) return json(res, 400, r); c = r; }
         c = setFlags(m[1], b);

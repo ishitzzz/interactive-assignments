@@ -14,7 +14,7 @@ for(const n of names){const r=await j('POST',`/api/assignments/${A}/group-room`,
  pg.on('pageerror',e=>console.log('pageerror',n,e.message));
  await pg.goto(`${B}/a/${A}?r=${R}${RELAY?'&relay=1':''}`,{waitUntil:'domcontentloaded'});pages[n]=pg;}
 await sleep(2500);
-for(const n of names){ck(n+' dock visible',await pages[n].evaluate(()=>!!document.querySelector('#gdock')&&document.querySelector('#gdock').style.display!=='none'&&!!document.querySelector('#gjoin')));}
+for(const n of names){ck(n+' dock visible',await pages[n].evaluate(()=>!!document.querySelector('#gdock')&&document.querySelector('#gdock').style.display!=='none'&&document.querySelectorAll('#gjoin').length===1&&document.querySelectorAll('#gdock').length===1));}
 for(const n of names){await pages[n].click('#gjoin');await sleep(400);}
 await sleep(8000);
 for(const n of names){await pages[n].evaluate(()=>window.IACollab.setMic(true));}

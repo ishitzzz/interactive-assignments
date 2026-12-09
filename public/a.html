@@ -142,7 +142,7 @@ function connect(){
   es.addEventListener('cur',e=>board.cursor(JSON.parse(e.data)));
   { const go=async()=>{ if(!window.IAC){ const m=await import('/chat.js'); window.IAC=m.initChat({post:(p,b)=>post(p,b),me:()=>me,rid:()=>RID}); updateBar(); } return window.IAC; };
     es.addEventListener('state',async e=>{ (await go()).onState(JSON.parse(e.data)); });
-    let gc=null; const gm=async()=>{ if(!gc){ const m=await import('/collab.js'); gc=window.IACollab=m.initCollab({post:(p,b)=>post(p,b),me,rid:RID,relay:qs.get('relay')==='1'}); } return gc; };
+    let gc=null,gp=null; const gm=()=>gp||(gp=import('/collab.js').then(m=>{ gc=window.IACollab=m.initCollab({post:(p,b)=>post(p,b),me,rid:RID,relay:qs.get('relay')==='1'}); return gc; }));
     es.addEventListener('state',async e=>{ const d=JSON.parse(e.data); document.body.classList.toggle('grp',!!d.group); if(d.group||gc) (await gm()).onState(d); });
     es.addEventListener('rtc',async e=>{ if(gc) gc.onRtc(JSON.parse(e.data)); });
     es.addEventListener('chat',async e=>{ (await go()).onChat(JSON.parse(e.data)); });

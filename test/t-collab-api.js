@@ -22,5 +22,9 @@ const gid=c.groups[0].id;
 // restore group state after regroup: group ids regenerate when id null
 const st=await j('GET',`/api/room/${R}/state?name=Ann`);ck('state has group',st.group&&st.group.name,st.group);
 
+const cur=await j('GET',`/api/assignments/${A}/collab?key=${K}`);
+const stale=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[],rev:(cur.rev||0)-1});ck('stale rev rejected',stale.s===409,stale.s);
+const still=await j('GET',`/api/assignments/${A}/collab?key=${K}`);ck('stale save changed nothing',still.groups.length===cur.groups.length);
+const fresh=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[],rev:cur.rev});ck('current rev accepted',fresh.s===200&&fresh.rev===cur.rev+1,fresh.s);
 console.log('pass',pass,'fail',fail);
 })();

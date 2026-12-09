@@ -1,7 +1,7 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function initCollab({ post, me, rid, relay }) {
-  let S = null, ice = null, local = null, camTrack = null, inVoice = false, micOn = false, camOn = false, failed = '';
+  let S = null, ice = null, local = null, camTrack = null, inVoice = false, pending = false, micOn = false, camOn = false, failed = '';
   const links = new Map();
   const speak = new Map();
   let ac = null, statT = null, qualT = null, lastQ = 0;
@@ -100,17 +100,17 @@ export function initCollab({ post, me, rid, relay }) {
   }
 
   async function join() {
-    if (inVoice) return;
-    failed = '';
-    if (!navigator.mediaDevices || !window.RTCPeerConnection) { failed = 'This browser cannot do voice. Use the text chat.'; paint(); return; }
+    if (inVoice || pending) return;
+    failed = ''; pending = true; paint();
+    if (!navigator.mediaDevices || !window.RTCPeerConnection) { failed = 'This browser cannot do voice. Use the text chat.'; pending = false; paint(); return; }
     try {
       local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch (e) {
       failed = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Microphone is blocked. Allow it in your browser settings, or use the text chat.' : e && e.name === 'NotFoundError' ? 'No microphone found. Use the text chat, or plug one in.' : 'Could not start the microphone. Use the text chat.';
-      ev('media_failed', { reason: 'mic_' + String(e && e.name).slice(0, 24) }); paint(); return;
+      ev('media_failed', { reason: 'mic_' + String(e && e.name).slice(0, 24) }); pending = false; paint(); return;
     }
     local.getAudioTracks().forEach((t) => { t.enabled = false; }); micOn = false;
-    await getIce(); inVoice = true; watchSpeaking(me, local);
+    await getIce(); inVoice = true; pending = false; watchSpeaking(me, local);
     post('rtc', { kind: 'ghello' }).catch(() => {});
     statT = setInterval(poll, 3000); paint();
   }
@@ -180,6 +180,7 @@ export function initCollab({ post, me, rid, relay }) {
     let ctl = '';
     if (g.voice) {
       if (g.removed?.[me]) ctl = '<p class="mute" style="margin:6px 0">Your teacher removed you from this group.</p>';
+      else if (pending) ctl = '<button id="gjoin" class="ghost" disabled style="min-height:44px;padding:6px 12px">Waiting for microphone...</button><p role="status" class="mute" style="margin:6px 0;font-size:13px;width:100%">Allow the microphone if your browser asks.</p>';
       else if (!inVoice) ctl = btn('gjoin', 'Join voice (mic starts off)');
       else ctl = btn('gmic', micOn ? 'Mute' : 'Unmute', micOn) + (g.video ? btn('gcam', camOn ? 'Camera off' : 'Camera on', camOn) : '') + btn('gleave', 'Leave voice');
     } else ctl = '<p class="mute" style="margin:6px 0;font-size:13px">Voice is off. Use the chat.</p>';

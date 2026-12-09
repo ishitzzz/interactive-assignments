@@ -13,7 +13,7 @@ const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>
 let C=null, msg='';
 const api=(p,b)=>fetch('/api/assignments/'+AID+p+(b?'':'?key='+encodeURIComponent(KEY)),b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j;});
 async function load(){ try{ C=await api('/collab'); msg=''; }catch(e){ $('#m').innerHTML='<p class="sans">Could not open this page: '+esc(e.message)+'. Use the link from your results page.</p>'; return; } draw(); }
-async function save(b){ try{ C=await api('/collab',b); msg=''; }catch(e){ msg=e.message; } draw(); }
+async function save(b){ if(b.groups||b.auto) b={...b,rev:C.rev||0}; try{ C=await api('/collab',b); msg=''; }catch(e){ msg=e.message; if(/Another session/.test(msg)){ try{ C=await api('/collab'); }catch{} } } draw(); }
 const groupsOut=()=>C.groups.map(g=>({id:g.id,name:g.name,members:g.members}));
 function draw(){
   const assigned=new Set(C.groups.flatMap(g=>g.members)); const free=C.students.filter(s=>!assigned.has(s));
