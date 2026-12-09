@@ -31,11 +31,11 @@ A teacher types a topic and a level. The app builds one shareable link. The stud
     npm install
     export OPENROUTER_API_KEY=...        # free models only
     IA_SEED=1 npm start                  # http://localhost:3000
-    curl -X POST localhost:3000/api/dev/seed   # loads the demo teacher and lessons
+    curl -X POST localhost:3000/api/dev/seed   # loads the demo lessons; credentials are returned only to a direct local call
 
 Node 22.5 or newer is required. Without `OPENROUTER_API_KEY` the server runs and serves the seeded lessons, but creating a new assignment fails.
 
-Demo teacher (local seed only): `teacher@demo.test` / `demo-pass-123`, assignment `demo0001`, teacher key in `lib/seed.js`.
+Demo teacher: login `teacher@demo.test`, assignment `demo0001`. The key and password come from the `DEMO_TEACHER_KEY` and `DEMO_TEACHER_PASSWORD` env vars, or are random per boot when unset. Seeding re-applies them on every boot, so rotating means changing the env vars and restarting. `/api/dev/seed` (only when `IA_SEED` is set) returns the credentials only to a direct loopback call, never through a proxy.
 
 ## Product tour
 

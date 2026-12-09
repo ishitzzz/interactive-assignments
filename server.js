@@ -151,7 +151,7 @@ const server = http.createServer(async (req, res) => {
       const st = createRoom(m[1], ch); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
       return json(res, 200, { room: st.id });
     }
-    if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); return json(res, 200, r ? { id: r.id, key: r.key, email: r.email, password: r.password } : { error: 'no fixture' }); }
+    if (req.method === 'POST' && p === '/api/dev/seed' && process.env.IA_SEED) { const r = seedDemo(); const local = !req.headers['x-forwarded-for'] && /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || ''); return json(res, 200, r ? (local ? { id: r.id, key: r.key, email: r.email, password: r.password } : { id: r.id }) : { error: 'no fixture' }); }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/collab$/))) {
       const b = req.method === 'POST' ? await body(req) : {};
       const a = authA(req, m[1], req.method === 'POST' ? b.key : u.searchParams.get('key')); if (!a) return json(res, 403, { error: 'wrong key' });
