@@ -1,0 +1,50 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { db, newId } from '../lib/db.js';
+import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
+import { findResources } from '../lib/resources.js';
+import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
+import { canCheck, checkSim } from '../lib/simcheck.js';
+import { llmLog, gateway } from '../lib/llm.js';
+import { seedDemo } from '../lib/seed.js';
+import * as persist from '../lib/persist.js';
+import { clientIp, overLimit } from '../lib/limits.js';
+import { summarize } from '../lib/results.js';
+import * as tokens from '../lib/token.js';
+import { migrate, SCHEMA_V } from '../lib/migrate.js';
+import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from '../lib/room.js';
+import { groupView } from '../lib/collab.js';
+import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
+import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
+
+export default async function (req, res, u, p) {
+  let m;
+  if (req.method === 'POST' && (p === '/api/signup' || p === '/api/login')) {
+    const b = await body(req);
+    const ip = clientIp(req);
+    if (throttled(p + '|' + String(b.email || '').toLowerCase() + '|' + ip)) return json(res, 429, { error: 'Too many attempts. Wait a few minutes.' });
+    if (p === '/api/signup') {
+      if (overLimit('signup|' + ip, 5, 3600000) || overLimit('signup|all', 60, 3600000)) return json(res, 429, { error: 'Too many new accounts from here. Try again later.' });
+      if (process.env.IA_SIGNUP_CODE && String(b.code || '') !== process.env.IA_SIGNUP_CODE) return json(res, 403, { error: 'Sign-up needs an invite code. Ask the person who shared this site.' });
+    }
+    try {
+      const pw = String(b.password || '');
+      const uid = p === '/api/signup' ? signup(b.email, b.name, pw.slice(0, 200), pw.length >= 8 ? await hashPwAsync(pw) : undefined) : await loginAsync(b.email, pw);
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': cookieFor(startSession(uid), req.headers['x-forwarded-proto'] === 'https') });
+      return res.end(JSON.stringify({ ok: true }));
+    } catch (e) { return json(res, 400, { error: e.message }); }
+  }
+  if (req.method === 'POST' && p === '/api/logout') { endSession(req); res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': clearCookie }); return res.end('{}'); }
+  if (p === '/api/me') { const me = userFrom(req); return json(res, me ? 200 : 401, me || { error: 'not logged in' }); }
+  if (p === '/api/my/assignments') {
+    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
+    const arch = u.searchParams.get('archived') === '1' ? 1 : 0;
+    const rows = db.prepare("SELECT id,topic,level,board,status,created_at,lesson,archived FROM assignments WHERE owner_id=? AND status!='cancelled' AND archived=? ORDER BY created_at DESC").all(me.id, arch);
+    return json(res, 200, rows.map((r) => {
+      let st = { n: 0, c: 0 }; if (r.lesson) { try { st = statsFor(r); } catch {} }
+      return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived };
+    }));
+  }
+  return false;
+}

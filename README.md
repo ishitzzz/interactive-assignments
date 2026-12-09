@@ -93,7 +93,7 @@ Lesson JSON: `title`, `summary`, `concepts[]` (each with a re-explanation), `blo
 
 ## Lesson generation pipeline
 
-`POST /api/assignments` starts `runGeneration` in `server.js`:
+`POST /api/assignments` starts `runGeneration` in `lib/shared.js`:
 
 1. `generateLesson` writes concepts, blocks and questions from the topic, level, board and language.
 2. The assignment flips to `ready` at once so the link can be shared. Simulation blocks get a placeholder.
@@ -247,7 +247,9 @@ Release checklist: run the regression tests, push to this repository, publish th
 
 ## Repository layout
 
-    server.js          HTTP server, routing, generation runner
+    server.js          HTTP server, startup gate, static pages, boot
+    routes/            route files in match order: auth, assignments, collab, room, student, editor
+    lib/shared.js      helpers the routes share (json, body, job runner, stats, event log)
     lib/               auth, db, room engine, generation, llm, gateway, simcheck, results, collab, persist, seed
     public/            pages (a, t, e, ed, new, dashboard, landing, alt, gallery), board.js, graph.js, chat.js, nav.js, viz/
     data/fixture.json  demo lessons

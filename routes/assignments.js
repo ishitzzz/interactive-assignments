@@ -1,0 +1,88 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { db, newId } from '../lib/db.js';
+import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
+import { findResources } from '../lib/resources.js';
+import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
+import { canCheck, checkSim } from '../lib/simcheck.js';
+import { llmLog, gateway } from '../lib/llm.js';
+import { seedDemo } from '../lib/seed.js';
+import * as persist from '../lib/persist.js';
+import { clientIp, overLimit } from '../lib/limits.js';
+import { summarize } from '../lib/results.js';
+import * as tokens from '../lib/token.js';
+import { migrate, SCHEMA_V } from '../lib/migrate.js';
+import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from '../lib/room.js';
+import { groupView } from '../lib/collab.js';
+import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
+import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
+
+export default async function (req, res, u, p) {
+  let m;
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/key-review$/))) {
+    if (req.method === 'GET') {
+      if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+      const l = JSON.parse(getA(m[1]).lesson || '{"blocks":[]}');
+      const qs = questionsOf(l);
+      return json(res, 200, { checked: qs.filter((q) => q.keycheck).length, total: qs.length, disputed: qs.filter((q) => q.keycheck === 'disputed').map((q) => ({ id: q.id, stem: q.stem, options: q.options.map((o) => ({ text: o.text, correct: o.correct === true })), alt: q.keyalt })) });
+    }
+    const b = await body(req);
+    if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+    if (!['keep', 'switch'].includes(b.action)) return json(res, 400, { error: 'bad action' });
+    const l = JSON.parse(getA(m[1]).lesson);
+    if (!review(l, String(b.qid), b.action)) return json(res, 404, { error: 'No such question or no alternative answer.' });
+    db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
+    return json(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/jobs$/))) {
+    if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    return json(res, 200, db.prepare('SELECT stage, status, attempts, error, updated FROM jobs WHERE aid=?').all(m[1]));
+  }
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/retry$/))) {
+    const b = await body(req);
+    if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+    const a = getA(m[1]);
+    if (a.status !== 'ready' || !a.lesson) return json(res, 409, { error: 'Nothing to retry yet.' });
+    if (throttled('retry|' + m[1], 10, 3600000)) return json(res, 429, { error: 'Too many retries this hour.' });
+    if (runningJobs.has(m[1])) return json(res, 409, { error: 'A retry is already running.' });
+    const failed = db.prepare("SELECT stage FROM jobs WHERE aid=? AND status IN ('failed','running')").all(m[1]).map((x) => x.stage).filter((x) => x !== 'lesson');
+    if (b.stage === 'keys' && !failed.includes('keys')) failed.push('keys');
+    if (!failed.length) return json(res, 200, { ok: true, stages: [] });
+    runningJobs.add(m[1]);
+    runStages(m[1], JSON.parse(a.lesson), { level: a.level }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
+    return json(res, 200, { ok: true, stages: failed });
+  }
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/(cancel|archive|delete)$/))) {
+    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
+    const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
+    if (m[2] === 'cancel') { if (a.status === 'generating') db.prepare("UPDATE assignments SET status='cancelled', progress='Cancelled' WHERE id=?").run(m[1]); return json(res, 200, { ok: true, cancelled: a.status === 'generating' }); }
+    if (m[2] === 'archive') { const b = await body(req); db.prepare('UPDATE assignments SET archived=? WHERE id=?').run(b.archived ? 1 : 0, m[1]); return json(res, 200, { ok: true }); }
+    db.prepare('DELETE FROM assignments WHERE id=?').run(m[1]);
+    for (const t of ['sims', 'sim_versions', 'resources', 'events', 'rooms', 'challenges', 'jobs']) db.prepare(`DELETE FROM ${t} WHERE aid=?`).run(m[1]);
+    return json(res, 200, { ok: true });
+  }
+  if (req.method === 'POST' && p === '/api/assignments') {
+    const b = await body(req);
+    const me = userFrom(req); if (!me) return json(res, 401, { error: 'Log in to create assignments' });
+    if (!(b.topic?.trim() || b.source?.trim()) || !b.level?.trim()) return json(res, 400, { error: 'topic and level are required' });
+    if (throttled('gen|' + me.id, 12, 3600000)) return json(res, 429, { error: 'Too many assignments this hour. Try again later.' });
+    if (overLimit('gen|ip|' + clientIp(req), 20, 3600000)) return json(res, 429, { error: 'Too many assignments from here this hour. Try again later.' });
+    if (overLimit('gen|all', Number(process.env.IA_GEN_DAILY) || 40, 86400000)) return json(res, 429, { error: 'The free daily limit for new assignments is used up. Try again tomorrow.' });
+    if (db.prepare("SELECT count(*) n FROM assignments WHERE owner_id=? AND status='generating'").get(me.id).n >= 2) return json(res, 429, { error: 'Two assignments are already being built. Wait for one to finish.' });
+    const id = newId(4), key = newId(8);
+    db.prepare("INSERT INTO assignments(id,teacher_key,topic,level,board,language,status,created_at,progress,owner_id) VALUES(?,?,?,?,?,?,'generating',?,?,?)")
+      .run(id, key, (b.topic || '').trim() || String(b.source).trim().slice(0, 60), b.level.trim(), (b.board || '').trim(), (b.language || 'English').trim(), Date.now(), 'Starting', me.id);
+    runGeneration(id, { source: String(b.source || '').slice(0, 20000), topic: (b.topic || '').trim(), level: b.level.trim(), board: b.board, language: b.language || 'English', notes: b.notes });
+    return json(res, 200, { id, teacher_key: key });
+  }
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/room$/))) {
+    const b = await body(req); const name = cleanStudent(b.name);
+    if (!name || !getA(m[1]) || getA(m[1]).status !== 'ready') return json(res, 400, { error: 'name required / assignment not ready' });
+    let ch = null; if (b.c) { const c = getChallenge(String(b.c)); if (!c || c.aid !== m[1]) return json(res, 400, { error: 'bad challenge' }); ch = { code: c.code, minutes: c.minutes }; }
+    if (overLimit('room|ip|' + clientIp(req), 300, 3600000)) return json(res, 429, { error: 'Too many lessons started from this network. Try again in a little while.' });
+    const st = createRoom(m[1], ch); joinRoom(st, name); log(m[1], name, 'start', null, { room: st.id });
+    return json(res, 200, { room: st.id });
+  }
+  return false;
+}

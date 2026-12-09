@@ -1,0 +1,111 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { db, newId } from '../lib/db.js';
+import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
+import { findResources } from '../lib/resources.js';
+import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
+import { canCheck, checkSim } from '../lib/simcheck.js';
+import { llmLog, gateway } from '../lib/llm.js';
+import { seedDemo } from '../lib/seed.js';
+import * as persist from '../lib/persist.js';
+import { clientIp, overLimit } from '../lib/limits.js';
+import { summarize } from '../lib/results.js';
+import * as tokens from '../lib/token.js';
+import { migrate, SCHEMA_V } from '../lib/migrate.js';
+import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from '../lib/room.js';
+import { groupView } from '../lib/collab.js';
+import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
+import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
+
+export default async function (req, res, u, p) {
+  let m;
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/challenge$/))) {
+    const b = await body(req); const a = getA(m[1]); if (!a || a.status !== 'ready') return json(res, 404, { error: 'not found' });
+    const c = makeChallenge(m[1], Number(b.minutes), String(b.name || '')); return json(res, 200, { code: c.code, minutes: c.minutes });
+  }
+  if ((m = p.match(/^\/api\/challenge\/(\w+)$/))) { const lb = leaderboard(m[1]); if (!lb) return json(res, 404, { error: 'no such challenge' }); const a = getA(lb.aid); return json(res, 200, { ...lb, title: a?.topic || '' }); }
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/status$/))) {
+    const r = getA(m[1]); if (!r) return json(res, 404, { error: 'not found' });
+    if (r.status === 'generating' && Date.now() - Number(r.created_at || 0) > 8 * 60000) { db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run('We could not build this one right now. Please try again in a minute.', m[1]); return json(res, 200, { status: 'failed', progress: r.progress, error: 'We could not build this one right now. Please try again in a minute.' }); }
+    return json(res, 200, { status: r.status, progress: r.progress, error: r.error });
+  }
+  if ((m = p.match(/^\/api\/assignments\/(\w+)$/)) && req.method === 'GET') {
+    const r = getA(m[1]); if (!r || r.status !== 'ready') return json(res, 404, { error: 'not ready' });
+    return json(res, 200, studentView(r));
+  }
+  if ((m = p.match(/^\/api\/sim\/(\w+)\/(\w+)$/))) {
+    const s = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]);
+    if (!s) { res.writeHead(404); return res.end('no sim'); }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:" });
+    const lab = `<script>(function(){function f(){document.querySelectorAll('canvas,svg').forEach(function(e){if(e.getAttribute('role')||e.getAttribute('aria-label')||e.closest('button'))return;e.setAttribute('role','img');e.setAttribute('aria-label',(document.title||'Simulation')+': drawing that changes as you move the controls')})}f();addEventListener('load',f);try{new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true})}catch(x){}})()</script>`;
+    const out = wrapSim(s.html);
+    return res.end(/<\/body>/i.test(out) ? out.replace(/<\/body>/i, lab + '</body>') : out + lab);
+  }
+  if (req.method === 'POST' && p === '/api/event') {
+    const b = await body(req);
+    const r = getA(b.aid); if (!r || !b.student) return json(res, 400, { error: 'bad event' });
+    if (!['start', 'block_view', 'sim', 'simerror', 'hint', 'complete', 'remedial_read', 'resource_click', 'adapt'].includes(b.type)) return json(res, 400, { error: 'bad type' });
+    log(b.aid, String(b.student).slice(0, 60), b.type, b.block, b.data);
+    return json(res, 200, { ok: true });
+  }
+  if (req.method === 'POST' && p === '/api/answer') {
+    const b = await body(req);
+    const r = getA(b.aid); if (!r || !b.student) return json(res, 400, { error: 'bad answer' });
+    const q = JSON.parse(r.lesson).blocks.find((x) => x.type === 'question' && x.id === b.qid);
+    const o = q?.options[b.option]; if (!o) return json(res, 400, { error: 'bad option' });
+    log(b.aid, String(b.student).slice(0, 60), 'answer', q.id, { option: b.option, correct: !!o.correct, ms: b.ms, misconception: o.misconception || '' });
+    return json(res, 200, o.correct ? { correct: true, explanation: q.explanation } : { correct: false, remedial: o.remedial, resources: getRes(b.aid, q.id) });
+  }
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/student-delete$/))) {
+    const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+    const name = String(b.name || '').slice(0, 60); if (!name) return json(res, 400, { error: 'name needed' });
+    const n = db.prepare('DELETE FROM events WHERE aid=? AND student=?').run(m[1], name).changes;
+    let rooms = 0;
+    for (const x of (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]))) {
+      let st; try { st = JSON.parse(x.state); } catch { continue; }
+      const ms = Object.keys(st.members || {});
+      if (ms.length === 1 && ms[0] === name) rooms += db.prepare('DELETE FROM rooms WHERE id=?').run(x.id).changes;
+      else if (ms.includes(name)) dropMember(x.id, name);
+    }
+    persist.save().catch((e) => console.error('[persist] flush after delete', e.message));
+    return json(res, 200, { ok: true, removed: n, rooms });
+  }
+  if (req.method === 'GET' && (m = p.match(/^\/api\/assignments\/(\w+)\/events$/))) {
+    const a = authA(req, m[1], u.searchParams.get('key')); if (!a) return json(res, 403, { error: 'wrong key' });
+    const st = u.searchParams.get('student');
+    const events = st
+      ? db.prepare('SELECT id, student, ts, type, block, data FROM events WHERE aid=? AND student=? ORDER BY id').all(m[1], String(st).slice(0, 60))
+      : db.prepare('SELECT id, student, ts, type, block, data FROM events WHERE aid=? ORDER BY id LIMIT 5000').all(m[1]);
+    return json(res, 200, { events });
+  }
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/events-delete$/))) {
+    const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter(Number.isInteger).slice(0, 500); if (!ids.length) return json(res, 400, { error: 'ids needed' });
+    let n = 0; for (const id of ids) n += db.prepare('DELETE FROM events WHERE aid=? AND id=?').run(m[1], id).changes;
+    persist.save().catch((e) => console.error('[persist] flush after delete', e.message));
+    return json(res, 200, { ok: true, removed: n });
+  }
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/results$/))) {
+    const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
+    const ev = db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(m[1]);
+    const sims = db.prepare('SELECT sim_id, model FROM sims WHERE aid=?').all(m[1]);
+    const races = [];
+    for (const c of db.prepare('SELECT code, minutes, created_at FROM challenges WHERE aid=? ORDER BY created_at DESC').all(m[1])) {
+      const lb = leaderboard(c.code);
+      if (lb && lb.rows.length) races.push({ kind: 'link', code: c.code, minutes: c.minutes, rows: lb.rows.map((x) => ({ name: x.name, points: x.points, prog: x.prog || 0, total: x.total, seconds: x.seconds, done: x.done })) });
+    }
+    for (const x of (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]))) {
+      let st; try { st = JSON.parse(x.state); } catch { continue; }
+      const qz = st.quiz; if (!qz || !qz.players) continue;
+      const rows = qz.players.map((n) => { const ans = Object.values((qz.by && qz.by[n]) || {}); return { name: n, points: ans.reduce((t, y) => t + (y.pts || 0), 0), prog: ans.length, total: qz.qs.length, seconds: Math.round(((qz.fin || Date.now()) - qz.t0) / 1000), done: !!qz.fin }; }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+      races.push({ kind: 'pair', minutes: qz.minutes, rows });
+    }
+    const out = summarize(JSON.parse(r.lesson), ev);
+    const have = new Set();
+    for (const x of (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]))) { try { JSON.parse(x.state); have.add(x.id); } catch {} }
+    for (const x of out.rooms) x.replay = have.has(x.room);
+    return json(res, 200, { ...out, topic: r.topic, level: r.level, sims, races });
+  }
+  return false;
+}
