@@ -11,12 +11,15 @@
 const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',not_reached:'-'};
+function wireCp(){ const b=document.getElementById('cplink'); if(!b) return; b.onclick=async()=>{ const u=location.origin+'/a/'+AID; try{ await navigator.clipboard.writeText(u); b.textContent='Copied'; setTimeout(()=>{b.textContent='Copy student link';},1500); }catch(e){ prompt('Copy this link',u); } }; }
 async function load(){
   const r=await fetch(`/api/assignments/${AID}/results?key=${encodeURIComponent(KEY||"")}`);
   if(!r.ok){document.getElementById('m').innerHTML='<div class="card sans"><b>This teacher link is not valid.</b><p class="mute">Log in as the teacher who made this assignment, or ask them for a new link.</p><p><a class="btn" href="/login">Log in</a></p></div>';return;}
   const d=await r.json(); const qs=d.questions;
   let h=`<p class="sans mute" style="margin:0">Results</p><h1>${esc(d.title)}</h1>
-  <p class="sans"><b>${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b>${d.completed}</b> finished. Student link: <a href="/a/${AID}">/a/${AID}</a> | <a href="/ed/${AID}?key=${encodeURIComponent(KEY||"")}">Edit assignment</a> | <a href="/g/${AID}?key=${encodeURIComponent(KEY||"")}">Groups</a> | <a href="/e/${AID}?key=${encodeURIComponent(KEY||"")}">Edit simulation and resources</a></p>`;
+  <p class="sans mute" style="margin:0 0 10px"><b style="color:var(--ink)">${d.total_students}</b> student${d.total_students==1?'':'s'} started, <b style="color:var(--ink)">${d.completed}</b> finished.</p>
+  <div class="sans" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px"><button type="button" class="btn sm" id="cplink">Copy student link</button><a class="btn ghost sm" href="/a/${AID}">Open student page</a><a class="btn ghost sm" href="/ed/${AID}?key=${encodeURIComponent(KEY||"")}">Edit assignment</a><a class="btn ghost sm" href="/g/${AID}?key=${encodeURIComponent(KEY||"")}">Groups</a><a class="btn ghost sm" href="/e/${AID}?key=${encodeURIComponent(KEY||"")}">Simulation and resources</a></div>`;
+  if(!d.total_students){ h+=`<div class="card sans" style="text-align:center;padding:28px 20px"><b style="font-size:18px">No students yet</b><p class="mute" style="margin:8px auto 14px;max-width:440px">Send your students the student link. Their answers, stuck points and time will show here as they work.</p><p style="margin:0"><code>${esc(location.origin)}/a/${AID}</code></p></div>`; if(h!==window._last){ window._last=h; document.getElementById('m').innerHTML=h; } wireCp(); return; }
   const pc=x=>x.first_try_rate==null?'no data yet':Math.round(x.first_try_rate*100)+'% right first try';
   { const col=v=>v==null?'#f1f2f8':v>=0.7?'#c9f0de':v<0.4?'#fbd3d1':'#fdeec8'; const ink=v=>v==null?'#9aa1b8':v>=0.7?'#0b7a52':v<0.4?'#b4232f':'#8a5a0a';
     h+=`<div class="stats"><div class="stat"><b>${d.total_students}</b><span>started</span></div><div class="stat"><b>${d.completed}</b><span>finished</span></div><div class="stat"><b>${(d.strong||[]).length}</b><span>doing well</span></div><div class="stat"><b>${(d.needs_help||[]).length}</b><span>need help</span></div></div>
@@ -41,7 +44,7 @@ async function load(){
     h+=q.options.map(o=>`<div class="row"><span style="width:40%">${esc(o.text)}${o.correct?' <b style="color:var(--ok)">(correct)</b>':`<br><span class="mute" style="font-size:12.5px">${esc(o.misconception)}</span>`}</span><div class="pbar"><i style="width:${o.picks/tot*100}%;background:${o.correct?'#12b76a':'#f04438'}"></i></div><span>${o.picks}</span></div>`).join('')+'</div>';
   });
   if((d.bonus||[]).length) h+=`<div class="card sans"><b>Bonus and extra-practice questions</b><div class="mute" style="font-size:13px;margin:4px 0 8px">Shown to students who needed more practice or a harder question. Not part of Q1 to Q${qs.length}.</div>${d.bonus.map(x=>`<div class="row"><span style="width:70%">${esc(x.stem)}</span><span>${x.right} of ${x.answers} right</span></div>`).join('')}</div>`;
-  if(h===window._last) return; window._last=h; const y=scrollY; document.getElementById('m').innerHTML=h; scrollTo(0,y);
+  if(h===window._last) return; window._last=h; const y=scrollY; document.getElementById('m').innerHTML=h; scrollTo(0,y); wireCp();
 }
 document.getElementById('m').addEventListener('click',async e=>{ const a=e.target.closest('[data-delstu]'); if(!a) return; e.preventDefault(); const name=a.dataset.delstu; if(!confirm('Remove '+name+', their answers and their solo sessions from these results? This cannot be undone.')) return; const r=await fetch(`/api/assignments/${AID}/student-delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,name})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error){alert(j.error||'Could not remove them. Try again.');return;} load(); });
 load(); setInterval(()=>{ if(!document.hidden) load(); },6000);

@@ -41,7 +41,7 @@ Demo teacher: login `teacher@demo.test`, assignment `demo0001`. The key and pass
 
 | Page | Who | What |
 | --- | --- | --- |
-| `/` | anyone | Landing page. `/alt` is the alternate landing. `/gallery` shows examples. |
+| `/` | anyone | Landing page. `/gallery` shows examples. |
 | `/signup`, `/login` | teacher | Email and password. |
 | `/dashboard` | teacher | Own assignments with student counts. |
 | `/new` | teacher | Create from a topic or pasted/uploaded `.txt`/`.md` text. |
