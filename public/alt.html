@@ -6,6 +6,7 @@
 body{background:var(--cream);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .dots-c{background-image:radial-gradient(rgba(22,41,92,.08) 1px,transparent 1.4px);background-size:14px 14px}
+.dots-n{background-image:radial-gradient(rgba(247,238,218,.07) 1px,transparent 1.4px);background-size:14px 14px}
 .serif{font-family:var(--serif)}
 .hd{position:absolute;top:0;left:0;right:0;z-index:5;max-width:1180px;margin:auto;padding:22px 26px;display:flex;align-items:center;gap:30px}
 .wm{font-family:var(--serif);font-weight:700;font-size:21px;color:#fff;display:flex;align-items:center;gap:9px}
@@ -17,7 +18,7 @@ a{color:inherit;text-decoration:none}
 .hero{position:relative;background:#12295e;overflow:hidden}
 .herobg{width:100%;display:block}
 .hero::before{content:'';position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(rgba(9,17,40,.66),rgba(9,17,40,.30) 58%,transparent);z-index:1;pointer-events:none}
-.hero .in{position:absolute;top:6%;left:0;right:0;z-index:2;text-align:center;padding:0 26px}
+.hero .in{position:absolute;top:8%;left:0;right:0;z-index:2;text-align:center;padding:0 26px}
 .hero h1{font-family:var(--serif);font-weight:500;font-size:50px;line-height:1.08;color:#fff;margin:0 auto 12px;max-width:680px;text-shadow:0 1px 14px rgba(9,17,40,.45)}
 .hero h1 em{font-style:italic;color:var(--gold);font-weight:600}
 .hero .sub{font-family:var(--serif);font-style:italic;color:rgba(255,255,255,.85);font-size:16px;max-width:430px;margin:0 auto 18px;line-height:1.5;text-shadow:0 1px 10px rgba(9,17,40,.6)}
@@ -34,29 +35,31 @@ a{color:inherit;text-decoration:none}
 .manifesto h2 em{font-style:italic}
 .manifesto h2 .inl{display:inline-block;height:66px;width:auto;vertical-align:middle;margin:0 6px}
 .manifesto p{margin-top:22px;color:var(--mut);font-size:15.5px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.6}
-.picker{background:#fff;padding:0 26px 80px;position:relative;overflow:hidden}
+.picker{background:var(--navy);padding:0 26px 90px;position:relative;overflow:hidden}
 .picker .in{max-width:1180px;margin:auto}
 .pills::-webkit-scrollbar{display:none}
-.pills{display:flex;gap:16px;justify-content:center;overflow-x:auto;scrollbar-width:none;margin:0 calc(50% - 50vw) 52px;padding:40px 26px 44px;background:radial-gradient(ellipse 75% 90% at 50% 45%,#f6ecd4 0%,rgba(246,236,212,.55) 55%,rgba(246,236,212,0) 100%)}
+.pills{display:flex;gap:16px;justify-content:center;overflow-x:auto;scrollbar-width:none;margin:0 calc(50% - 50vw) 52px;padding:44px 26px 48px}
 .arch{flex:none;width:150px;height:210px;border-radius:80px 80px 22px 22px;background:var(--cream);border:1px solid var(--cream2);display:flex;align-items:center;justify-content:center;overflow:visible}
 .arch img{width:82%;height:auto;display:block}
 .pick{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:center}
-.pick h2{font-family:var(--serif);font-weight:500;font-size:40px;color:var(--navy);line-height:1.15;margin-bottom:20px}
-.opt{display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid #eee4cf;font-size:16px;cursor:pointer}
-.opt i{width:19px;height:19px;border-radius:50%;border:2px solid var(--navy);flex:none;position:relative}
-.opt.on i{background:var(--navy)}
-.opt.on i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--gold)}
-.opt small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
-.pick .ph{border-radius:22px;overflow:hidden;background:var(--cream);border:1px solid var(--cream2)}
+.pick h2{font-family:var(--serif);font-weight:500;font-size:40px;color:#fff;line-height:1.15;margin-bottom:20px}
+.opt{display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid rgba(247,238,218,.22);font-size:16px;cursor:pointer;color:var(--cream)}
+.opt i{width:19px;height:19px;border-radius:50%;border:2px solid rgba(247,238,218,.75);flex:none;position:relative}
+.opt.on i{background:var(--gold);border-color:var(--gold)}
+.opt.on i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--navy)}
+.opt small{display:block;color:rgba(247,238,218,.6);font-size:12.5px;margin-top:2px}
+.pick .ph{position:relative;border-radius:22px;overflow:hidden;background:var(--cream);border:1px solid var(--cream2);box-shadow:0 40px 90px -34px rgba(0,0,0,.55)}
+.pick .ph .tape{position:absolute;top:16px;right:20px}
 .pick .ph img{width:100%;display:block}
 .feel{position:relative;background:var(--cream);padding:90px 26px 0;text-align:center;overflow:hidden}
 .feel h2{font-family:var(--serif);font-weight:500;color:var(--navy);font-size:46px;line-height:1.15}
 .feel h2 em{font-style:italic;color:#a3864a}
 .feel p{color:var(--mut);font-family:var(--serif);font-style:italic;margin-top:12px;font-size:16px}
 .feel img{width:100%;max-width:1180px;display:block;margin:44px auto 0}
-.teach{background:#fff;padding:90px 26px;text-align:center}
-.teach h2{font-family:var(--serif);font-weight:500;font-size:42px;color:var(--navy);line-height:1.15;max-width:640px;margin:0 auto 14px}
-.teach p{color:var(--mut);max-width:520px;margin:0 auto 36px;font-size:15.5px;line-height:1.6}
+.teach{background:var(--navy);padding:90px 26px;text-align:center}
+.teach h2{font-family:var(--serif);font-weight:500;font-size:42px;color:#fff;line-height:1.15;max-width:640px;margin:0 auto 14px}
+.teach h2 em{font-style:italic;color:var(--gold)}
+.teach p{color:rgba(247,238,218,.72);max-width:520px;margin:0 auto 36px;font-size:15.5px;line-height:1.6}
 .shot{position:relative;max-width:900px;margin:auto;border-radius:18px;overflow:hidden;box-shadow:0 40px 90px -34px rgba(22,41,92,.45);border:1px solid var(--cream2);background:#fff}
 .shot img{width:100%;display:block}
 .shot .tape{position:absolute;top:16px;right:20px}
@@ -70,7 +73,7 @@ a{color:inherit;text-decoration:none}
 .ft .in{max-width:1180px;margin:auto;padding:26px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:rgba(255,255,255,.55);font-size:13px}
 @media(max-width:900px){
 .hero h1{font-size:31px;max-width:330px}
-.hero .in{top:62px}
+.hero .in{top:86px}
 .hero .sub{font-size:13.5px;margin-bottom:12px;max-width:280px}
 .hero::before{height:60%;background:linear-gradient(rgba(9,17,40,.74),rgba(9,17,40,.34) 55%,transparent)}
 .hero .cta{padding:13px 26px}
@@ -109,7 +112,7 @@ a{color:inherit;text-decoration:none}
 <p>Every lesson ships with live graphs and simulations students can poke, and questions that adapt to the exact wrong idea behind each miss.</p>
 </section>
 
-<section class="picker" id="topics">
+<section class="picker dots-n" id="topics">
 <div class="in">
 <div class="pills">
 <span class="arch"><img src="/assets/cut-chip1.png" alt="A painted pendulum" onerror="this.style.display='none'"></span>
@@ -128,7 +131,7 @@ a{color:inherit;text-decoration:none}
 <div class="opt"><i></i><div>Binary search trees<small>build it, then traverse it</small></div></div>
 <div class="opt"><i></i><div>Your own topic<small>describe it, get the lesson in a minute</small></div></div>
 </div>
-<div class="ph"><img src="/assets/shot-lesson.jpg" alt="A live projectile simulation inside a lesson"></div>
+<div class="ph"><span class="tape">Live lesson</span><img src="/assets/shot-lesson.jpg" alt="A live projectile simulation inside a lesson"></div>
 </div>
 </div>
 </section>
@@ -139,7 +142,7 @@ a{color:inherit;text-decoration:none}
 <img src="/assets/cut-group.png" alt="Painted group of students around a table with a laptop" onerror="this.style.display='none'">
 </section>
 
-<section class="teach" id="teachers">
+<section class="teach dots-n" id="teachers">
 <h2>You see exactly who got stuck, <em>and where.</em></h2>
 <p>Every attempt, the wrong idea behind each miss, topic-by-topic mastery and a question-by-question heat map of the class.</p>
 <div class="shot"><span class="tape">Live dashboard</span><img src="/assets/shot-dash.jpg" alt="The teacher dashboard showing class mastery by topic"></div>
