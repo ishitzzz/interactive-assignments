@@ -281,3 +281,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,.opt:focus-visible{outl
 #me .chip{min-height:44px;box-sizing:border-box}
 #qbw .pick{margin-left:14px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #b02020;background:#fff;color:#b02020;font:700 15px Lato,system-ui,sans-serif;cursor:pointer}
 @media(max-width:600px){#qbw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}#qbw .pick{margin-left:0}}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--acc);box-shadow:none}
+#chp{align-items:center}#chp input[type=checkbox]{width:18px;height:18px;margin:0}
