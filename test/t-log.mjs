@@ -1,0 +1,16 @@
+import assert from 'node:assert';
+import { createServer } from 'node:http';
+import { jsonLogs, alert } from '../lib/log.js';
+const out = [];
+const o = console.log; console.log = (x) => out.push(x);
+jsonLogs(); console.log('hello', { a: 1 }); console.error(new Error('boom'));
+console.log = o;
+const j = JSON.parse(out[0]); assert.equal(j.level, 'info'); assert(j.msg.includes('hello'));
+let got = null;
+const srv = createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('end', () => { got = JSON.parse(b); r.end('ok'); }); }).listen(0);
+process.env.IA_ALERT_URL = `http://127.0.0.1:${srv.address().port}/`;
+const e = console.error; console.error = () => {};
+assert.equal(await alert('k', 'disk full'), true); assert.equal(await alert('k', 'disk full'), false);
+console.error = e;
+assert(got.text.includes('disk full'));
+srv.close(); console.log('log ok');

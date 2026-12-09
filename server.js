@@ -1,4 +1,6 @@
 import http from 'node:http';
+import { jsonLogs } from './lib/log.js';
+jsonLogs();
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from './lib/db.js';
@@ -134,6 +136,8 @@ const log = (aid, student, type, block, data) =>
 let warming = true;
 const WARM_PAGE = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=3><title>Waking up</title><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0;color:#21242c"><p>AssignLoop is waking up. This page reloads by itself in a few seconds.</p>';
 const server = http.createServer(async (req, res) => {
+  const t0 = Date.now();
+  res.on('finish', () => { const ms = Date.now() - t0; if (res.statusCode >= 500 || ms > 3000) console.warn(JSON.stringify({ ts: new Date().toISOString(), level: res.statusCode >= 500 ? 'error' : 'warn', msg: 'request', method: req.method, path: (req.url || '').split('?')[0].slice(0, 80), status: res.statusCode, ms })); });
   try {
     const u = new URL(req.url, 'http://x');
     const p = u.pathname;

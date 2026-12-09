@@ -179,6 +179,7 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `OPENROUTER_API_KEY` | Required to generate. Free models only. |
 | `YOUTUBE_API_KEY` | Optional. Wikipedia is the fallback for resources. |
 | `PORT` | HTTP port. Default 3000. |
+| `IA_ALERT_URL`, `IA_TEXT_LOGS` | Optional alert webhook; plain-text logs. |
 | `IA_DB` | SQLite path. Put it on a persistent disk. |
 | `IA_MODELS` | Comma list overriding the model order. |
 | `IA_GATEWAY`, `IA_OVERFLOW`, `IA_OVERFLOW_MODELS`, `IA_DAILY_CAP`, `GROQ_API_KEY`, `GEMINI_API_KEY` | Gateway and overflow providers. |
@@ -192,6 +193,10 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `DEMO_TEACHER_KEY`, `DEMO_TEACHER_PASSWORD` | Demo teacher credentials, applied on every boot. Random when unset. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
+
+## Logs and alerts
+
+All logs are one JSON line each (`ts`, `level`, `msg`); set `IA_TEXT_LOGS=1` for plain text. Requests that return 5xx or take over 3 s are logged with path, status and ms. `IA_ALERT_URL` (optional, a Slack or Discord style webhook) gets a message when saving to Redis has failed 3, 6, 9... times, at most one per 30 minutes. `/healthz` shows the same state for an external uptime monitor.
 
 ## Abuse limits and headers
 
@@ -210,6 +215,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-roomsave.mjs      # debounced room saves survive SIGTERM and a hard kill
     N=100 node test/load-rooms.mjs # latency and error count with N students (running server on :3450)
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
+    node test/t-log.mjs           # JSON log lines and the alert webhook (rate limited)
     node test/t-jobs.mjs          # jobs list and retry auth, retry with nothing failed
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 
