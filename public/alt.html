@@ -16,18 +16,19 @@ a{color:inherit;text-decoration:none}
 .tape{background:var(--gold);color:#3a2a05;font-size:11px;font-weight:700;letter-spacing:1.2px;padding:7px 14px;transform:rotate(-1.2deg);box-shadow:0 2px 0 rgba(0,0,0,.18);text-transform:uppercase}
 .hero{position:relative;background:#12295e;overflow:hidden}
 .herobg{width:100%;display:block}
-.hero .in{position:absolute;top:9.5%;left:0;right:0;z-index:2;text-align:center;padding:0 26px}
-.hero h1{font-family:var(--serif);font-weight:500;font-size:58px;line-height:1.08;color:#fff;margin:0 auto 14px;max-width:720px}
+.hero::before{content:'';position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(rgba(9,17,40,.66),rgba(9,17,40,.30) 58%,transparent);z-index:1;pointer-events:none}
+.hero .in{position:absolute;top:6%;left:0;right:0;z-index:2;text-align:center;padding:0 26px}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:50px;line-height:1.08;color:#fff;margin:0 auto 12px;max-width:680px;text-shadow:0 1px 14px rgba(9,17,40,.45)}
 .hero h1 em{font-style:italic;color:var(--gold);font-weight:600}
-.hero .sub{font-family:var(--serif);font-style:italic;color:rgba(255,255,255,.78);font-size:16.5px;max-width:430px;margin:0 auto 20px;line-height:1.55}
+.hero .sub{font-family:var(--serif);font-style:italic;color:rgba(255,255,255,.85);font-size:16px;max-width:430px;margin:0 auto 18px;line-height:1.5;text-shadow:0 1px 10px rgba(9,17,40,.6)}
 .cta{display:inline-block;background:#fff;color:var(--navy);font-weight:700;font-size:13px;letter-spacing:1px;padding:15px 30px;border-radius:99px;text-transform:uppercase}
 .cta:hover{background:var(--gold);color:#3a2a05}
 .cta.gold{background:var(--gold);color:#3a2a05}
 .cta.gold:hover{background:#fff;color:var(--navy)}
-.hstat{position:absolute;right:5%;top:34%;color:#fff;text-align:left;z-index:2}
+.hstat{position:absolute;right:4.5%;top:13%;color:#fff;text-align:left;z-index:2;text-shadow:0 1px 10px rgba(9,17,40,.65)}
 .hstat b{font-family:var(--serif);font-size:34px;font-weight:700;display:block}
 .hstat span{font-size:12px;color:rgba(255,255,255,.7);max-width:130px;display:block;line-height:1.45}
-.hlab{position:absolute;left:5%;top:34%;z-index:2;color:rgba(255,255,255,.78);font-family:var(--serif);font-style:italic;font-size:14px;max-width:190px;text-align:left;line-height:1.5}
+.hlab{position:absolute;left:4.5%;top:15%;z-index:2;color:rgba(255,255,255,.85);font-family:var(--serif);font-style:italic;font-size:14px;max-width:190px;text-align:left;line-height:1.5;text-shadow:0 1px 10px rgba(9,17,40,.65)}
 .manifesto{position:relative;background:linear-gradient(#fdfaf3,var(--cream) 34%);padding:80px 26px 70px;text-align:center;overflow:hidden}
 .manifesto h2{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1.25;max-width:860px;margin:auto;color:var(--navy)}
 .manifesto h2 em{font-style:italic}
@@ -35,7 +36,7 @@ a{color:inherit;text-decoration:none}
 .manifesto p{margin-top:22px;color:var(--mut);font-size:15.5px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.6}
 .picker{background:#fff;padding:80px 26px;position:relative;overflow:hidden}
 .picker .in{max-width:1180px;margin:auto}
-.pills{display:flex;gap:14px;overflow:hidden;margin-bottom:46px}
+.pills{display:flex;gap:16px;justify-content:center;margin:0 calc(50% - 50vw) 52px;padding:40px 26px 44px;background:radial-gradient(ellipse 75% 90% at 50% 45%,#f6ecd4 0%,rgba(246,236,212,.55) 55%,rgba(246,236,212,0) 100%)}
 .arch{flex:none;width:150px;height:210px;border-radius:80px 80px 22px 22px;background:var(--cream);border:1px solid var(--cream2);display:flex;align-items:center;justify-content:center;overflow:visible}
 .arch img{width:82%;height:auto;display:block}
 .pick{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:center}
@@ -67,9 +68,10 @@ a{color:inherit;text-decoration:none}
 .ft{background:#0d1f49}
 .ft .in{max-width:1180px;margin:auto;padding:26px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:rgba(255,255,255,.55);font-size:13px}
 @media(max-width:900px){
-.hero h1{font-size:34px}
-.hero .in{top:8%}
-.hero .sub{font-size:14px;margin-bottom:14px}
+.hero h1{font-size:31px;max-width:330px}
+.hero .in{top:62px}
+.hero .sub{font-size:13.5px;margin-bottom:12px;max-width:280px}
+.hero::before{height:60%;background:linear-gradient(rgba(9,17,40,.74),rgba(9,17,40,.34) 55%,transparent)}
 .hero .cta{padding:13px 26px}
 .hd{padding:16px 18px}
 .hd .tape{font-size:9.5px;padding:5px 10px;letter-spacing:.8px}
@@ -111,6 +113,7 @@ a{color:inherit;text-decoration:none}
 <span class="arch"><img src="/assets/cut-chip1.png" alt="A painted pendulum" onerror="this.style.display='none'"></span>
 <span class="arch"><img src="/assets/cut-chip2.png" alt="A painted prism splitting light" onerror="this.style.display='none'"></span>
 <span class="arch"><img src="/assets/cut-chip3.png" alt="A painted rocket" onerror="this.style.display='none'"></span>
+<span class="arch"><img src="/assets/cut-compass.png" alt="A painted compass" onerror="this.style.display='none'"></span>
 </div>
 <div class="pick">
 <div>
