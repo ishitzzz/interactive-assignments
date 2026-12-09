@@ -210,7 +210,7 @@ function nextBtn(n,b,i,enabled){
   let w=n.el.querySelector('.nxt'); const isCur=i===S.idx;
   if(!isCur||!enabled){ if(w) w.remove(); return; }
   if(w) return;
-  w=document.createElement('p'); w.className='nxt'; const gate=b.type==='sim'&&!(()=>{try{return sessionStorage.getItem('mv:'+AID+b.bid);}catch{return 1;}})(); w.innerHTML=`<button data-sim="${b.type==='sim'?b.bid:''}" ${gate?'disabled':''}>${b.type==='sim'?'I have tried it, continue':'Continue'}</button>${gate?'<span class="nh mute sans" style="margin-left:10px;font-size:13.5px">Move a slider or button above first.</span>':''}`;
+  w=document.createElement('p'); w.className='nxt'; const gate=b.type==='sim'&&!(()=>{try{return sessionStorage.getItem('mv:'+AID+b.bid);}catch{return 1;}})(); w.innerHTML=`<button data-sim="${b.type==='sim'?b.bid:''}" ${gate?'disabled':''}>${b.type==='sim'?'I have tried it, continue':'Continue'}</button>${gate?'<span class="nh mute sans" style="display:block;margin:6px 0 0;font-size:13.5px">Move a slider or button above first.</span>':''}`;
   w.firstChild.onclick=()=>{w.firstChild.disabled=true;w.firstChild.dataset.done='1';act({type:'next'});}; n.el.append(w); if(gate) setTimeout(()=>{ const bt=w.firstChild; if(bt&&!bt.dataset.done){ bt.disabled=false; const h=w.querySelector('.nh'); if(h) h.remove(); } },25000);
 }
 function paint(n,b,i){
