@@ -43,7 +43,8 @@ export default async function (req, res, u, p) {
     const rows = db.prepare("SELECT id,topic,level,board,status,created_at,lesson,archived FROM assignments WHERE owner_id=? AND status!='cancelled' AND archived=? ORDER BY created_at DESC").all(me.id, arch);
     return json(res, 200, rows.map((r) => {
       let st = { n: 0, c: 0 }; if (r.lesson) { try { st = statsFor(r); } catch {} }
-      return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived };
+      const la = db.prepare("SELECT MAX(ts) t FROM events WHERE aid=? AND student NOT IN ('Teacher','Helper')").get(r.id);
+      return { last_active: la && la.t ? Number(la.t) : null, id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived };
     }));
   }
   return false;
