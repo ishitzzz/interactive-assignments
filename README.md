@@ -66,6 +66,7 @@ Teacher pages authorise with either the session cookie (owner) or `?key=<teacher
     board.js  whiteboard                               lib/simcheck.js headless check of generated sims
     graph.js  safe expression plotter                  lib/collab.js   groups, caps, flags
                                                        lib/persist.js  optional Redis persistence
+                                                       lib/neon.js     optional Neon Postgres mirror
                                                        lib/db.js       SQLite schema
 
 - One Node process serves static files from `public/`, the JSON API, and the SSE streams. State is SQLite (`node:sqlite`), plus an in-memory cache of live rooms.
@@ -192,9 +193,17 @@ Ops: `GET /healthz` returns JSON (`ok`, `warming`, uptime and `persist` status: 
 | `IA_GEN_DAILY`, `IA_PROXY_HOPS` | Daily cap on new assignments across everyone (default 40); proxies in front of the app (default 1, 0 to ignore `X-Forwarded-For`). Client IP is `CF-Connecting-IP` when present, else the entry that many hops from the end of `X-Forwarded-For`. |
 | `DEMO_TEACHER_KEY`, `DEMO_TEACHER_PASSWORD` | Demo teacher credentials, applied on every boot. Random when unset. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional persistence for hosts with an ephemeral disk. |
+| `IA_NEON_URL` | Neon Postgres connection string. When set, every table is mirrored into Postgres every 30 s (changed rows only). SQLite and Redis keep working unchanged. |
+| `IA_NEON_PRIMARY` | Set to `1` to restore from Neon at boot (when the local database is empty) before trying Redis. Leave unset until parity is proven. |
+| `IA_NEON_SCHEMA` | Postgres schema for the mirror, default `public`. Tests use their own. |
+| `IA_NEON_ALLOW_SHRINK` | Set to `1` to allow a sync that deletes more than half of a Neon table. |
 | `METERED_APP`, `METERED_API_KEY` or `TURN_JSON` | TURN credentials for group voice. Never commit these. |
 
 Design decisions and known limits are in `docs/adr/`. Room ids are 16 hex characters (older 6 character ids still work).
+
+## Neon mirror
+
+`lib/neon.js` copies SQLite into Neon through Neon's HTTPS SQL endpoint (no driver). Tables get the same columns plus `_h`, a hash of the row; only new, changed or deleted rows are sent. A failure is logged, counted and alerted, and never blocks the app. It refuses to sync when the local `users` or `assignments` table is empty while Neon has rows, or when a sync would delete over half of a table, so an empty local database cannot wipe Neon. `GET /healthz` reports `neon` (`ok`, last ping time, sync age, rows, failures); `?db=1` forces a live ping, otherwise it pings at most hourly. Neon's free plan has 100 compute hours a month and suspends after 5 minutes idle, so pinging it every 10 minutes would use most of that: the 10-minute uptime job does not force a database query, an hourly job does. `GET /api/neon-parity` (admin header) compares every row hash. Run `IA_NEON_URL=... IA_NEON_SCHEMA=ia_test node test/t-neon.mjs` to test against a real database.
 
 ## Student tokens
 
@@ -228,6 +237,7 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-limits.mjs        # sign-up limits, headers, async login, dev seed gating (running server on :3450)
     node test/t-roomsave.mjs      # debounced room saves survive SIGTERM and a hard kill
     N=100 node test/load-rooms.mjs # latency and error count with N students (running server on :3450)
+    node test/t-neon.mjs          # needs IA_NEON_URL: sync, drift detection, delete, restore, empty-local refusal
     node test/t-persist.mjs       # chunked persistence against a mock Upstash: no size cap, partial writes, restore, loud failure
     node test/t-log.mjs           # JSON log lines and the alert webhook (rate limited)
     BASE=http://localhost:3450 node test/t-keys.mjs  # answer-key flags, approve and switch, API auth

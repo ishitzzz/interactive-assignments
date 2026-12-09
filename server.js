@@ -11,6 +11,7 @@ import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import * as persist from './lib/persist.js';
+import * as neon from './lib/neon.js';
 import { clientIp, overLimit } from './lib/limits.js';
 import { summarize } from './lib/results.js';
 import * as tokens from './lib/token.js';
@@ -46,11 +47,14 @@ const server = http.createServer(async (req, res) => {
     if (p === '/healthz') {
       let dbOk = true; try { db.prepare('SELECT 1').get(); } catch { dbOk = false; }
       res.writeHead(dbOk ? 200 : 503, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ ok: dbOk, warming, uptimeSec: Math.round(process.uptime()), persist: persist.status(), tokens: { ...tokens.stats, enforcing: tokens.enforcing() } }));
+      if (neon.enabled && (u.searchParams.get('db') === '1' || Date.now() - neon.status().pingAt > 3600000)) await neon.ping();
+      const ns = neon.status();
+      return res.end(JSON.stringify({ ok: dbOk, warming, uptimeSec: Math.round(process.uptime()), persist: persist.status(), neon: neon.enabled ? { ok: ns.pingOk !== false && ns.failures === 0 ? true : ns.pingOk === true && Date.now() - ns.lastErrorAt > 600000, pingOk: ns.pingOk, pingMs: ns.pingMs, pingAgeSec: ns.pingAt ? Math.round((Date.now() - ns.pingAt) / 1000) : null, syncAgeSec: ns.lastOkAt ? Math.round((Date.now() - ns.lastOkAt) / 1000) : null, rows: ns.rows, failures: ns.failures, lastError: ns.lastError } : { enabled: false }, tokens: { ...tokens.stats, enforcing: tokens.enforcing() } }));
     }
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     const adminOk = () => process.env.IA_ADMIN_TOKEN && req.headers['x-admin'] === process.env.IA_ADMIN_TOKEN;
     if (p === '/api/llm-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, llmLog.slice(-50)); }
+    if (p === '/api/neon-parity') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await neon.parity()) || { enabled: false }); }
     if (p === '/api/llm-stats') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await gateway()).stats(Number(new URL(req.url, 'http://x').searchParams.get('s') || 3600) * 1000)); }
     // pages
     const pages = { '/': 'landing.html', '/alt': 'alt.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html', '/gallery': 'gallery.html' };
@@ -67,11 +71,14 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => console.log('interactive-assignments on', PORT));
 async function boot() {
   let restoreOk = true;
-  try { if (await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
+  let fromNeon = false;
+  if (process.env.IA_NEON_PRIMARY === '1') { try { fromNeon = await neon.restore(); if (fromNeon) console.log('[neon] restored from Neon'); } catch (e) { console.error(JSON.stringify({ level: 'error', msg: 'neon restore failed, falling back to Redis', error: String(e.message).slice(0, 200) })); } }
+  try { if (!fromNeon && await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
   if (restoreOk) {
     try { const ran = migrate(db); if (ran.length) console.log('[migrate]', JSON.stringify(ran)); } catch (e) { console.error('[migrate]', e.message); }
     persist.start();
-    process.on('SIGTERM', () => { try { flushRooms(); } catch {} persist.save().catch((e) => console.error('[persist] shutdown flush', e.message)).finally(() => process.exit(0)); });
+    neon.start();
+    process.on('SIGTERM', () => { try { flushRooms(); } catch {} Promise.allSettled([persist.save(), neon.sync()]).then((r) => { r.forEach((x) => { if (x.status === 'rejected') console.error('[persist] shutdown flush', x.reason && x.reason.message); }); }).finally(() => process.exit(0)); });
   }
   try { const g = pruneGhostMembers(); if (g) console.log('[rooms] pruned ghost members', g); } catch (e) { console.error('[prune]', e.message); }
   if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }

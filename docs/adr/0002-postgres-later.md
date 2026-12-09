@@ -1,14 +1,17 @@
 # 2. Move to Postgres when a real pilot starts
 
-Status: proposed. Needs a decision from the owner.
+Status: accepted, in progress. Provider: Neon (chosen by the owner on 9 Dec).
 
-Context. Audit change 2b. The snapshot design in 0001 has no transactions across tables, one writer, and a hard storage limit.
+Context. The snapshot design in 0001 has no transactions across tables, one writer, and a hard storage limit.
 
-Options.
-- Supabase free Postgres: no card needed, but a project is paused after 7 days without activity, and a paused project needs a manual restore. The uptime ping (GitHub Actions every 10 minutes) would hit the app, not the database, so it must also run a cheap query to keep the project awake.
-- Neon free Postgres: scales to zero but wakes on the first query, no manual restore. Free storage is small.
-- Stay on 0001 until the first pilot class (about 30 students).
+Decision. Neon free Postgres, in stages.
+1. Mirror: `lib/neon.js` copies every SQLite table into Neon every 30 s. SQLite and Redis stay in use. Done.
+2. Parity: `/api/neon-parity` compares a hash of every row. Cutover waits until it holds.
+3. Cutover: `IA_NEON_PRIMARY=1` restores from Neon at boot, Redis stays as fallback.
+4. Optional, not approved: replace live SQLite reads with Postgres queries (about 130 synchronous call sites).
 
-Decision needed. Pick a provider, or defer. The work is about 2 to 3 days: schema for users, assignments, jobs, events, rooms; a migration from the snapshot; replace the synchronous `db.prepare` calls (about 150) with an async adapter.
+Why not Supabase: a free project pauses after 7 days idle and needs a manual restore. Neon wakes on the first query.
 
-Not started.
+Neon limits that matter: 100 compute hours per project per month, suspends after 5 minutes idle (cannot be turned off), 1 GB storage. If the compute hours run out, the database is suspended until the next month. Keeping it awake all day would use about 180 hours at the smallest size, so we do not. The 10-minute uptime job checks the app only; the database is pinged at most hourly. The mirror writes only when rows change.
+
+Deferred: moving the teacher key out of the URL (audit F20). The owner said keep it for now and decide later.

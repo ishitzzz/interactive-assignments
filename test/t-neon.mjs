@@ -1,0 +1,31 @@
+import { enabled, sync, parity, ping, restore, status } from '../lib/neon.js';
+import { db } from '../lib/db.js';
+import '../lib/room.js'; import '../lib/collab.js';
+if (!enabled) { console.log('skip: IA_NEON_URL not set'); process.exit(0); }
+let ok = 0, bad = 0;
+const t = (n, c) => { if (c) ok++; else { bad++; console.log('FAIL', n); } };
+db.prepare("INSERT OR REPLACE INTO users(id,email,name,pw,created_at) VALUES('u1','a@b.c','A','x',1)").run();
+db.prepare("INSERT INTO assignments(id,teacher_key,topic,status,created_at) VALUES('a1','k','t','ready',2)").run();
+db.prepare("INSERT INTO events(aid,student,ts,type) VALUES('a1','s',3,'start')").run();
+db.prepare("INSERT INTO jobs(aid,stage,status,attempts,updated) VALUES('a1','lesson','done',1,4)").run();
+t('ping', await ping() === true);
+await sync();
+let p = await parity(); t('in sync after first sync', p.inSync); t('counts', p.tables.users.local === 1 && p.tables.users.remote === 1 && p.tables.events.remote === 1);
+db.prepare("UPDATE assignments SET topic='changed' WHERE id='a1'").run();
+db.prepare("DELETE FROM jobs WHERE aid='a1'").run();
+db.prepare("INSERT INTO events(aid,student,ts,type,data) VALUES('a1','s',5,'x',?)").run('quote " and \\ and ünïcode');
+p = await parity(); t('detects drift', !p.inSync && p.tables.assignments.differ === 1 && p.tables.jobs.extra === 1 && p.tables.events.missing === 1);
+await sync();
+p = await parity(); t('in sync after change and delete', p.inSync);
+const snap = db.prepare('SELECT * FROM events ORDER BY id').all();
+db.exec('DELETE FROM events; DELETE FROM assignments; DELETE FROM users;');
+t('restore into empty db', await restore() === true);
+const back = db.prepare('SELECT * FROM events ORDER BY id').all();
+t('restored rows identical', JSON.stringify(back) === JSON.stringify(snap));
+t('restored assignment', db.prepare("SELECT topic FROM assignments WHERE id='a1'").get().topic === 'changed');
+db.exec('DELETE FROM events; DELETE FROM assignments; DELETE FROM users;');
+let refused = ''; try { await sync(); } catch (e) { refused = e.message; }
+t('empty local database is refused and does not wipe Neon', /refusing/.test(refused));
+const keep = await parity(); t('Neon rows still there', keep.tables.users.remote === 1 && keep.tables.events.remote === 2);
+console.log('neon test pass', ok, 'fail', bad, JSON.stringify(status()));
+process.exit(bad ? 1 : 0);
