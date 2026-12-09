@@ -67,7 +67,7 @@ export function initChat({ post, me, rid }) {
     const s = document.createElement('small'); s.textContent = mine ? 'You' : (m.bot ? 'Helper (AI)' : m.from); const sp = document.createElement('span'); sp.textContent = m.text;
     if (!mine) d.appendChild(s); d.appendChild(sp); const box = $('cdm'); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.appendChild(d);
     if (atEnd || mine) box.scrollTop = box.scrollHeight;
-    if (!mine && !quiet && !root.classList.contains('open')) { unread++; if (rcn()) { rcn().textContent = unread; rcn().hidden = false; } }
+    if (!mine && !quiet && m.kind !== 'proactive' && !root.classList.contains('open')) { unread++; if (rcn()) { rcn().textContent = unread; rcn().hidden = false; } }
   };
   let known = null;
   const note = (t) => { const d = document.createElement('div'); d.className = 'cs'; d.textContent = t; $('cdm').appendChild(d); };

@@ -232,6 +232,20 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, 200, { ok: true, removed: n, rooms });
     }
+    if (req.method === 'GET' && (m = p.match(/^\/api\/assignments\/(\w+)\/events$/))) {
+      const a = authA(req, m[1], u.searchParams.get('key')); if (!a) return json(res, 403, { error: 'wrong key' });
+      const st = u.searchParams.get('student');
+      const events = st
+        ? db.prepare('SELECT id, student, ts, type, block, data FROM events WHERE aid=? AND student=? ORDER BY id').all(m[1], String(st).slice(0, 60))
+        : db.prepare('SELECT id, student, ts, type, block, data FROM events WHERE aid=? ORDER BY id LIMIT 5000').all(m[1]);
+      return json(res, 200, { events });
+    }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/events-delete$/))) {
+      const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+      const ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter(Number.isInteger).slice(0, 500); if (!ids.length) return json(res, 400, { error: 'ids needed' });
+      let n = 0; for (const id of ids) n += db.prepare('DELETE FROM events WHERE aid=? AND id=?').run(m[1], id).changes;
+      return json(res, 200, { ok: true, removed: n });
+    }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/results$/))) {
       const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
       const ev = db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(m[1]);
