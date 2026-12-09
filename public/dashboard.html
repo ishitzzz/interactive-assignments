@@ -1,13 +1,40 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="/style.css"></head>
 <body><div class="nav" id="nav"></div>
-<div class="wrap" style="max-width:820px"><h1 style="font:700 28px system-ui">Your assignments</h1><div id="l" class="card sans" style="padding:6px 20px">Loading...</div></div>
+<div class="wrap" style="max-width:820px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><h1 style="font:700 28px system-ui">Your assignments</h1><button class="btn ghost sm" id="at" type="button">Show archived</button></div>
+<div id="l" class="card sans" style="padding:6px 20px">Loading...</div></div>
 <script src="/nav.js"></script><script>
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-fetch('/api/my/assignments').then(async r=>{
+const l=document.getElementById('l'),at=document.getElementById('at');
+let arch=false,menu=null;
+const closeMenu=()=>{ if(menu){ menu.remove(); menu=null; } };
+document.addEventListener('click',closeMenu);
+const act=async(id,what,body)=>{ const r=await fetch(`/api/assignments/${id}/${what}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); return r.ok; };
+const load=async()=>{
+ const r=await fetch('/api/my/assignments'+(arch?'?archived=1':''));
  if(r.status===401){location.href='/login';return;}
- const a=await r.json(); const l=document.getElementById('l');
- if(!a.length){l.innerHTML='<p>No assignments yet.</p><p><a class="btn" href="/new">Create your first</a></p>';return;}
+ const a=await r.json();
+ at.textContent=arch?'Hide archived':'Show archived';
+ if(!a.length){l.innerHTML=arch?'<p>No archived assignments.</p>':'<p>No assignments yet.</p><p><a class="btn" href="/new">Create your first</a></p>';return;}
  l.innerHTML=a.map(x=>`<div class="arow"><div class="t"><b>${esc(x.title)}</b><span class="m">${esc(x.level)} | ${new Date(x.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} | ${x.status==='ready'?`${x.students} student${x.students==1?'':'s'}, ${x.completed} finished`:esc(x.status)}</span></div>
- ${x.status==='ready'?`<a class="btn ghost sm" href="/t/${x.id}">Results</a><a class="btn ghost sm" href="/ed/${x.id}">Edit</a><button class="btn sm" onclick="navigator.clipboard.writeText(location.origin+'/a/${x.id}');this.textContent='Copied'">Copy link</button>`:''}</div>`).join('');
-});
+ ${x.status==='ready'?`<a class="btn ghost sm" href="/t/${x.id}">Results</a><a class="btn ghost sm" href="/ed/${x.id}">Edit</a><button class="btn sm" onclick="navigator.clipboard.writeText(location.origin+'/a/${x.id}');this.textContent='Copied'">Copy link</button>`:''}<button class="btn ghost sm dots" data-id="${x.id}" data-arch="${x.archived?1:0}" data-title="${esc(x.title)}" type="button" aria-label="More actions">&hellip;</button></div>`).join('');
+ l.querySelectorAll('.dots').forEach(b=>b.onclick=e=>{
+  e.stopPropagation(); closeMenu();
+  const m=document.createElement('div'); m.className='cardmenu';
+  m.innerHTML=`<button type="button" data-a="archive">${b.dataset.arch==='1'?'Unarchive':'Archive'}</button><button type="button" data-a="delete" class="danger">Delete</button>`;
+  document.body.append(m);
+  const r2=b.getBoundingClientRect(); m.style.top=(r2.bottom+window.scrollY+4)+'px'; m.style.left=Math.min(r2.left+window.scrollX,window.innerWidth-m.offsetWidth-8)+'px';
+  menu=m;
+  m.onclick=async ev=>{
+   ev.stopPropagation();
+   const what=ev.target.dataset.a; if(!what)return;
+   closeMenu();
+   if(what==='delete'){ if(!confirm(`Delete "${b.dataset.title}"? Students will no longer be able to open it, and its results will be removed. This cannot be undone.`)) return; await act(b.dataset.id,'delete'); }
+   else await act(b.dataset.id,'archive',{archived:b.dataset.arch!=='1'});
+   load();
+  };
+ });
+};
+at.onclick=()=>{arch=!arch;load();};
+load();
 </script></body></html>

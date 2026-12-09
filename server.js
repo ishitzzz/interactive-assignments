@@ -28,33 +28,43 @@ const getA = (id) => db.prepare('SELECT * FROM assignments WHERE id=?').get(id);
 
 async function runGeneration(id, input) {
   const setP = (p) => db.prepare('UPDATE assignments SET progress=? WHERE id=?').run(p, id);
+  const aborted = () => { const r = db.prepare('SELECT status FROM assignments WHERE id=?').get(id); return !r || r.status === 'cancelled'; };
   try {
     setP('Writing the lesson and questions');
     const lesson = await generateLesson(input);
+    if (aborted()) return;
     const sims = lesson.blocks.filter((b) => b.type === 'sim');
     const placeholder = '<!doctype html><html><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:70vh;margin:0;color:#626569;font-size:15px"><p>This simulation is being built. It appears here in about a minute.</p><script>setTimeout(function(){location.reload()},10000)</script></body></html>';
     for (const b of sims) db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, placeholder, '');
+    if (aborted()) return;
     db.prepare("UPDATE assignments SET status='ready', lesson=?, progress=? WHERE id=?").run(JSON.stringify(lesson), sims.length ? `Link ready to share. Building ${sims.length} simulation${sims.length === 1 ? '' : 's'}...` : 'Link ready to share. Finishing touches...', id);
     let done = 0;
     await Promise.all(sims.map(async (b) => {
       try {
+        if (aborted()) return;
         const { html, model } = await buildSim(b, lesson);
+        if (aborted()) return;
         db.prepare('INSERT OR REPLACE INTO sims(aid,sim_id,html,model) VALUES(?,?,?,?)').run(id, b.id, html, model);
         db.prepare('INSERT OR REPLACE INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,1,?,?,?)').run(id, b.id, html, 'Generated', Date.now());
       } catch (e) { console.error('[sim build failed]', id, b.id, e.message); }
       setP(`Built ${++done} of ${sims.length} simulations`);
     }));
+    if (aborted()) return;
     setP('Writing extra practice questions for students who need them');
     try { lesson.bank = await generateBank(lesson); db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(lesson), id); } catch (e) { console.error('[bank failed]', id, e.message); }
+    if (aborted()) return;
     setP('Finding resources for each concept');
     const cname = (c) => lesson.concepts.find((x) => x.id === c)?.name || c;
     try {
       await Promise.all(lesson.concepts.map(async (c) => {
+        if (aborted()) return;
         const r = await findResources(c.name, { title: lesson.title, level: input.level });
+        if (aborted()) return;
         db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, 'c:' + c.id, JSON.stringify(r));
         for (const q of lesson.blocks.filter((b) => b.type === 'question' && b.concept === c.id)) db.prepare('INSERT OR REPLACE INTO resources(aid,qid,data) VALUES(?,?,?)').run(id, q.id, JSON.stringify(r));
       }));
     } catch (e) { console.error('[resources failed]', id, e.message); }
+    if (aborted()) return;
     db.prepare("UPDATE assignments SET lesson=?, progress='Ready' WHERE id=?").run(JSON.stringify(lesson), id);
   } catch (e) {
     console.error('[generation failed]', id, e.message);
@@ -93,11 +103,21 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/me') { const me = userFrom(req); return json(res, me ? 200 : 401, me || { error: 'not logged in' }); }
     if (p === '/api/my/assignments') {
       const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
-      const rows = db.prepare('SELECT id,topic,level,board,status,created_at,lesson FROM assignments WHERE owner_id=? ORDER BY created_at DESC').all(me.id);
+      const arch = u.searchParams.get('archived') === '1' ? 1 : 0;
+      const rows = db.prepare("SELECT id,topic,level,board,status,created_at,lesson,archived FROM assignments WHERE owner_id=? AND status!='cancelled' AND archived=? ORDER BY created_at DESC").all(me.id, arch);
       return json(res, 200, rows.map((r) => {
         let st = { n: 0, c: 0 }; if (r.lesson) { try { const sm = summarize(JSON.parse(r.lesson), db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(r.id)); st = { n: sm.total_students, c: sm.completed }; } catch {} }
-        return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c };
+        return { id: r.id, title: r.lesson ? JSON.parse(r.lesson).title : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived };
       }));
+    }
+    if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/(cancel|archive|delete)$/))) {
+      const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
+      const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
+      if (m[2] === 'cancel') { if (a.status === 'generating') db.prepare("UPDATE assignments SET status='cancelled', progress='Cancelled' WHERE id=?").run(m[1]); return json(res, 200, { ok: true, cancelled: a.status === 'generating' }); }
+      if (m[2] === 'archive') { const b = await body(req); db.prepare('UPDATE assignments SET archived=? WHERE id=?').run(b.archived ? 1 : 0, m[1]); return json(res, 200, { ok: true }); }
+      db.prepare('DELETE FROM assignments WHERE id=?').run(m[1]);
+      for (const t of ['sims', 'sim_versions', 'resources', 'events', 'rooms', 'challenges']) db.prepare(`DELETE FROM ${t} WHERE aid=?`).run(m[1]);
+      return json(res, 200, { ok: true });
     }
     if (req.method === 'POST' && p === '/api/assignments') {
       const b = await body(req);

@@ -284,3 +284,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,.opt:focus-visible{outl
 input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--acc);box-shadow:none}
 #chp{align-items:center}#chp input[type=checkbox]{width:18px;height:18px;margin:0}
 .bpal{margin-bottom:12px;row-gap:8px}.bpal+.mute{margin-top:0}
+.cardmenu{position:absolute;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.12);padding:6px;display:flex;flex-direction:column;min-width:140px}
+.cardmenu button{all:unset;font:500 14px system-ui;padding:9px 12px;border-radius:7px;cursor:pointer;color:var(--ink,#0f172a)}
+.cardmenu button:hover{background:rgba(15,23,42,.06)}
+.cardmenu button.danger{color:#b91c1c}
