@@ -283,3 +283,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,.opt:focus-visible{outl
 @media(max-width:600px){#qbw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}#qbw .pick{margin-left:0}}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--acc);box-shadow:none}
 #chp{align-items:center}#chp input[type=checkbox]{width:18px;height:18px;margin:0}
+.bpal{margin-bottom:12px;row-gap:8px}.bpal+.mute{margin-top:0}
