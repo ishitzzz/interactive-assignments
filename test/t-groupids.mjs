@@ -1,0 +1,13 @@
+const B=process.env.BASE||'http://localhost:3450';const j=async(m,u,b)=>{const r=await fetch(B+u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json();};
+const sd=await j('POST','/api/dev/seed');const A=sd.id,K=sd.key;let f=0;const ck=(n,c)=>{if(!c)f++;console.log(c?'ok':'FAIL',n)};
+let r=await j('POST',`/api/assignments/${A}/collab`,{key:K,enabled:true,groups:[{name:'G1',members:['Ann','Bob']},{name:'G2',members:['Cy','Di']}]});
+const ids=r.groups.map(g=>g.id);
+r=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[{name:'G1',members:['Ann','Bob']},{name:'G2',members:['Cy','Di']}]});
+ck('same config keeps ids',JSON.stringify(r.groups.map(g=>g.id))===JSON.stringify(ids));
+r=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[{name:'G1',members:['Ann']},{name:'G2',members:['Cy','Di','Bob']}]});
+ck('moving one student keeps ids',JSON.stringify(r.groups.map(g=>g.id))===JSON.stringify(ids));
+r=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[{name:'Renamed',members:['Ann']},{name:'Other',members:['Cy','Di','Bob']}]});
+ck('rename keeps ids by overlap',JSON.stringify(r.groups.map(g=>g.id))===JSON.stringify(ids));
+r=await j('POST',`/api/assignments/${A}/collab`,{key:K,groups:[{name:'N',members:['Zed']}]});
+ck('new group gets a new id',r.groups[0].id&&!ids.includes(r.groups[0].id)||ids.includes(r.groups[0].id)===false);
+process.exit(f?1:0);
