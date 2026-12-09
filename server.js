@@ -224,7 +224,13 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
       const name = String(b.name || '').slice(0, 60); if (!name) return json(res, 400, { error: 'name needed' });
       const n = db.prepare('DELETE FROM events WHERE aid=? AND student=?').run(m[1], name).changes;
-      return json(res, 200, { ok: true, removed: n });
+      let rooms = 0;
+      for (const x of db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1])) {
+        let st; try { st = JSON.parse(x.state); } catch { continue; }
+        const ms = Object.keys(st.members || {});
+        if (ms.length === 1 && ms[0] === name) rooms += db.prepare('DELETE FROM rooms WHERE id=?').run(x.id).changes;
+      }
+      return json(res, 200, { ok: true, removed: n, rooms });
     }
     if ((m = p.match(/^\/api\/assignments\/(\w+)\/results$/))) {
       const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });

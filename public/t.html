@@ -42,6 +42,6 @@ async function load(){
   });
   if(h===window._last) return; window._last=h; const y=scrollY; document.getElementById('m').innerHTML=h; scrollTo(0,y);
 }
-document.getElementById('m').addEventListener('click',async e=>{ const a=e.target.closest('[data-delstu]'); if(!a) return; e.preventDefault(); const name=a.dataset.delstu; if(!confirm('Remove '+name+' and all their answers from these results? This cannot be undone.')) return; const r=await fetch(`/api/assignments/${AID}/student-delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,name})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error){alert(j.error||'Could not remove them. Try again.');return;} load(); });
+document.getElementById('m').addEventListener('click',async e=>{ const a=e.target.closest('[data-delstu]'); if(!a) return; e.preventDefault(); const name=a.dataset.delstu; if(!confirm('Remove '+name+', their answers and their solo sessions from these results? This cannot be undone.')) return; const r=await fetch(`/api/assignments/${AID}/student-delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,name})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error){alert(j.error||'Could not remove them. Try again.');return;} load(); });
 load(); setInterval(()=>{ if(!document.hidden) load(); },6000);
 </script></body></html>

@@ -32,7 +32,7 @@ const WATCH=qs.get('watch'), KEYQ=qs.get('key')||'';
 const frames=new WeakMap(), frameEls=new Map();
 const CQ=new URLSearchParams(location.search).get('c'); let chInfo=null, clockOff=0, tmr=null, lbT=null;
 let pcShown='',pcDismiss=new Set();
-let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||localStorage.getItem('ia-room-'+AID), S=null, board, es;
+let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||(qs.get('fresh')?(localStorage.removeItem('ia-room-'+AID),null):localStorage.getItem('ia-room-'+AID)), S=null, board, es;
 const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',body:JSON.stringify({name:me,...(WATCH?{key:KEYQ}:{}),...b}),keepalive:true});
 const act=b=>WATCH?Promise.resolve({}):post('act',b);
 const note=t=>{ const d=document.createElement('div'); d.className='sans'; d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2400); };
