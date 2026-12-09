@@ -37,7 +37,7 @@ export function initChat({ post, me, rid }) {
   const root = document.createElement('div'); root.id = 'cd';
   root.innerHTML = `<button id="cdb" aria-label="Open chat">Chat <b id="cdn" hidden>0</b></button>
 <div id="cdp" role="dialog" aria-label="Chat"><div id="cdh"><h3>Chat</h3><button id="cinv" title="Copy invite link">Invite</button><button id="cva" title="Voice call">Voice</button><button id="cvv" title="Video call">Video</button><button id="cdx" aria-label="Close chat">✕</button></div>
-<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Ask the study helper anything, or tap a suggestion. In a group, start with @helper.</div><label id="chp"><input type="checkbox" id="chk" checked> The helper reads this room's chat and can step in when someone is stuck.</label><div id="cde"></div>
+<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Ask the study helper anything, or tap a suggestion. In a group, start with @helper.</div><label id="chp"><input type="checkbox" id="chk" checked> The helper reads this chat and can step in when someone is stuck.</label><div id="cde"></div>
 <div id="cch" aria-label="Ask the helper"></div><form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="Message" autocomplete="off"><button class="go" type="submit">Send</button></form></div>`;
   document.body.appendChild(root);
   const $ = (id) => root.querySelector('#' + id);
@@ -54,9 +54,9 @@ export function initChat({ post, me, rid }) {
   const chips = (st) => {
     cur = st || {}; const key = [st.type, st.answered, st.wrong, st.done].join(); if (key === chipKey) return; chipKey = key;
     let list;
-    if (st.type === 'question') list = st.wrong ? ['Why is this wrong?', 'Explain simpler', 'Give an example'] : st.answered ? ['Explain simpler', 'Give an example'] : ['Give me a hint', 'Explain simpler', 'Give an example'];
-    else if (st.type === 'sim' || st.type === 'graph') list = ['What should I notice?', 'Explain simpler', 'Give an example'];
-    else list = ['Explain simpler', 'Give an example', 'Make it shorter'];
+    if (st.type === 'question') list = st.wrong ? ['Why is this wrong?', 'Explain it more simply', 'Give me an example'] : st.answered ? ['Explain it more simply', 'Give me an example'] : ['Give me a hint', 'Explain it more simply', 'Give me an example'];
+    else if (st.type === 'sim' || st.type === 'graph') list = ['What should I notice?', 'Explain it more simply', 'Give me an example'];
+    else list = ['Explain it more simply', 'Give me an example', 'Make it shorter'];
     $('cch').innerHTML = list.map((t) => `<button type="button">${t}</button>`).join('');
   };
   $('cch').onclick = (e) => { if (e.target.tagName !== 'BUTTON') return; const text = e.target.textContent; post('chat', { text, bid: cur.bid, helper: true }); };
