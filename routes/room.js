@@ -82,7 +82,7 @@ export default async function (req, res, u, p) {
       attachChallenge(st, c.code, c.minutes);
       return json(res, 200, { ok: true });
     }
-    const r = roomAct(st, who, b, (type, block, data) => log(st.aid, who, type, block, data));
+    const r = roomAct(st, who, b, (type, block, data) => { const as = data && data.as; if (as) { data = { ...data }; delete data.as; } return log(st.aid, as || who, type, block, data); });
     return json(res, r.error ? 400 : 200, r);
   }
   return false;
