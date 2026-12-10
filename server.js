@@ -70,6 +70,8 @@ const server = http.createServer(async (req, res) => {
     (console.error('[500]', e.message), json(res, 500, { error: 'Something went wrong. Please try again.' }));
   }
 });
+process.on('unhandledRejection', (e) => console.error(JSON.stringify({ level: 'error', msg: 'unhandledRejection kept alive', error: String((e && e.message) || e).slice(0, 300) })));
+process.on('uncaughtException', (e) => console.error(JSON.stringify({ level: 'error', msg: 'uncaughtException kept alive', error: String((e && e.message) || e).slice(0, 300) })));
 server.listen(PORT, () => console.log('interactive-assignments on', PORT));
 async function boot() {
   let restoreOk = true;
