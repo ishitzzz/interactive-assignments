@@ -65,6 +65,9 @@ export default async function (req, res, u, p) {
     if (runningJobs.has(m[1])) return json(res, 409, { error: 'A retry is already running.' });
     const failed = db.prepare("SELECT stage FROM jobs WHERE aid=? AND status IN ('failed','running')").all(m[1]).map((x) => x.stage).filter((x) => x !== 'lesson');
     if (b.stage === 'keys' && !failed.includes('keys')) failed.push('keys');
+    // The teacher's Regenerate simulation button sits on a sim whose check never passed, and that sim
+    // may be recorded as a finished job. Asking for the stage explicitly must still rebuild it.
+    if (b.stage === 'sims' && !failed.includes('sims')) failed.push('sims');
     if (!failed.length) return json(res, 200, { ok: true, stages: [] });
     runningJobs.add(m[1]);
     runStages(m[1], JSON.parse(a.lesson), { level: a.level }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
