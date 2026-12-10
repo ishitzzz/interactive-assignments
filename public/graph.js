@@ -28,18 +28,49 @@ export function mountGraph(el, b, init, onChange) {
     const W = cv.width, H = cv.height, L = 64, R = 16, T = 30, Bt = 58;
     const floor = floorOf(b);
     let ymin = b.ymin, ymax = b.ymax, top = -Infinity, bot = Infinity;
-    fns.forEach((f) => { for (let k = 0; k <= 200; k++) { const y = f({ x: b.xmin + (b.xmax - b.xmin) * k / 200, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
-    if (Number.isFinite(top)) { if (b.yfit) { const pad = (top - Math.min(bot, 0) || 1) * 0.12; ymax = top + pad; ymin = Math.min(bot, 0) < 0 ? bot - pad : Math.min(0, ymin); } else if (top > ymax) ymax = top * 1.1; }
+    // Domain and range from the current curve, not from the spec: a trajectory that
+    // lands past the spec's window must still be on the plot, and the apex must set
+    // ymax. One shared path, so two drawings cannot disagree.
+    const spanX = (b.xmax - b.xmin) || 1;
+    let xmaxD = b.xmax;
+    let landMax = null;
+    fns.forEach((f) => {
+      const y0 = f({ x: b.xmin, ...vals });
+      let land = null, rising = Number.isFinite(y0) ? false : true;
+      for (let k = 1; k <= 2000; k++) {
+        const x = b.xmin + spanX * 20 * k / 2000;
+        const y = f({ x, ...vals });
+        if (!Number.isFinite(y)) continue;
+        if (y > y0 + 1e-9) rising = true;
+        if (rising && y <= y0 + 1e-9) { land = x; break; }
+      }
+      // the plot spans where the curve actually goes: out to the landing when it
+      // lands later than the spec window, and in when it lands earlier
+      if (land !== null && (landMax === null || land > landMax)) landMax = land;
+    });
+    if (landMax !== null) xmaxD = Math.min(b.xmin + spanX * 20, Math.max(landMax, (b.xmax - b.xmin) * 0.02));
+    fns.forEach((f) => { for (let k = 0; k <= 240; k++) { const y = f({ x: b.xmin + (xmaxD - b.xmin) * k / 240, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
+    if (Number.isFinite(top)) {
+      if (b.yfit) { const pad = (top - Math.min(bot, 0) || 1) * 0.12; ymax = top + pad; ymin = Math.min(bot, 0) < 0 ? bot - pad : Math.min(0, ymin); }
+      else if (top > ymax) ymax = top * 1.1;
+    }
+    // a floor so the curve never collapses into a flat line, and never an empty frame
+    const floorSpan = Math.max(1e-6, Math.abs(ymax) * 0.02, Math.abs(ymin) * 0.02);
+    if (!(ymax - ymin > floorSpan)) ymax = ymin + floorSpan * 50;
     if (floor !== null && ymin < floor) ymin = floor;
-    const X = (x) => L + (x - b.xmin) / (b.xmax - b.xmin) * (W - L - R), Y = (y) => H - Bt - (y - ymin) / (ymax - ymin) * (H - T - Bt);
+    const X = (x) => L + (x - b.xmin) / ((xmaxD - b.xmin) || 1) * (W - L - R), Y = (y) => H - Bt - (y - ymin) / (ymax - ymin) * (H - T - Bt);
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.font = '24px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#556'; ctx.strokeStyle = '#e6e8ee'; ctx.lineWidth = 1;
-    const tx = nice(b.xmax - b.xmin), ty = nice(ymax - ymin);
-    for (let x = Math.ceil(b.xmin / tx) * tx; x <= b.xmax + 1e-9; x += tx) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - Bt); ctx.stroke(); ctx.fillText(fmt(x), X(x), H - Bt + 24); }
+    const tx = nice(xmaxD - b.xmin), ty = nice(ymax - ymin);
+    // label precision follows the tick step, so small ranges do not print the same
+    // number on every tick
+    const dec = (step) => (step >= 1 ? 0 : Math.min(6, Math.max(0, Math.ceil(-Math.log10(step)))));
+    const fx = (v) => v.toFixed(dec(tx)).replace(/\.?0+$/, '') || '0', fy = (v) => v.toFixed(dec(ty)).replace(/\.?0+$/, '') || '0';
+    for (let x = Math.ceil(b.xmin / tx) * tx; x <= xmaxD + 1e-9; x += tx) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - Bt); ctx.stroke(); ctx.fillText(fx(x), X(x), H - Bt + 24); }
     ctx.textAlign = 'right';
-    for (let y = Math.ceil(ymin / ty) * ty; y <= ymax + 1e-9; y += ty) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fmt(y), L - 8, Y(y) + 6); }
+    for (let y = Math.ceil(ymin / ty) * ty; y <= ymax + 1e-9; y += ty) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fy(y), L - 8, Y(y) + 6); }
     ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 1.6;
-    if (b.xmin <= 0 && b.xmax >= 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - Bt); ctx.stroke(); }
+    if (b.xmin <= 0 && xmaxD >= 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - Bt); ctx.stroke(); }
     if (ymin <= 0 && ymax >= 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
     ctx.font = '28px system-ui,sans-serif'; ctx.fillStyle = '#1f2a44';
     ctx.textAlign = 'left'; ctx.fillText(plainText(b.ylabel) || 'y', 4, 22);
@@ -48,7 +79,7 @@ export function mountGraph(el, b, init, onChange) {
     fns.forEach((f, i) => {
       ctx.strokeStyle = colOf(b, i); ctx.lineWidth = 2.6; ctx.beginPath(); let pen = false, prev = null;
       for (let k = 0; k <= 400; k++) {
-        const x = b.xmin + (b.xmax - b.xmin) * k / 400; const y = f({ x, ...vals });
+        const x = b.xmin + (xmaxD - b.xmin) * k / 400; const y = f({ x, ...vals });
         if (floor !== null && Number.isFinite(y) && y < floor) break;
         if (!Number.isFinite(y) || (prev !== null && Math.abs(y - prev) > (ymax - ymin) * 3)) { pen = false; prev = null; continue; }
         prev = y; pen ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); pen = true;
@@ -64,8 +95,8 @@ export function mountGraph(el, b, init, onChange) {
       if (hit(yy)) { yy = y; n = 0; while (hit(yy) && n++ < 8) yy += 16; }
       placed.push({ x0, x1: x0 + w, y0: yy - 12, y1: yy + 3 }); ctx.fillText(txt, x, yy);
     };
-    const peakX = (si) => { let bx = b.xmin, by = -Infinity; for (let k = 0; k <= 400; k++) { const x = b.xmin + (b.xmax - b.xmin) * k / 400; const y = fns[si]({ x, ...vals }); if (Number.isFinite(y) && y > by) { by = y; bx = x; } } return bx; };
-    const rootX = (si) => { let last = null; for (let k = 1; k <= 400; k++) { const x = b.xmin + (b.xmax - b.xmin) * k / 400; const y = fns[si]({ x, ...vals }); const x0 = b.xmin + (b.xmax - b.xmin) * (k - 1) / 400; const y0 = fns[si]({ x: x0, ...vals }); if (Number.isFinite(y) && Number.isFinite(y0) && y0 !== y && (y0 > 0) !== (y > 0)) last = x0 + (x - x0) * (Math.abs(y0) / Math.abs(y0 - y)); } return last; };
+    const peakX = (si) => { let bx = b.xmin, by = -Infinity; for (let k = 0; k <= 400; k++) { const x = b.xmin + (xmaxD - b.xmin) * k / 400; const y = fns[si]({ x, ...vals }); if (Number.isFinite(y) && y > by) { by = y; bx = x; } } return bx; };
+    const rootX = (si) => { let last = null; for (let k = 1; k <= 400; k++) { const x = b.xmin + (xmaxD - b.xmin) * k / 400; const y = fns[si]({ x, ...vals }); const x0 = b.xmin + (xmaxD - b.xmin) * (k - 1) / 400; const y0 = fns[si]({ x: x0, ...vals }); if (Number.isFinite(y) && Number.isFinite(y0) && y0 !== y && (y0 > 0) !== (y > 0)) last = x0 + (x - x0) * (Math.abs(y0) / Math.abs(y0 - y)); } return last; };
     (b.markers || []).forEach((m) => {
       const si = Math.min(Math.max(0, m.series | 0), fns.length - 1);
       const lab0 = String(m.label || '');
@@ -74,7 +105,7 @@ export function mountGraph(el, b, init, onChange) {
       let mx = Number(m.x);
       if (wantsPeak) mx = peakX(si);
       else if (wantsRoot) { const r = rootX(si); if (r !== null) mx = r; }
-      if (!Number.isFinite(mx) || !(mx >= b.xmin && mx <= b.xmax)) return;
+      if (!Number.isFinite(mx) || !(mx >= b.xmin && mx <= xmaxD)) return;
       const my0 = fns[si]({ x: mx, ...vals }), my = floor !== null && Number.isFinite(my0) && my0 < floor ? floor : my0, c = m.color || colOf(b, si);
       ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(X(mx), H - Bt); ctx.lineTo(X(mx), Number.isFinite(my) ? Y(my) : T); ctx.stroke(); ctx.setLineDash([]);
@@ -83,7 +114,7 @@ export function mountGraph(el, b, init, onChange) {
       ctx.restore();
     });
     b.params.forEach((p, pi) => {
-      if (used[pi] || !fns.length) return; const mx = vals[p.name]; if (!(mx >= b.xmin && mx <= b.xmax)) return;
+      if (used[pi] || !fns.length) return; const mx = vals[p.name]; if (!(mx >= b.xmin && mx <= xmaxD)) return;
       const my1 = fns[0]({ x: mx, ...vals }); if (!Number.isFinite(my1)) return;
       const my = floor !== null && my1 < floor ? floor : my1;
       const c = colOf(b, 0); ctx.save(); ctx.fillStyle = c;
