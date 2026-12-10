@@ -40,10 +40,10 @@ function draw(){
   $('#auto').onclick=()=>save({auto:{n:Number($('#an').value)}});
   $('#add').onclick=()=>save({groups:[...groupsOut(),{name:'Group '+(C.groups.length+1),members:[]}]});
   $('#nb').onclick=()=>{ const v=$('#nn').value.trim(); if(!v) return; (async()=>{ try{ C=await api('/collab',{invite:v}); }catch(e){ msg=e.message; draw(); return; } const gs=groupsOut(); const t=gs.find(g=>g.members.length<4); if(t){ t.members.push(v); save({groups:gs}); } else { msg=v+' was added to the list. No group has room, so add a group or free a spot to place them.'; draw(); } })(); };
-  document.querySelectorAll('.rmn').forEach(b=>b.onclick=()=>save({uninvite:b.dataset.n}));
+  document.querySelectorAll('.rmn').forEach(b=>b.onclick=()=>{ if(!confirm('Remove '+b.dataset.n+' from the class list?')) return; save({uninvite:b.dataset.n}); });
   document.querySelectorAll('[data-g]').forEach(box=>{ const i=Number(box.dataset.g);
     box.querySelector('.gn').onchange=e=>{ const gs=groupsOut(); gs[i].name=e.target.value; save({groups:gs}); };
-    box.querySelector('.gdel').onclick=()=>{ const gs=groupsOut(); gs.splice(i,1); save({groups:gs}); };
+    box.querySelector('.gdel').onclick=()=>{ if(!confirm('Delete this group? Its students go back to the unassigned list.')) return; const gs=groupsOut(); gs.splice(i,1); save({groups:gs}); };
     box.querySelectorAll('.mv').forEach(s=>s.onchange=()=>{ if(s.value==='') return; const gs=groupsOut(); gs[i].members=gs[i].members.filter(x=>x!==s.dataset.n); if(s.value!=='x') gs[Number(s.value)].members.push(s.dataset.n); save({groups:gs}); });
     const fa=box.querySelector('.fa'); if(fa) fa.onchange=()=>{ if(!fa.value) return; const gs=groupsOut(); gs[i].members.push(fa.value); save({groups:gs}); };
     box.querySelectorAll('.mod').forEach(b=>b.onclick=async()=>{ try{ await api('/collab/mod',{gid:C.groups[i].id,name:b.dataset.n,action:b.dataset.a}); }catch(e){ msg=e.message; } load(); });
