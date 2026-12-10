@@ -33,7 +33,7 @@ export default async function (req, res, u, p) {
       if (!watch) {
         if (!joinRoom(st, name)) return json(res, 403, { error: 'You are not part of this group room.' });
         if (st.group) { const was = (db.prepare("SELECT 1 FROM events WHERE aid=? AND student=? AND type='member_joined' AND data LIKE ?").get(st.aid, name, '%' + st.group.id + '%')); log(st.aid, name, was ? 'member_reconnected' : 'member_joined', null, { room: st.id, group_id: st.group.id }); res.on('close', () => log(st.aid, name, 'member_left', null, { room: st.id, group_id: st.group.id })); }
-        else log(st.aid, name, 'start', null, { room: st.id, joined: true });
+        else { log(st.aid, name, 'start', null, { room: st.id, joined: true }); log(st.aid, name, 'block_view', st.seq[st.idx], { room: st.id, first: true }); }
       }
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.write('retry: 2000\n' + ': ' + ' '.repeat(2048) + '\n\n');

@@ -10,7 +10,7 @@ for i in 1 2 3 4 5 6 7 8; do
   echo "step $i current=$CUR"
   [ "$CUR" = "question" ] && break
   act ",\"type\":\"next\"" > /dev/null
-  sleep 0.3
+  sleep 1.6
   S=$(state)
 done
 QID=$(echo "$S" | jq -r '.idx as $x | .blocks[$x].bid')
@@ -20,7 +20,7 @@ echo "answer2: $(act ",\"type\":\"answer\",\"qid\":\"$QID\",\"option\":1,\"ms\":
 S=$(state)
 echo "after two wrong: current block type=$(echo "$S" | jq -r '.idx as $x | .blocks[$x].type') title=$(echo "$S" | jq -r '.idx as $x | .blocks[$x].title // ""')"
 echo "body: $(echo "$S" | jq -r '.idx as $x | .blocks[$x].body // ""' | tr '\n' '|' | head -c 400)"
-act ",\"type\":\"next\"" > /dev/null; sleep 0.4
+act ",\"type\":\"next\"" > /dev/null; sleep 1.6
 S=$(state)
 NQ=$(echo "$S" | jq -r '.idx as $x | .blocks[$x].bid')
 echo "next block: type=$(echo "$S" | jq -r '.idx as $x | .blocks[$x].type') bid=$NQ stem=$(echo "$S" | jq -r '.idx as $x | .blocks[$x].stem // ""' | head -c 90)"
