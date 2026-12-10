@@ -85,7 +85,11 @@ async function boot() {
   try { if (!fromNeon && await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
   if (restoreOk) {
     try { const ran = migrate(db); if (ran.length) console.log('[migrate]', JSON.stringify(ran)); } catch (e) { console.error('[migrate]', e.message); }
-    if (process.env.IA_REPAIR_KEYS === '1') {
+    // Two ways in, both explicit: an env var, or a marker file committed to the deploy. The marker
+    // exists so the repair can be run on the live service without the hosting env-var UI. Either
+    // way it only reverses moves the v2 fixer made, and it is a no-op once there are none.
+    const repairMarker = join(process.env.IA_DATA_DIR || 'data', 'repair-keys.on');
+    if (process.env.IA_REPAIR_KEYS === '1' || existsSync(repairMarker)) {
       try {
         const before = auditMovedKeys(db, { quiet: true });
         const fixed = repairMovedKeys(db);
