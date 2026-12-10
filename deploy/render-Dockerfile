@@ -1,0 +1,11 @@
+# Builds straight from this repository: no code tarball, no deploy repo.
+FROM node:22-slim
+WORKDIR /app
+COPY package.json ./
+RUN npm install --omit=dev --omit=optional --no-audit --no-fund
+COPY . .
+# A sim is only accepted once a real browser has driven it, so the image carries one.
+RUN apt-get update && apt-get install -y --no-install-recommends chromium fonts-dejavu-core ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV CHROME_PATH=/usr/bin/chromium IA_DB=/tmp/ia.sqlite IA_SEED=1 PORT=10000
+EXPOSE 10000
+CMD ["node", "server.js"]
