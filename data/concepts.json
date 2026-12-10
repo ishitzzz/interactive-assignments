@@ -1,0 +1,349 @@
+{
+ "binary-search": {
+  "en": "binary search",
+  "subject": [
+   "midpoint",
+   "comparison",
+   "sorted",
+   "array",
+   "algorithm"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "heat-temperature": {
+  "en": "heat versus temperature",
+  "subject": [
+   "thermal",
+   "energy",
+   "particles",
+   "temperature",
+   "motion"
+  ],
+  "quantitative": true,
+  "schematic": false,
+  "source": "hand"
+ },
+ "water-cycle": {
+  "en": "water cycle",
+  "subject": [
+   "evaporation",
+   "condensation",
+   "precipitation",
+   "cloud",
+   "rain",
+   "runoff"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "photosynthesis": {
+  "en": "photosynthesis",
+  "subject": [
+   "leaf",
+   "chlorophyll",
+   "sunlight",
+   "plant",
+   "glucose",
+   "stomata"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "digestive-system": {
+  "en": "human digestive system",
+  "subject": [
+   "stomach",
+   "intestine",
+   "digestion",
+   "oesophagus",
+   "liver",
+   "enzyme"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "stack-frame": {
+  "en": "stack frame",
+  "subject": [
+   "call",
+   "frame",
+   "function",
+   "memory",
+   "stack",
+   "activation"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "quantum-tunnelling": {
+  "en": "quantum tunnelling",
+  "subject": [
+   "barrier",
+   "particle",
+   "wave",
+   "tunnel",
+   "potential"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "backpropagation": {
+  "en": "backpropagation",
+  "subject": [
+   "gradient",
+   "neural",
+   "network",
+   "weights",
+   "loss",
+   "descent"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "osmosis": {
+  "en": "osmosis",
+  "subject": [
+   "membrane",
+   "solvent",
+   "concentration",
+   "cell",
+   "water",
+   "solute"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "plate-tectonics": {
+  "en": "plate tectonics",
+  "subject": [
+   "plate",
+   "crust",
+   "earthquake",
+   "subduction",
+   "rift",
+   "mantle"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "derivative": {
+  "en": "derivative",
+  "subject": [
+   "slope",
+   "tangent",
+   "rate",
+   "change",
+   "curve"
+  ],
+  "quantitative": true,
+  "schematic": false,
+  "source": "hand"
+ },
+ "atom": {
+  "en": "atom",
+  "subject": [
+   "nucleus",
+   "electron",
+   "proton",
+   "neutron",
+   "orbital"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "work": {
+  "en": "work",
+  "subject": [
+   "force",
+   "displacement",
+   "energy",
+   "joule",
+   "newton"
+  ],
+  "quantitative": true,
+  "schematic": false,
+  "source": "hand"
+ },
+ "evolution": {
+  "en": "evolution",
+  "subject": [
+   "species",
+   "natural",
+   "selection",
+   "fossil",
+   "population",
+   "variation"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "opportunity-cost": {
+  "en": "opportunity cost",
+  "subject": [
+   "choice",
+   "alternative",
+   "trade",
+   "benefit",
+   "scarcity"
+  ],
+  "quantitative": true,
+  "schematic": false,
+  "source": "hand"
+ },
+ "natural-selection": {
+  "en": "natural selection",
+  "subject": [
+   "variation",
+   "trait",
+   "fitness",
+   "population",
+   "species",
+   "adaptation"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "recursion": {
+  "en": "recursion",
+  "subject": [
+   "function",
+   "call",
+   "itself",
+   "base",
+   "case"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "digestion": {
+  "en": "digestion",
+  "subject": [
+   "stomach",
+   "intestine",
+   "enzyme",
+   "food",
+   "absorption"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "refraction": {
+  "en": "refraction",
+  "subject": [
+   "light",
+   "ray",
+   "bending",
+   "water",
+   "glass"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "doppler-effect": {
+  "en": "doppler effect",
+  "subject": [
+   "frequency",
+   "siren",
+   "shift",
+   "sound",
+   "moving"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "entropy": {
+  "en": "entropy",
+  "subject": [
+   "disorder",
+   "heat",
+   "gas",
+   "molecules",
+   "thermodynamic"
+  ],
+  "quantitative": true,
+  "schematic": false,
+  "source": "hand"
+ },
+ "integral": {
+  "en": "integral",
+  "subject": [
+   "area",
+   "curve",
+   "sum",
+   "rate",
+   "under"
+  ],
+  "quantitative": true,
+  "schematic": false,
+  "source": "hand"
+ },
+ "field-lines": {
+  "en": "electric field lines",
+  "subject": [
+   "charge",
+   "field",
+   "lines",
+   "force",
+   "flux"
+  ],
+  "quantitative": false,
+  "schematic": true,
+  "source": "hand"
+ },
+ "electromagnetic-induction": {
+  "en": "electromagnetic induction",
+  "subject": [
+   "coil",
+   "magnet",
+   "current",
+   "flux",
+   "wire"
+  ],
+  "quantitative": false,
+  "schematic": true,
+  "source": "hand"
+ },
+ "electric-current": {
+  "en": "electric current",
+  "subject": [
+   "circuit",
+   "wire",
+   "electron",
+   "voltage",
+   "battery"
+  ],
+  "quantitative": false,
+  "schematic": true,
+  "source": "hand"
+ },
+ "centripetal-force": {
+  "en": "centripetal force",
+  "subject": [
+   "circular",
+   "motion",
+   "force",
+   "string",
+   "rotation"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ }
+}
