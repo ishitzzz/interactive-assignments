@@ -12,8 +12,8 @@
 <button data-p="people" aria-label="People and invite" title="People and invite"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><path d="M17 5a3.5 3.5 0 010 7M18 14c2.5.5 3.5 2.5 3.5 6"/></svg><span>People</span></button>
 <button data-p="chal" aria-label="Challenge" title="Challenge"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg><span>Challenge</span></button>
 </nav>
-<section class="tp" id="pp" hidden><header><h3>People</h3><button class="x" data-x aria-label="Close">&#10005;</button></header><div class="tb"><div id="ppl"></div><p><button id="ppi" data-s="copy_invite">Copy invite link</button></p><p class="mute" style="font-size:14px">Send the link to a friend. They will see your answers and the whiteboard. You can both answer. Your teacher sees you as a pair.</p></div></section>
-<section class="tp" id="pc" hidden><header><h3>Challenge</h3><button class="x" data-x aria-label="Close">&#10005;</button></header><div class="tb"><p>Race a friend on the lesson's questions. Points for right answers and speed.</p><p><button id="pci" data-s="start_challenge">Start a challenge</button></p><p class="mute" id="pch" style="font-size:14px" hidden>You need a friend in this lesson before you can start a challenge. Invite them from People, then Copy invite link.</p></div></section>
+<section class="tp" id="pp" hidden><header><h3>People</h3><button class="x" id="ppx" data-x aria-label="Close people">&#10005;</button></header><div class="tb"><div id="ppl"></div><p><button id="ppi" data-s="copy_invite">Copy invite link</button></p><p class="mute" style="font-size:14px">Send the link to a friend. They will see your answers and the whiteboard. You can both answer. Your teacher sees you as a pair.</p></div></section>
+<section class="tp" id="pc" hidden><header><h3>Challenge</h3><button class="x" id="pcx" data-x aria-label="Close challenge">&#10005;</button></header><div class="tb"><p>Race a friend on the lesson's questions. Points for right answers and speed.</p><p><button id="pci" data-s="start_challenge">Start a challenge</button></p><p class="mute" id="pch" style="font-size:14px" hidden>You need a friend in this lesson before you can start a challenge. Invite them from People, then Copy invite link.</p></div></section>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div><div id="pcbox"></div></main>
@@ -137,6 +137,9 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
     const rail=$('rail'); if(rail){ const m={board:['rail_board','Board'],chat:['rail_chat','Chat'],people:['rail_people','People'],chal:['rail_challenge','Challenge']};
       rail.querySelectorAll('button[data-p]').forEach((b)=>{ const k=m[b.dataset.p]; if(!k) return; const t=L(k[0],k[1]); const sp=b.querySelector('span'); if(sp) sp.textContent=t; b.setAttribute('aria-label',t); b.setAttribute('title',t); }); }
     const wbh=$('wbh'); if(wbh){ const t=wbh.querySelector('span'); if(t) t.textContent=L('whiteboard','Whiteboard'); }
+    const ppx=$('ppx'), pcx=$('pcx');
+    if(ppx) ppx.setAttribute('aria-label',L('close_people','Close people'));
+    if(pcx) pcx.setAttribute('aria-label',L('close_challenge','Close challenge'));
   }
   const deadRoomMsg='<p role="alert" style="margin-top:0;padding:10px 12px;border-radius:10px;background:#fff4e5;color:#7a4a00"><b>'+esc(G.gate_dead_room||'That room no longer exists. The invite link is old or was typed wrong. Ask your friend for a new link, or start on your own below.')+'</b></p>';
   const contasBtn=me?('<button type="button" id="contas" class="ghost sans" style="margin:6px 0 0;padding:6px 12px;font-size:13px;min-height:44px">'+esc(G.gate_continue_as?G.gate_continue_as.replace('{name}',me):('Continue as '+me))+'</button>'):'';
