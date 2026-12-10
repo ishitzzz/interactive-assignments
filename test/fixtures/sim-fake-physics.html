@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendulum</title>
+<style>
+html,body{margin:0;background:#fff;color:#111;font-family:sans-serif;font-size:15px}
+#wrap{padding:10px}
+canvas{display:block;width:100%;height:240px;background:#eef6ff;border:1px solid #ccc}
+.row{display:flex;gap:10px;align-items:center;margin-top:8px}
+input[type=range]{flex:1}
+</style></head>
+<body><div id="wrap">
+<h1 style="font-size:17px;margin:0 0 8px">Swing a pendulum</h1>
+<canvas id="c" width="380" height="240"></canvas>
+<div class="row"><label for="L">Length (cm)</label><input type="range" id="L" min="20" max="120" step="5" value="60"><span id="Lv">60 cm</span></div>
+<p id="per" style="margin:6px 0 0">Period = 1.55 s</p>
+</div>
+<script>
+var cv=document.getElementById('c'), ctx=cv.getContext('2d'), frame=0;
+var LIn=document.getElementById('L'), Lv=document.getElementById('Lv'), per=document.getElementById('per');
+var L=0.6, g=9.81, phase=0;
+function update(){
+  // BUG: L is already metres but is divided by 100 again, so the period is 10x too long
+  var T = 2*Math.PI*Math.sqrt((L/100)/g);
+  per.textContent = 'Period = ' + T.toFixed(2) + ' s';
+  Lv.textContent = Math.round(L*100) + ' cm';
+  axes({xlabel:'Time (s)', ylabel:'Angle (deg)', xticks:[0,1,2], yticks:[0,15,30]});
+  report('period', T);
+}
+LIn.addEventListener('input', function(){ L = Number(LIn.value)/100; update(); });
+function draw(){
+  frame++;
+  var w=cv.width,h=cv.height, ox=w/2, oy=30, len=L*300;
+  ctx.clearRect(0,0,w,h);
+  var a = 0.5*Math.sin(frame/22);
+  var bx = ox + len*Math.sin(a), by = oy + len*Math.cos(a);
+  ctx.strokeStyle='#999'; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.fillStyle='#d35400'; ctx.beginPath(); ctx.arc(bx,by,8,0,Math.PI*2); ctx.fill();
+  requestAnimationFrame(draw);
+}
+update();
+requestAnimationFrame(draw);
+</script></body></html>

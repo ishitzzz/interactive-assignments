@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trajectory</title>
+<style>
+html,body{margin:0;background:#fff;color:#111;font-family:sans-serif;font-size:15px}
+#wrap{padding:10px}
+canvas{display:block;width:100%;height:240px;background:#eef6ff;border:1px solid #ccc}
+.row{display:flex;gap:10px;align-items:center;margin-top:8px}
+input[type=range]{flex:1}
+</style></head>
+<body><div id="wrap">
+<h1 style="font-size:17px;margin:0 0 8px">A ball on a ramp</h1>
+<canvas id="c" width="380" height="240"></canvas>
+<div class="row"><label for="s">Ramp steepness</label><input type="range" id="s" min="1" max="9" step="1" value="3"></div>
+<p style="margin:6px 0 0">Watch where the ball lands.</p>
+</div>
+<script>
+var cv=document.getElementById('c'), ctx=cv.getContext('2d'), frame=0, steep=3;
+var sIn=document.getElementById('s');
+sIn.addEventListener('input', function(){ steep=Number(sIn.value); report('steepness', steep); });
+function draw(){
+  frame++;
+  var w=cv.width,h=cv.height, ox=40, oy=h-40;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#999'; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(w-20,oy); ctx.moveTo(ox,oy); ctx.lineTo(ox,20); ctx.stroke();
+  var apex = 30 + steep*12;
+  var t = (frame % 120)/120;
+  var x = ox + t*(w-90);
+  var y = oy - Math.sin(t*Math.PI)*apex;
+  ctx.fillStyle='#d35400'; ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(211,84,0,0.25)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+(w-90), oy-apex); ctx.stroke();
+  axes({xlabel:'Distance (m)', ylabel:'Height (m)', xticks:[0,5,10], yticks:[0,5,10]});
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>

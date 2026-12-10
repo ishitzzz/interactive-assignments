@@ -31,6 +31,9 @@ if (skipWhy) {
   console.log('SKIP test/room.js: ' + skipWhy);
   code = 0;
 } else {
+  let simFail = 0;
+  try { execFileSync('node', ['test/t-sim-liveness.mjs'], { stdio: 'inherit', timeout: 180000 }); } catch { simFail = 1; }
   try { execFileSync('node', ['test/room.js'], { env: { ...env, AID: aid }, stdio: 'inherit', timeout: 120000 }); code = 0; } catch {}
+  if (simFail) code = 1;
 }
 srv.kill(); process.exit(code || topicFail);
