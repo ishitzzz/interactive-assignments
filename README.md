@@ -119,6 +119,10 @@ Sim library and generator: the standalone sim generation engine lives in a separ
 
 Controls in a sim are relayed to the room through the parent page (`ctl` messages), so a partner sees the sliders move. Sims are re-checked at 420px width because students use phones. A plot of a height or an altitude stops at the ground: `public/graph.js` floors the curve and the y axis at 0 when the y axis or a series names a height, and the generation prompts ask for the same, so no curve is drawn below zero.
 
+## Language inside a lesson
+
+The lesson language reaches the text the app itself writes to a student, not only the generated content. `lib/lang.js` holds the string table (Hindi today, English fallback); the room puts it on the student payload as `strings`, and the retry prompt, the correct and not-quite feedback, the remediation card, the bonus label, the practice suffix, the source labels and the "Added for you" tag all read from it. Generated widgets and sims get the language in their prompt, so their titles, axis names, slider labels and instruction lines follow it too. A question is filtered where it enters a lesson (`fitsLanguage` in `lib/generate.js`, applied to the base blocks, the bank, and the harder and easier swap pickers in `lib/room.js`), so lessons generated before the filter existed are covered as well. App chrome (Skip, Check, Question 1 of 5, the finish screen headings) stays English.
+
 ## Rooms, sync, the sim gate and replay
 
 - A room is created by `POST /api/assignments/:aid/room` and addressed by a 6-character id. The browser remembers its own room per assignment in `localStorage`. A viewer opening a link to someone else's room joins only through an explicit `join=1`.
