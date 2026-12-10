@@ -13,7 +13,7 @@ export function mountGraph(el, b, init, onChange) {
   const used = b.params.map((p) => b.series.some((s) => new RegExp('\\b' + p.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(s.expr)));
   el.innerHTML = `<h2 style="margin-top:0">${esc(b.title)}</h2><canvas class="gcv" width="640" height="380" role="img" aria-label="Graph: ${esc(b.title)}, ${esc(b.ylabel||"y")} against ${esc(b.xlabel||"x")}. ${esc((b.series||[]).map(s=>s.label).join(', '))}"></canvas><div class="gleg sans"></div><div class="gctl sans"></div><p class="mute sans gcap">${esc(b.caption || '')}</p>`;
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), ctl = el.querySelector('.gctl');
-  el.querySelector('.gleg').innerHTML = b.series.map((s, i) => `<span><i style="background:${colOf(b, i)}"></i>${esc(s.label)}</span>`).join('');
+  el.querySelector('.gleg').innerHTML = b.series.map((s, i) => `<span style="display:inline-block;margin:0 16px 4px 0"><i style="background:${colOf(b, i)};display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle"></i>${esc(s.label)}</span>`).join('');
   const sl = {};
   b.params.forEach((p) => {
     const row = document.createElement('label'); row.className = 'grow';
