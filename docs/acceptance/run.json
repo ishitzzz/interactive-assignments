@@ -1,0 +1,2305 @@
+{
+ "note": "Raw rows from the 10 Dec 4:38 PM run, kept as evidence, not as a baseline.",
+ "chain": "old chain: gemini-3.5-flash-lite -> cloudflare llama-3.2-11b-vision -> openrouter free",
+ "commits": "run started at ed8416a; vision chain from 57fc8c4..681352d",
+ "rows": [
+  {
+   "id": "water",
+   "concept": "water cycle evaporation condensation",
+   "shipped": "The Water Cycle.png",
+   "shippedPos": 1,
+   "verdict": "image",
+   "visionModel": "cloudflare:@cf/meta/llama-3.2-11b-vision-instruct",
+   "exhausted": false,
+   "reason": "",
+   "checked": [
+    {
+     "title": "The Water Cycle.png",
+     "score": 25,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "F-A-18 Hornet with condensation clouds from shockwaves.jpg",
+     "score": 19,
+     "licence": "CC BY 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "HumanIntegratedWaterCycle (2).jpg",
+     "score": 19,
+     "licence": "CC BY-SA 4.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "USGS WaterCycle English ONLINE 20221013.png",
+     "score": 19,
+     "licence": "Public domain",
+     "via": "wikipedia"
+    },
+    {
+     "title": "Iridescent clouds during snowfall 1.jpg",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Thunder cloud over Gåseberg.jpg",
+     "score": 15,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Traînées de condensations.png",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Evap cooler illustration-es.png",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Condensation Windows1.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Frozen Condensation Circle01 023h.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "digest",
+   "concept": "small intestine digestion absorption",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"Pink H&E stained histology micrograph of intestinal mucosa with villi and crypts\": a still of one part, not the process",
+   "checked": [
+    {
+     "title": "Small Intestine.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Microscopig image of small intestine tissue.jpg",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Glandular epithelium of small intestine (crypts of Lieberkühn).jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Small intestine from a case of leucocythaemia Wellcome L0061182.jpg",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Small intestine from a case of phthisis Wellcome L0061614.jpg",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "EB1911 Alimentary Canal Fig. 2.—Structure of small and large intestine and duodenum.jpg",
+     "score": 19,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Histology of the Small Intestine ku.png",
+     "score": 17,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Blausen 0817 SmallIntestine Anatomy.png",
+     "score": 14,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Portions of the intestine, dysentery with typhoid fever Wellcome L0061600.jpg",
+     "score": 14,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Small intestine low mag.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 3.0",
+     "via": "wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "photo",
+   "concept": "chlorophyll leaf light photosynthesis",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as containing \"map\": the technique or artefact, not the concept",
+   "checked": [
+    {
+     "title": "Sunlight on the curved honeycomb glass façade of the hotel Andaz mixed with interior lighting at sunset in Singapore.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Chlorophyll fluorescence in soy leaf.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Chloroplast.png",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Chlorophyll.png",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Decades, illustration from Titus Livius (printed leaf) - Vanderbilt Fine Arts Gallery - 1976.003.tif",
+     "score": 19,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 04.png",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 05.png",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 06.png",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 07.png",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "NSRW Chlorophyll - Chloroplasts (2).jpg",
+     "score": 17,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "mitosis",
+   "concept": "mitosis metaphase chromosomes spindle",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"Chromosome translocation\" (2 of the concept terms: chromosome, chromosomes)",
+   "checked": [
+    {
+     "title": "Multipolar spindles with chromosomes under DAPI fluorescent stain..tif",
+     "score": 22,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Multipolar spindles in cancer cell..tif",
+     "score": 21,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Human metaphase painted with mouse chromosome 11 probe.png",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Metaphase.png",
+     "score": 19,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Mitosis appearances in breast cancer.jpg",
+     "score": 19,
+     "licence": "CC BY 4.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "Drosophila metaphase chromosomes.jpg",
+     "score": 18,
+     "licence": "CC BY-SA 2.5",
+     "via": "commons"
+    },
+    {
+     "title": "TCJ orients spindle apparatus during cell division.png",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Human karyotype diagram showing autosomes and sex chromosomes - NHGRI.jpg",
+     "score": 18,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Cell-shape-mitosis.png",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "XBio illustration – Chromosome Translocation.png",
+     "score": 17,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "lever",
+   "concept": "lever moment of force fulcrum",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"a detailed black and white drawing of a large mechanical device, possibly a machine or engine, with various components labeled with letters.\" (0 of the concept terms: none)",
+   "checked": [
+    {
+     "title": "Three forces on fulcrum.jpg",
+     "score": 17,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "U S Air Force Thunderbirds.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Air Force Fire Training.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "2016 Falcon 9 at Vandenberg Air Force Base.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Moment summer2019 low res.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Lens USSR. Moment 24C.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Lens USSR Moment 24 C, Moskva-5.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Parts of a Lever.png",
+     "score": 13,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Right-angle lever paradox (diagram).png",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "PSM V12 D550 The side lever engine.jpg",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "refract",
+   "concept": "refraction light water surface",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: cloudflare no json | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Brook trouts in Singold river in the Bavarian village Waal with slight light refraction caused by water flow.jpg",
+     "score": 34,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Brook trouts in Singold river in Bavarian village Waal with strong light refraction caused by water flow and wind.jpg",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Brook trout in Singold river in Bavarian village Waal with heavy light refraction caused by water flow and wind.jpg",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Refraction - bending of light.jpg",
+     "score": 26,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Artist's rendition of the new light-bending metamaterial.jpg",
+     "score": 23,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Light refraction in glass with spoon.jpg",
+     "score": 21,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Light Refraction Measurement 01.jpg",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Refraction of light.jpg",
+     "score": 21,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Light action diagram in Tibetan.PNG",
+     "score": 21,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Refraction through a glass of water.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "osmosis",
+   "concept": "osmosis membrane solute concentration",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: cloudflare no json | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Reverse osmosis membrane coil.jpg",
+     "score": 20,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Reverse osmosis membrane element layers.jpg",
+     "score": 20,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration of Polarized Membrane.png",
+     "score": 19,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Membrane Potential.png",
+     "score": 19,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Plasma membrane structure diagram.png",
+     "score": 18,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Membrane Receptor.png",
+     "score": 18,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Membrane Organelles.png",
+     "score": 18,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Cell Membrane.png",
+     "score": 17,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Alat Cleaning Membrane Reverse Osmosis.jpg",
+     "score": 17,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Simplistic pressure retarded osmosis power generation diagram.jpg",
+     "score": 17,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "tectonic",
+   "concept": "subduction convergent boundary plate",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"a diagram of the Earth's crust and mantle, showing the different layers and their relationships\" (1 of the concept terms: crust)",
+   "checked": [
+    {
+     "title": "Plate Tectonics on Europa.jpg",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Plate VIII diagram showing various musical instruments (2).png",
+     "score": 19,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "George Cruikshank - Illustration from Mr Lambkin, plate 10 - B1998.14.85 - Yale Center for British Art.jpg",
+     "score": 18,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Alexander von Humboldt - Diagram of a cross-section of the earth's crust - rectified.jpg",
+     "score": 17,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Serpentinization Process at Subduction Zone.jpg",
+     "score": 17,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "96 well plate diagram.png",
+     "score": 16,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Sovereign Citizen License Plate Illustration 01.png",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Piece of chocolate cake on a white plate decorated with chocolate sauce.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Subduction Zone Stratovolcano.tif",
+     "score": 14,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Ocean-continent subduction zone.gif",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "induction",
+   "concept": "induced current moving magnet coil",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: cloudflare no json | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Induction experiment.png",
+     "score": 43,
+     "licence": "Public domain",
+     "via": "wikipedia"
+    },
+    {
+     "title": "Magnet Stripe Card with coil orientation defect.png",
+     "score": 23,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Trimeric Coiled Coil Motif Diagram.png",
+     "score": 21,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Model electromagnetic coil.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Geomagnetic field and magnet analogy.png",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Braun 4728 - Wire coil for inductive coupling-3889.jpg",
+     "score": 19,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Têtes magnétiques déplacées par un actuateur magnétique à bobine mobile disque dur ancien United Peripherals 1986.jpg",
+     "score": 19,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "BASF 6108 - 5 ¼” Floppy Disk Drive -head loading electromagnetic coil.jpg",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Openstax college-physics 22.10 ironfilings-coil-magnet.jpg",
+     "score": 18,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Plasma magnet principles of operation.jpg",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "titration",
+   "concept": "titration end point burette",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"a glass flask with a narrow neck and a flat bottom, used for measuring and mixing chemicals in a laboratory setting\": a still of one part, not the process",
+   "checked": [
+    {
+     "title": "Use of an english-style burette, cold titration (Alessandri 1895.17).png",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Use of an english style burette, hot titration (Alessandri 1895.18).png",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Cold titration with an english-style burette (Alessandri 1895.27).png",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Titration with a Gay-Lussac burette (Alessandri 1895.45).png",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Hot titration with an english-style burette (Alessandri 1895.38).png",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Hot titration with an english-style burette (Alessandri 1895.44).png",
+     "score": 20,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Burettes (Alessandri 1895.14-15).png",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Burettes (Alessandri 1895.12-13).png",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Mohr burette (Alessandri 1895.9-10).png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Erlenmeyer Flask (Empty) (NIH BioArt 630).png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "doppler",
+   "concept": "doppler effect moving siren pitch",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"UEFA EURO 2024 fan zone on a floating dock in a river in Frankfurt, Germany\" (0 of the concept terms: none)",
+   "checked": [
+    {
+     "title": "Transverse Doppler Effect Diagram.png",
+     "score": 24,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Picture of the first 'wall formula' in the city of Utrecht 01.jpg",
+     "score": 24,
+     "licence": "CC BY-SA 4.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "Interstellar movie black hole with Doppler shift and gravitational redshift.jpg",
+     "score": 23,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Interstellar movie black hole with Doppler shift, gravitational shift, and adjusted brightness.jpg",
+     "score": 18,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "1953 Chrysler Victory Siren engine-siren connection.JPG",
+     "score": 14,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Lamplighters Marsh Severnside Siren, Sep 2019.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Avonmouth Severnside Siren, Sep 2019.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Siren-lacertina-Humboldt-Zoologie-T11p250.png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "CarotidDoppler1.jpg",
+     "score": 14,
+     "licence": "CC BY 3.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "Floating Pitch, Frankfurt am Main (1X7A5564).jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "natselect",
+   "concept": "natural selection variation differential survival",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"one short factual line saying what this image shows\": a still of one part, not the process",
+   "checked": [
+    {
+     "title": "Albert Edelfelt - Sorrow, Variation of the Illustration for the Poem At the Fair of Vernamo , Sorrow - A II 814 - Finnish National Gallery.jpg",
+     "score": 19,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Optimal control diagram variational calculus.jpg",
+     "score": 18,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Diagram to illustrate qualitative mental variations (Labour and Childhood).png",
+     "score": 17,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Illustrations- The Cause of the \"Heartbeat\" Variation (2011-g1915-more-3 -).jpg",
+     "score": 17,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Tales and traits of sporting life, illustration, 1864.jpg",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Multigenic Trait.png",
+     "score": 16,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "CSIRO ScienceImage 616 Nepalese Variation of Eucalyptus Camaldulensis.jpg",
+     "score": 15,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Astronaut survival training - GPN-2006-000028.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Survival snowshoes 7302.JPG",
+     "score": 14,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Visual Diagram of the Big 5 personality traits.jpg",
+     "score": 14,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "recursion",
+   "concept": "recursion base case function call",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: visible prose is language of any prose, or none (writing system, or none: \"visible words verbatim or empty\"), lesson is English: unreadable labels",
+   "checked": [
+    {
+     "title": "Colleges and Universities - Miscellaneous - Dedication of American flag and flagpole on Case campus. Case School of Applied Science, Cleveland, Ohio - NARA - 26430890.jpg",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Case western reserve campus 2005.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Number of grammatical cases.png",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Number of grammatical cases hic01.png",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Case IH Steiger 600 2026 G3.jpg",
+     "score": 13,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Treyarchic Recursion image.png",
+     "score": 12,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "1910 Grandstand Case Football.jpg",
+     "score": 12,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Recursion examples.png",
+     "score": 12,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Diagram of mycelium based acoustic panel production.jpg",
+     "score": 12,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "stackframe",
+   "concept": "stack frame function call activation record",
+   "shipped": "Shack Stack, Grosvenor Waterside.jpg",
+   "shippedPos": 8,
+   "verdict": "image",
+   "visionModel": "cloudflare:@cf/meta/llama-3.2-11b-vision-instruct",
+   "exhausted": false,
+   "reason": "",
+   "checked": [
+    {
+     "title": "Nested call stack.png",
+     "score": 22,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Japanese pillar clock diagram in Karakuri zui (1796, NDL frame 17).jpg",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Box Picture Frame Cross Section.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Picture Frame Profile Chevrons In Walnut.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Blue Star Flower Focus Stack-20220410-RM-170959.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Annex - Stewart, James (Call Northside 777) 01.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "San Francisco Call 3 May 1901 Pres McKinley in New Orleans.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Shack Stack, Grosvenor Waterside.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "CallStackFrame.png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Vivid stack interchange.png",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "oppcost",
+   "concept": "opportunity cost choice alternative",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"a cotton field in Montgomery County\" (0 of the concept terms: none)",
+   "checked": [
+    {
+     "title": "Opportunity cost calculation.png",
+     "score": 17,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "PIA08701-Mars Rover Opportunity-Rock Exposure Baltra.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Ministerial Conference on the European Cooperation in Science and Technology (COST)-2016-09-22 (29556794230).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Ministerial Conference on the European Cooperation in Science and Technology (COST)-2016-09-22 (29767033901).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Ministerial Conference on the European Cooperation in Science and Technology (COST)-2016-09-22 (29849792515).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Ministerial Conference on the European Cooperation in Science and Technology (COST)-2016-09-22 (29849791885).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Ministerial Conference on the European Cooperation in Science and Technology (COST)-2016-09-22 (29814453146).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Ministerial Conference on the European Cooperation in Science and Technology (COST)-2016-09-22 (29736681962).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Ministerial Conference on the European Cooperation in Science and Technology (COST)-2016-09-22 (29767033071).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "The Alabama opportunity (Page 23) BHL20917399.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "entropy",
+   "concept": "entropy arrangements microstates",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"This infographic illustrates the concept of entropy as a substance and its relationship to the second law of thermodynamics, providing a visual representation of the principles involved.\": a still of one part, not the process",
+   "checked": [
+    {
+     "title": "Enthalpy–entropy diagram illustrating the definition of stagnation state.jpg",
+     "score": 21,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "C-45 General Arrangement Diagram – Without Labels.png",
+     "score": 18,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Diagram of Proposed Arrangement of Lights - DPLA - 81de31a1b72a2b99dbbae862b711341d.jpg",
+     "score": 18,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Entropy illustration.png",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Enthalpy vs. Entropy diagram for stage flow in turbine..jpg",
+     "score": 16,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Diagram of salvage arrangement for USS S-19, 1925.jpg",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Entropy-illustration.png",
+     "score": 16,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Entropy-diagram n.jpg",
+     "score": 15,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Erlkonig, arrangement by Berlioz 03.png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Thermodynamics (Entropy as a Substance).png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "integral",
+   "concept": "area under a curve definite integral",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Integration area under curve.png",
+     "score": 27,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration of how underwear covers the female pelvic area and mons pubis.png",
+     "score": 26,
+     "licence": "CC BY 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "Funicular to Horseshoe Curve viewing area (8999490400).jpg",
+     "score": 20,
+     "licence": "CC BY-SA 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "Exoplanet Phase Curve (Diagram) (01HK57P2YHV18MMV0RG5N7HY70).png",
+     "score": 19,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "SAR(Species-area curve).gif",
+     "score": 18,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Exoplanet Phase Curve (Diagram) (01HK57P2YHV18MMV0RG5N7HY70).jpg",
+     "score": 18,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Sweeping curve through a woodland area - geograph.org.uk - 1310295.jpg",
+     "score": 17,
+     "licence": "CC BY-SA 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "UrcityIntegral.png",
+     "score": 17,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Frukost under stora björken av Carl Larsson 1896.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Area Chart Graph (NIH BioArt 721).png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "derivative",
+   "concept": "derivative tangent slope curve",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Limit-free-derivative-tangent-secant-geometric-model-Davit-Kapanadze-2026.jpg",
+     "score": 19,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Parabole cu tangente paralele pentru aceeași abscisă x(0).png",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Steven & Elizabeth Archibald Farmstead Tangent.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Derivative of medical imaging.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Rastkogel ski slope.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 2.5",
+     "via": "commons"
+    },
+    {
+     "title": "North Slope Borough PD.jpg",
+     "score": 13,
+     "licence": "CC BY 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "A packraft on the Anaktuvuk River. North Slope, Alaska.JPG",
+     "score": 13,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Icebow on the Colville River. North Slope, Alaska.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Curve Leicester full panorama.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Curve-billed thrasher Sandia Mountains.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "bsearch",
+   "concept": "binary search halving sorted array",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Planet Lost in the Glare of Binary Stars (illustration) (noirlab2120a).tiff",
+     "score": 16,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Web search literacy (digital literacy).png",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration from Seattle Police Department training bulletin on search techniques, 1959.jpg",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Non-binary transgender woman in purple blouse.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Non-binary transgender woman in black blouse.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Array versus Zeiger auf Zeiger.png",
+     "score": 14,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Search interface illustration.png",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Belgrade Pride 2019 - Non-binary visibility.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "The Leather non-binary peoples flag.png",
+     "score": 13,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Google search for coronavirus pandemic New York-2.png",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "tunnel",
+   "concept": "quantum tunnelling barrier particle",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Thames Barrier tunnel.jpg",
+     "score": 21,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Quantum Tunnelling animation.gif",
+     "score": 19,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Quantum tunnelling animation.gif",
+     "score": 18,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "E14-V20-B1.gif",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "Hoosac Tunnel illustration, 1892.jpg",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Blood-Brain Barrier (NIH BioArt 688).png",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Triple-Barrier-Method-Illustration.jpg",
+     "score": 14,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "London King's Cross rainbow light tunnel - 2023-06-25.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Flash illuminating particles.jpg",
+     "score": 13,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Great Wave off Kanagawa2.jpg",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "backprop",
+   "concept": "backpropagation gradient neural network",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "A simple neural network with two input units and one output unit.png",
+     "score": 18,
+     "licence": "CC BY-SA 3.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "XBio illustration – Equilibrium Density Gradient Centrifugation.png",
+     "score": 17,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration Adoxa moschatellina0 restauration-dividing-gradient-image-level.png",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Cabinet Network Rear Close.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Network cable tester IMGP1639 smial wp.jpg",
+     "score": 13,
+     "licence": "FAL",
+     "via": "commons"
+    },
+    {
+     "title": "Kissimmee-Computer-Services-Network.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Orange Gradient.png",
+     "score": 12,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Permafrost thaw gradient at Stordalen Mire.png",
+     "score": 12,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Green Red Gradient Background.png",
+     "score": 11,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Encapsulation and decapsulation in networking.jpg",
+     "score": 11,
+     "licence": "CC0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "efield",
+   "concept": "electric field lines point charge",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Electrical potential and field lines between two wires.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Bar magnet on compass board with field lines.png",
+     "score": 21,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Bivio electric charge station 20220812.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Visual separation (lines) (Vector 2022, interface illustration).jpg",
+     "score": 19,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Non-symmetrical charge field.jpg",
+     "score": 18,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Football field diagram.webp",
+     "score": 15,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Samuel Howitt - The Tiger at Bay, an illustration for Captain Thomas Williamson's \"Oriental Field Sports\" - B2006.14.26 - Yale Center for British Art.jpg",
+     "score": 15,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Delta Air Lines (Dublin) in 2025.01.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Delta Air Lines (Dublin) in 2025.02.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Chargé (Indre-et-Loire) Mairie.JPG",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "jal",
+   "concept": "water cycle evaporation condensation",
+   "shipped": "The Water Cycle.png",
+   "shippedPos": 0,
+   "verdict": "image",
+   "visionModel": "cloudflare:@cf/meta/llama-3.2-11b-vision-instruct",
+   "exhausted": false,
+   "reason": "",
+   "checked": [
+    {
+     "title": "Electrical potential and field lines between two wires.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Bar magnet on compass board with field lines.png",
+     "score": 21,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Bivio electric charge station 20220812.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Visual separation (lines) (Vector 2022, interface illustration).jpg",
+     "score": 19,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Non-symmetrical charge field.jpg",
+     "score": 18,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Football field diagram.webp",
+     "score": 15,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Samuel Howitt - The Tiger at Bay, an illustration for Captain Thomas Williamson's \"Oriental Field Sports\" - B2006.14.26 - Yale Center for British Art.jpg",
+     "score": 15,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Delta Air Lines (Dublin) in 2025.01.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Delta Air Lines (Dublin) in 2025.02.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Chargé (Indre-et-Loire) Mairie.JPG",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "prakash",
+   "concept": "photosynthesis chlorophyll leaf sunlight",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"a green plant stem with long, thin leaves\" (1 of the concept terms: plant)",
+   "checked": [
+    {
+     "title": "Chlorophyll fluorescence in soy leaf.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "NSRW Chlorophyll - Chloroplasts (2).jpg",
+     "score": 17,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Chloroplast.png",
+     "score": 17,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Chlorophyll.png",
+     "score": 17,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Decades, illustration from Titus Livius (printed leaf) - Vanderbilt Fine Arts Gallery - 1976.003.tif",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Canadian Pond Weed Leaf Tip.jpg",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 04.png",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 05.png",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 06.png",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Leaf Illustration by Pijri - 07.png",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "pachan",
+   "concept": "human digestive system small intestine",
+   "shipped": "Small Intestine.jpg",
+   "shippedPos": 2,
+   "verdict": "image",
+   "visionModel": "openrouter:meta/muse-ember-1.1:free",
+   "exhausted": false,
+   "reason": "",
+   "checked": [
+    {
+     "title": "Anatomy and physiology of animals Stomach & small intestine of hen.jpg",
+     "score": 23,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Small Intestine.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Microscopig image of small intestine tissue.jpg",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Submucosa (small intestine) - histological cut.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Small intestine from a case of leucocythaemia Wellcome L0061182.jpg",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Small intestine from a case of phthisis Wellcome L0061614.jpg",
+     "score": 20,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "EB1911 Alimentary Canal Fig. 2.—Structure of small and large intestine and duodenum.jpg",
+     "score": 19,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Blausen 0316 DigestiveSystem.png",
+     "score": 15,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Blausen 0817 SmallIntestine Anatomy.png",
+     "score": 14,
+     "licence": "CC BY 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Portions of the intestine, dysentery with typhoid fever Wellcome L0061600.jpg",
+     "score": 14,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "current",
+   "concept": "series circuit current bulb",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Circuit diagram of quadrature wattmeter method for three-wire or four-wire three-phase networks measuring current of phase A.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Circuito eléctrico.png",
+     "score": 16,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Phasor diagram of phasor voltage, current, active current and reactive current for a RL single-phase load driven by sinusoidal voltage.png",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Circuit rider illustration Eggleston.png",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Records and briefs of the United States Circuit Court of Appeals for the Ninth Circuit (2194) (14579448120).jpg",
+     "score": 14,
+     "licence": "No restrictions",
+     "via": "commons"
+    },
+    {
+     "title": "Records and briefs of the United States Circuit Court of Appeals for the Ninth Circuit (2194) (14786015973).jpg",
+     "score": 14,
+     "licence": "No restrictions",
+     "via": "commons"
+    },
+    {
+     "title": "Electric current, by Leo Daft.png",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Electric current, by Leo Daft.jpg",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Electric current, by Leo Daft 2.png",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Electric current, by Leo Daft 2.jpg",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "weightless",
+   "concept": "free fall orbit astronaut",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Astronauts in weightlessness.jpg",
+     "score": 24,
+     "licence": "Public domain",
+     "via": "wikipedia"
+    },
+    {
+     "title": "SM2 Hubble in Free Orbit (44823156584).jpg",
+     "score": 21,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "An orbital sunrise - Eines Sonnenaufgangs im Orbit - 2.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "An orbital sunrise - Eines Sonnenaufgangs im Orbit - 4.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "An orbital sunrise - Eines Sonnenaufgangs im Orbit - 3.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "MIT 20.309 - 2.673J Biological Engineering II- Instrumentation and Measurement, Fall 2006 - Atomic Orbitals Leading to Emission Spectral Lines.jpg",
+     "score": 17,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Hubble's Location at 100,000th Orbit Milestone (Artist's Illustration) (2008-31-2398).tiff",
+     "score": 17,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Hubble's Location at 100,000th Orbit Milestone (Artist's Illustration) (2008-31-2398).jpg",
+     "score": 17,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Weightless Wonder IV, Ellington Field, Houston, Texas 0206101118.jpg",
+     "score": 16,
+     "licence": "CC BY 2.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration of Landsat 7-in Orbit.jpg",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "evolution",
+   "concept": "common ancestry human evolution",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Most common ancestry in the United States by county.png",
+     "score": 19,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration; 'The Evolution of Man' Wellcome L0063036.jpg",
+     "score": 18,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration; 'Haeckel's Evolution of Man' Wellcome L0063037.jpg",
+     "score": 18,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Processes leading to the evolution of genes.png",
+     "score": 14,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Evolution in the past (Plate 40) BHL21155567.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Astronomy Evolution 2 (27458655072).jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Ancestry dot com headquarters.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Evolution of dinosaurs AR.png",
+     "score": 13,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Evolution of a Tornado.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Evolution of horses limbs.jpg",
+     "score": 13,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "atom",
+   "concept": "electron probability cloud orbital atom",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Atomic-orbital-clouds spdf m0.png",
+     "score": 39,
+     "licence": "CC BY-SA 4.0",
+     "via": "wikipedia"
+    },
+    {
+     "title": "Hydrogen like Electron Orbitals Dirac Solution Probability Density and Flow.png",
+     "score": 27,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Hydrogen-like Electron Orbitals Dirac Solution Probability Density and Flow.png",
+     "score": 27,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Atomic-orbital-cloud n2 py.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Atomic-orbital-cloud n3 dxz.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Atomic-orbital-cloud n4 dxy.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Atomic-orbital-cloud n4 fxyz.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Atomic-orbital-cloud n4 dyz.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Atomic-orbital-cloud n4 px.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Atomic-orbital-cloud n4 py.png",
+     "score": 27,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "work",
+   "concept": "work done by a force displacement",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": false,
+   "reason": "no candidate passed: described as \"A rocket on a launchpad, with the ocean in the background.\" (0 of the concept terms: none)",
+   "checked": [
+    {
+     "title": "Forced Displacement of Gaza Strip Residents During the Gaza-Israel War 23-25.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration from Louise Wright and her work - The art of the illustrator-Stage five.jpg",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Illustration from Louise Wright and her work - The art of the illustrator-Stage three.jpg",
+     "score": 16,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Federal Government Workers.webp",
+     "score": 15,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Air Force brothers reunited after 15 years (6509531).jpg",
+     "score": 15,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Atomic Force Microscopy.png",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Ford Madox Brown - Work - Google Art Project.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "U S Air Force Thunderbirds.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Air Force Fire Training.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "2016 Falcon 9 at Vandenberg Air Force Base.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "centripetal",
+   "concept": "centripetal force circular motion",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Centrifugal force. Centripetal force. Circle. Circles in the same plane. Circles not in the same plane. Kepler's Laws. Mean and (IA dr centrifugal-force-centripetal-force-circle-circles-in-the-same-plane-ci-0903004).jpg",
+     "score": 24,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Centripetal & centrifugal forces.jpg",
+     "score": 19,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Seated man in circular medallion (design for a book illustration) MET DP805075.jpg",
+     "score": 16,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Martyrdom of Saint Sebastian (circular illustration). Wellcome M0000799.jpg",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Observable Universe logarithmic illustration (circular layout english annotations).png",
+     "score": 15,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "U S Air Force Thunderbirds.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "Air Force Fire Training.jpg",
+     "score": 14,
+     "licence": "Public domain",
+     "via": "commons"
+    },
+    {
+     "title": "2016 Falcon 9 at Vandenberg Air Force Base.jpg",
+     "score": 14,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Circuit diagram of circular saw.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    },
+    {
+     "title": "Electrical diagram of circular saw.jpg",
+     "score": 14,
+     "licence": "CC BY-SA 3.0",
+     "via": "commons"
+    }
+   ]
+  },
+  {
+   "id": "heattemp",
+   "concept": "heat versus temperature particles",
+   "shipped": null,
+   "shippedPos": null,
+   "verdict": "none",
+   "visionModel": "",
+   "exhausted": true,
+   "reason": "no candidate passed: UNVERIFIED vision error gemini: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to | cloudflare: AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please up | openrouter: Rate limit exceeded: free-models-per-day-high-balance. ",
+   "checked": [
+    {
+     "title": "Heat Flux from Temperature Differential Across Thermal Insulation.png",
+     "score": 26,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Sensor for combined heat flux and temperature measurements.jpg",
+     "score": 20,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "P-T Diagram of the Pseudo-isobaric temperature gliding binary heat pump.png",
+     "score": 19,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Hukseflux flexible heat flux sensor FHF04 with incorporated temperature sensor.jpg",
+     "score": 18,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Artist’s illustration of temperature inversion in exoplanet’s atmosphere.tiff",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "XBio illustration – Temperature Sensitive Mutant.png",
+     "score": 15,
+     "licence": "CC BY 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Flash illuminating particles.jpg",
+     "score": 13,
+     "licence": "CC0",
+     "via": "commons"
+    },
+    {
+     "title": "Temperature zone of earth.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "Heat transfer in heat exchanger.jpg",
+     "score": 13,
+     "licence": "CC BY-SA 4.0",
+     "via": "commons"
+    },
+    {
+     "title": "PSM V23 D481 Earth temperature variations.jpg",
+     "score": 13,
+     "licence": "Public domain",
+     "via": "commons"
+    }
+   ]
+  }
+ ]
+}
