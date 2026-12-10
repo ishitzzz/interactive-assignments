@@ -146,11 +146,12 @@ Per concept per student, mastery starts at 0.45 and moves with each answer (firs
 - Results (`/t`): per-concept understanding, pairs versus solo, stuck points, common wrong ideas ranked, resources opened, per-student drill-down, attempts with replay. Anonymous visitors only ever see aggregate stats.
 - Block editor (`/ed`): every block has quick changes (easier, harder, different example, add a hint, fix wording), a free prompt, and "mark a weak spot" which draws a box on the preview. Changes go live for new students at once. A student already in the lesson keeps their progress and sees the edit on reload.
 - Results mark a main question "skipped (already mastered)" when nobody saw it, show a bonus question that replaced it, and list bonus questions separately.
+- A pair shows as one row named "A + B" carrying the pair's shared answers, so neither member reads as a student who did nothing and the pair's topic percentages are not counted twice. Joined and finished still count people.
 - Roster: `student-delete` removes a student's events and drops them from rooms.
 
 ## Group collaboration (spike)
 
-Status: built and deployed. Teacher Groups page (`/g/:id`), student group room and dock, shared-answer voting, voice and opt-in video, and TURN relay all run on the live demo. Everything is off unless the teacher turns it on. Not tested on iPhone Safari.
+Status: built and deployed. Teacher Groups page (`/g/:id`), student group room and dock, shared-answer voting, voice and opt-in video, and TURN relay all run on the live demo. Teacher-made groups and voice/video are off until the teacher turns them on; a student can still invite a friend from the lesson page and work as a pair without any of it. Not tested on iPhone Safari.
 
 - Per assignment: `Student collaboration` (default off), plus `Voice` and `Video` sub-switches (default off). Turning collaboration off turns the others off. Solo and the pair race are unchanged.
 - Groups of 2 to 4, hard cap of 4 enforced on the server. A student can only enter a group room assigned to them. There are no public links to a group room.

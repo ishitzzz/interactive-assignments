@@ -8,16 +8,16 @@
 </style></head><body><div class="nav" id="nav"></div><main style="max-width:860px"><div id="m"><p class="mute">Loading...</p></div></main>
 <script src="/nav.js"></script>
 <script>
-const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key')||'';
+const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key')||'', KQ=KEY?'?key='+encodeURIComponent(KEY):'';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let C=null, msg='';
-const api=(p,b)=>fetch('/api/assignments/'+AID+p+(b?'':'?key='+encodeURIComponent(KEY)),b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j;});
+const api=(p,b)=>fetch('/api/assignments/'+AID+p+(b?'':KQ),b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j;});
 async function load(){ try{ C=await api('/collab'); msg=''; }catch(e){ $('#m').innerHTML='<p class="sans">Could not open this page: '+esc(e.message)+'. Use the link from your results page.</p>'; return; } draw(); }
 async function save(b){ if(b.groups||b.auto) b={...b,rev:C.rev||0}; try{ C=await api('/collab',b); msg=''; }catch(e){ msg=e.message; if(/Another session/.test(msg)){ try{ C=await api('/collab'); }catch{} } } draw(); }
 const groupsOut=()=>C.groups.map(g=>({id:g.id,name:g.name,members:g.members}));
 function draw(){
   const assigned=new Set(C.groups.flatMap(g=>g.members)); const free=C.students.filter(s=>!assigned.has(s));
-  let h=`<p class="mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>Student collaboration</h1><p class="mute">Off by default. When on, you decide who works with whom. Groups hold 2 to 4 students. Nothing is recorded, and you can mute or remove a student at any time.</p>`;
+  let h=`<p class="mute" style="margin:0"><a class="backl" href="/t/${AID}${KQ}">Back to results</a></p><h1>Student collaboration</h1><p class="mute">Off by default. Turn it on and you make the groups: each holds 2 to 4 students, and you can mute or remove a student at any time. Students can also invite a friend and pair up on their own from the lesson, with groups on or off. Nothing is recorded.</p>`;
   h+=`<div class="gc sans"><label class="sw"><input type="checkbox" id="en" ${C.enabled?'checked':''}> <b>Student collaboration</b></label>
   <label class="sw"><input type="checkbox" id="vo" ${C.voice?'checked':''} ${C.enabled?'':'disabled'}> Voice (students can talk to their group)</label>
   <label class="sw"><input type="checkbox" id="vi" ${C.video?'checked':''} ${C.voice?'':'disabled'}> Video (students choose to turn their camera on)</label>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}</div>`;
