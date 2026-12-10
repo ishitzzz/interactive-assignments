@@ -101,9 +101,10 @@ export default async function (req, res, u, p) {
       const rows = qz.players.map((n) => { const ans = Object.values((qz.by && qz.by[n]) || {}); return { name: n, points: ans.reduce((t, y) => t + (y.pts || 0), 0), prog: ans.length, total: qz.qs.length, seconds: Math.round(((qz.fin || Date.now()) - qz.t0) / 1000), done: !!qz.fin }; }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
       races.push({ kind: 'pair', minutes: qz.minutes, rows });
     }
-    const out = summarize(JSON.parse(r.lesson), ev);
-    const have = new Set();
-    for (const x of (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]))) { try { JSON.parse(x.state); have.add(x.id); } catch {} }
+    const roomRows = (flushRooms(), db.prepare('SELECT id, state FROM rooms WHERE aid=?').all(m[1]));
+    const roomStates = []; const have = new Set();
+    for (const x of roomRows) { try { const st = JSON.parse(x.state); roomStates.push(st); have.add(x.id); } catch {} }
+    const out = summarize(JSON.parse(r.lesson), ev, roomStates);
     for (const x of out.rooms) x.replay = have.has(x.room);
     return json(res, 200, { ...out, topic: r.topic, level: r.level, sims, races });
   }

@@ -10,6 +10,7 @@ import { verifyKeys, review, questionsOf } from './lib/keycheck.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
+import { ensureShowcase } from './lib/showcase.js';
 import * as persist from './lib/persist.js';
 import * as neon from './lib/neon.js';
 import { clientIp, overLimit } from './lib/limits.js';
@@ -86,6 +87,7 @@ async function boot() {
   }
   try { const g = pruneGhostMembers(); if (g) console.log('[rooms] pruned ghost members', g); } catch (e) { console.error('[prune]', e.message); }
   if (process.env.IA_SEED) { try { seedDemo(); } catch (e) { console.error('[seed]', e.message); } }
+  try { const r = ensureShowcase(); if (r !== 'unchanged') console.log('[showcase]', r); } catch (e) { console.error('[showcase]', e.message); }
   startHelperWatch(log);
   try { db.prepare("UPDATE jobs SET status='failed', error='The server restarted while this step was running.' WHERE status='running'").run(); } catch (e) { console.error('[boot jobs]', e.message); }
   try { const n = db.prepare("UPDATE assignments SET status='failed', error=? WHERE status='generating'").run('The server restarted while we were building this. Please try again.').changes; if (n) console.log('[boot] marked', n, 'interrupted generation(s) failed'); } catch (e) { console.warn('[boot sweep]', e.message); }
