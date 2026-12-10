@@ -1,0 +1,12 @@
+const p=require('puppeteer-core'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:390,height:900,deviceScaleFactor:2});
+ pg.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,160)));
+ await pg.goto('http://localhost:3450/_viztest.html',{waitUntil:'networkidle2'}); await sleep(1200);
+ const m=await pg.evaluate(()=>{ const host=document.getElementById('h1'); const s=host.querySelector('svg'); const r=s.getBoundingClientRect(); const scale=r.width/320;
+   const texts=[...s.querySelectorAll('text')].map(t=>{const rr=t.getBoundingClientRect(); return {t:t.textContent.trim(), outBottom:Math.round(rr.bottom-r.bottom), outRight:Math.round(rr.right-r.right), outTop:Math.round(r.top-rr.top)};});
+   const arrows=[...s.querySelectorAll('line')].map(l=>({dy:+(+l.getAttribute('y2')-+l.getAttribute('y1')).toFixed(1), x1:+l.getAttribute('x1'), y1:+l.getAttribute('y1')}));
+   return {w:Math.round(r.width),h:Math.round(r.height), nLabels:texts.length, texts, arrows}; });
+ console.log(JSON.stringify(m));
+ await pg.screenshot({path:'/tmp/shots/process-layout-390.png'});
+ await b.close();})();

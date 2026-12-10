@@ -8,6 +8,7 @@ const t0 = Date.now();
 try {
   const v = await generateViz(lesson, concept, 'A wet cloth dries faster on a hot day. Why?', 'Evaporation');
   const d = v.data || v; writeFileSync('/tmp/spec.json', JSON.stringify(v));
+  if (d.parts) console.log('process parts', JSON.stringify(d.parts.map(p=>p.name)), 'changes', JSON.stringify(d.changes));
   console.log('ms', Date.now() - t0, 'kind', v.kind, 'title', d.title);
   console.log('labels', JSON.stringify((d.items || []).filter((i) => i.s === 'label').map((i) => i.t)));
   console.log('control', JSON.stringify(d.control || null));

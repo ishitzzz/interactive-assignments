@@ -1,0 +1,11 @@
+const p=require('puppeteer-core'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:390,height:844,deviceScaleFactor:2});
+ pg.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,140)));
+ await pg.goto('https://ia-demo-host.onrender.com/a/e18b2dde?build=1',{waitUntil:'networkidle2',timeout:60000}); await sleep(2500);
+ const badge=await pg.evaluate(()=>{const e=document.querySelector('.ia-build'); return e?e.innerText.replace(/\n/g,' | '):'NO BADGE';});
+ await pg.type('#nm','WalkCheck1').catch(()=>{}); await pg.click('#st').catch(()=>{}); await sleep(2500);
+ const first=await pg.evaluate(()=>(document.getElementById('app')||document.body).innerText.replace(/\s+/g,' ').slice(0,140));
+ console.log('badge:',badge); console.log('first card:',first);
+ await pg.screenshot({path:'/tmp/shots/live150-new-assignment-390.png'});
+ await b.close();})();
