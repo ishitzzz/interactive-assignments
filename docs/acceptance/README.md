@@ -16,4 +16,4 @@ Cloudflare Workers AI gives 10,000 neurons a day and Gemini's image quota is sma
 
 A paired run, both chains, back to back, same fixture and judge, reporting right / weak / wrong / none and the position distribution. It needs fresh quotas: Cloudflare and OpenRouter reset at 5:30 AM IST, Gemini at midnight Pacific. Scheduled for the morning.
 
-Raw rows with every candidate and its score: .
+Raw rows with every candidate and its score: run.json.
