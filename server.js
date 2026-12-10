@@ -17,7 +17,7 @@ import * as neon from './lib/neon.js';
 import { clientIp, overLimit } from './lib/limits.js';
 import { summarize } from './lib/results.js';
 import * as tokens from './lib/token.js';
-import { migrate, SCHEMA_V } from './lib/migrate.js';
+import { migrate, auditMovedKeys, repairMovedKeys, SCHEMA_V } from './lib/migrate.js';
 import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
@@ -85,6 +85,15 @@ async function boot() {
   try { if (!fromNeon && await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
   if (restoreOk) {
     try { const ran = migrate(db); if (ran.length) console.log('[migrate]', JSON.stringify(ran)); } catch (e) { console.error('[migrate]', e.message); }
+    if (process.env.IA_REPAIR_KEYS === '1') {
+      try {
+        const before = auditMovedKeys(db, { quiet: true });
+        const fixed = repairMovedKeys(db);
+        console.log('[keys] repair before ' + JSON.stringify(before) + ' result ' + JSON.stringify(fixed));
+        if (fixed.fixed) await persist.save();
+        console.log('[keys] repair saved: ' + (fixed.fixed ? 'yes' : 'nothing to save'));
+      } catch (e) { console.error('[keys] repair failed: ' + e.message); }
+    }
     persist.start();
     neon.start();
     process.on('SIGTERM', () => { try { flushRooms(); } catch {} Promise.allSettled([persist.save(), neon.sync()]).then((r) => { r.forEach((x) => { if (x.status === 'rejected') console.error('[persist] shutdown flush', x.reason && x.reason.message); }); }).finally(() => process.exit(0)); });
