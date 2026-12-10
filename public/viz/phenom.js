@@ -14,9 +14,9 @@ function processItems(data) {
   const items = [];
   parts.forEach((p, i) => {
     const y = yOf(i), draws = String(p.draws || p.draw || '').toLowerCase();
-    if (draws === 'drops' || draws === 'dots') items.push({ s: 'dot', x: 0.18, y, n: 5, dx: 0.07 });
+    if (draws === 'drops' || draws === 'dots') { items.push({ s: 'dot', x: 0.18, y, n: 5, dx: 0.07 }); }
     else if (draws === 'cloud') items.push({ s: 'region', x: 0.34, y: y - 0.03, w: 0.34, h: 0.1 });
-    else if (draws === 'surface' || draws === 'cloth' || draws === 'ground') items.push({ s: 'surface', x: 0.14, y, w: 0.44, h: 0.02 });
+    else if (draws === 'surface' || draws === 'cloth' || draws === 'ground') { items.push({ s: 'surface', x: 0.14, y, w: 0.44, h: 0.02 }); items.push({ s: 'dot', x: 0.16, y: y - 0.035, n: 5, dx: 0.06 }); }
     else if (draws === 'region') items.push({ s: 'region', x: 0.16, y: y - 0.03, w: 0.36, h: 0.09 });
     items.push({ s: 'label', x: 0.72, y, t: String(p.name || p.id) });
   });
