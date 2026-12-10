@@ -32,19 +32,20 @@ const css = `
 #cdt{padding:0 12px 6px;color:#626569;font-size:12px;background:#fff;flex:none}
 @media(max-width:600px){#cd{right:0;bottom:0;left:0}#cdb{position:fixed;right:12px;bottom:12px}#cdp{width:100%;height:70vh;border-radius:12px 12px 0 0}}
 `;
-export function initChat({ post, me, rid }) {
+export function initChat({ post, me, rid, strings }) {
+  const W = (k, d) => String((strings && strings()[k]) || d);
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.id = 'cd';
   root.innerHTML = `<button id="cdb" aria-label="Open chat">Chat <b id="cdn" hidden>0</b></button>
-<div id="cdp" role="dialog" aria-label="Chat"><div id="cdh"><h3>Chat</h3><button id="cinv" title="Copy invite link">Invite</button><button id="cva" title="Voice call">Voice</button><button id="cvv" title="Video call">Video</button><button id="cdx" aria-label="Close chat">✕</button></div>
-<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">Ask the study helper anything, or tap a suggestion. In a group, start with @helper.</div><label id="chp"><input type="checkbox" id="chk" checked> The helper reads this chat and can step in when someone is stuck.</label><div id="cde"></div>
-<div id="cch" aria-label="Ask the helper"></div><form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="Message" autocomplete="off"><button class="go" type="submit">Send</button></form></div>`;
+<div id="cdp" role="dialog" aria-label="Chat"><div id="cdh"><h3>${W('chat_title','Chat')}</h3><button id="cinv" title="Copy invite link">${W('chat_invite','Invite')}</button><button id="cva" title="Voice call">${W('chat_voice','Voice')}</button><button id="cvv" title="Video call">${W('chat_video','Video')}</button><button id="cdx" aria-label="Close chat">✕</button></div>
+<div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">${W('chat_tip','Ask the study helper anything, or tap a suggestion. In a group, start with @helper.')}</div><label id="chp"><input type="checkbox" id="chk" checked> ${W('chat_helper_note','The helper reads this chat and can step in when someone is stuck.')}</label><div id="cde"></div>
+<div id="cch" aria-label="Ask the helper"></div><form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="${W('chat_placeholder','Message')}" autocomplete="off"><button class="go" type="submit">${W('chat_send','Send')}</button></form></div>`;
   document.body.appendChild(root);
   const $ = (id) => root.querySelector('#' + id);
   const seen = new Set(); let unread = 0;
   const rcn = () => document.getElementById('rcn');
   const open = () => { root.classList.add('open'); unread = 0; $('cdn').hidden = true; if (rcn()) rcn().hidden = true; const m = $('cdm'); m.scrollTop = m.scrollHeight; setTimeout(() => $('cdi').focus(), 50); };
-  $('cinv').onclick = async () => { const u = location.origin + location.pathname.replace(/\/$/, '') + '?r=' + rid(); try { await navigator.clipboard.writeText(u); $('cinv').textContent = 'Copied'; } catch { prompt('Copy this invite link', u); } setTimeout(() => { $('cinv').textContent = 'Invite'; }, 1500); };
+  $('cinv').onclick = async () => { const u = location.origin + location.pathname.replace(/\/$/, '') + '?r=' + rid(); try { await navigator.clipboard.writeText(u); $('cinv').textContent = W('chat_copied','Copied'); } catch { prompt('Copy this invite link', u); } setTimeout(() => { $('cinv').textContent = W('chat_invite','Invite'); }, 1500); };
   $('cdb').onclick = open; $('cdx').onclick = () => window.openPanel('');
   $('cde').innerHTML = EMOJI.map((e) => `<button type="button">${e}</button>`).join('');
   $('cdj').onclick = () => $('cde').classList.toggle('show');
@@ -54,9 +55,9 @@ export function initChat({ post, me, rid }) {
   const chips = (st) => {
     cur = st || {}; const key = [st.type, st.answered, st.wrong, st.done].join(); if (key === chipKey) return; chipKey = key;
     let list;
-    if (st.type === 'question') list = st.wrong ? ['Why is this wrong?', 'Explain it more simply', 'Give me an example'] : st.answered ? ['Explain it more simply', 'Give me an example'] : ['Give me a hint', 'Explain it more simply', 'Give me an example'];
-    else if (st.type === 'sim' || st.type === 'graph') list = ['What should I notice?', 'Explain it more simply', 'Give me an example'];
-    else list = ['Explain it more simply', 'Give me an example', 'Make it shorter'];
+    if (st.type === 'question') list = st.wrong ? [W('chat_why_wrong','Why is this wrong?'), W('chat_simpler','Explain it more simply'), W('chat_example','Give me an example')] : st.answered ? [W('chat_simpler','Explain it more simply'), W('chat_example','Give me an example')] : [W('chat_hint','Give me a hint'), W('chat_simpler','Explain it more simply'), W('chat_example','Give me an example')];
+    else if (st.type === 'sim' || st.type === 'graph') list = [W('chat_notice','What should I notice?'), W('chat_simpler','Explain it more simply'), W('chat_example','Give me an example')];
+    else list = [W('chat_simpler','Explain it more simply'), W('chat_example','Give me an example'), W('chat_shorter','Make it shorter')];
     $('cch').innerHTML = list.map((t) => `<button type="button">${t}</button>`).join('');
   };
   $('cch').onclick = (e) => { if (e.target.tagName !== 'BUTTON') return; const text = e.target.textContent; post('chat', { text, bid: cur.bid, helper: true }); };
@@ -64,7 +65,7 @@ export function initChat({ post, me, rid }) {
     if (seen.has(m.id)) return; seen.add(m.id);
     const d = document.createElement('div'); const mine = m.from === me();
     d.className = 'cxm' + (mine ? ' me' : '') + (m.bot ? ' bot' : '');
-    const s = document.createElement('small'); s.textContent = mine ? 'You' : (m.bot ? 'Helper (AI)' : m.from); const sp = document.createElement('span'); sp.textContent = m.text;
+    const s = document.createElement('small'); s.textContent = mine ? W('chat_you','You') : (m.bot ? W('chat_helper','Helper (AI)') : m.from); const sp = document.createElement('span'); sp.textContent = m.text;
     if (!mine) d.appendChild(s); d.appendChild(sp); const box = $('cdm'); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.appendChild(d);
     if (atEnd || mine) box.scrollTop = box.scrollHeight;
     if (!mine && !quiet && m.kind !== 'proactive' && !root.classList.contains('open')) { unread++; if (rcn()) { rcn().textContent = unread; rcn().hidden = false; } }
@@ -76,7 +77,7 @@ export function initChat({ post, me, rid }) {
     if (S.hp !== undefined && $('chk') && $('chk').checked !== S.hp) $('chk').checked = S.hp;
     for (const m of S.chat || []) add(m, true);
     const names = (S.members || []).filter((x) => x.online).map((x) => x.name);
-    if (known) { for (const n of names) if (!known.has(n) && n !== me()) note(n + ' joined'); for (const n of known) if (!names.includes(n) && n !== me()) note(n + ' left'); }
+    if (known) { for (const n of names) if (!known.has(n) && n !== me()) note(W('chat_joined','{name} joined').replace('{name}', n)); for (const n of known) if (!names.includes(n) && n !== me()) note(W('chat_left','{name} left').replace('{name}', n)); }
     known = new Set(names);
   }
   function onChat(m) { add(m); }
