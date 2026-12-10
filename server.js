@@ -54,6 +54,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     const adminOk = () => process.env.IA_ADMIN_TOKEN && req.headers['x-admin'] === process.env.IA_ADMIN_TOKEN;
     if (p === '/api/llm-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, llmLog.slice(-50)); }
+    if (p === '/api/dedupe-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); try { const lines = readFileSync(join(process.env.IA_DATA_DIR || 'data', 'dedupe.jsonl'), 'utf8').trim().split('\n').filter(Boolean).slice(-200).map((l) => { try { return JSON.parse(l); } catch { return { raw: l }; } }); return json(res, 200, { count: lines.length, rows: lines }); } catch { return json(res, 200, { count: 0, rows: [] }); } }
     if (p === '/api/neon-parity') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await neon.parity()) || { enabled: false }); }
     if (p === '/api/llm-stats') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await gateway()).stats(Number(new URL(req.url, 'http://x').searchParams.get('s') || 3600) * 1000)); }
     // pages

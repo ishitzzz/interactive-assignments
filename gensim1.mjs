@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+process.env.OPENROUTER_API_KEY = fs.readFileSync(path.join(os.homedir(), '.vault/openrouter-api-key-droid-cli-free-models-only-e4e755/password'), 'utf8').trim();
+const { generateLesson } = await import('./lib/generate.js');
+const dev = (s) => /[\u0900-\u097F]/.test(String(s || ''));
+const lesson = await generateLesson({ topic: 'सरल लोलक का दोलन', level: 'Class 8', board: 'CBSE', language: 'Hindi' });
+fs.writeFileSync('/tmp/gensim.json', JSON.stringify(lesson));
+const qs = lesson.blocks.filter((b) => b.type === 'question');
+console.log('TITLE', JSON.stringify(lesson.title), '| dev', dev(lesson.title));
+console.log('SUMMARY', JSON.stringify(lesson.summary), '| dev', dev(lesson.summary));
+console.log('QS', qs.length, 'hindi', qs.filter((q) => dev(q.stem)).length);
+console.log('WIDGETS', JSON.stringify(lesson.blocks.filter((b) => ['sim', 'graph', 'viz'].includes(b.type)).map((w) => ({ type: w.type, id: w.id, title: w.title, dev: dev(w.title) }))));

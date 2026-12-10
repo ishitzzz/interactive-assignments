@@ -1,0 +1,21 @@
+const fs = require('node:fs');
+const p = require('puppeteer-core');
+const html = fs.readFileSync('/tmp/gensim.html', 'utf8');
+const attrs = [...html.matchAll(/(aria-label|placeholder|title|alt)="([^"]{2,60})"/g)].map((m) => m[1] + '=' + m[2]);
+console.log('ATTRS', JSON.stringify(attrs));
+const strs = [...html.matchAll(/'([A-Za-z][A-Za-z ,.:!?%()-]{3,40})'/g)].map((m) => m[1]).filter((x) => !/^(text|button|range|number|click|set|svg|div|span|circle|line|path|input|label|value|change|keydown|pointer|width|height|stroke|fill)$/i.test(x));
+console.log('JS STRINGS', JSON.stringify([...new Set(strs)].slice(0, 20)));
+(async () => {
+  const b = await p.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+  const pg = await b.newPage();
+  await pg.setViewport({ width: 900, height: 700, deviceScaleFactor: 2 });
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto('file:///tmp/gensim.html', { waitUntil: 'domcontentloaded' });
+  await new Promise((r) => setTimeout(r, 1500));
+  await pg.screenshot({ path: '/tmp/shots/hi-sim.png' });
+  const body = await pg.evaluate(() => document.body.innerText.replace(/\n+/g, ' | ').slice(0, 300));
+  console.log('BODY', JSON.stringify(body));
+  console.log('ERRORS', JSON.stringify(errs));
+  await b.close();
+})();
