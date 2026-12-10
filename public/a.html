@@ -135,7 +135,7 @@ function enter(){
     cb.onclick=()=>startQuiz(); }
   const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('show',w==='b');};
   $('tl').onclick=()=>pane('l'); $('tb').onclick=()=>pane('b');
-  board=mountBoard($('board'),me,b=>act(b),(x,y)=>{if(!WATCH)post('cursor',{x,y});});
+  board=mountBoard($('board'),me,b=>act(b),(x,y)=>{if(!WATCH)post('cursor',{x,y});},(k,d)=>str(k,d));
   { const rl=$('rail'); rl.hidden=false;
     window.openPanel=name=>{ const cur=document.body.dataset.panel||''; if(name===cur) name=''; document.body.dataset.panel=name; document.body.classList.toggle('wb',name==='board');
       $('pp').hidden=name!=='people'; $('pc').hidden=name!=='chal'; if(window.IAC){ window.IAC.show(name==='chat'); updateBar(); } else if(name==='chat') import('/chat.js').then(()=>{});

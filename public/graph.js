@@ -25,7 +25,8 @@ export function mountGraph(el, b, init, onChange) {
     ctl.append(row);
   });
   function draw() {
-    const W = cv.width, H = cv.height, L = 64, R = 16, T = 30, Bt = 58;
+    const W = cv.width, H = cv.height, R = 16, T = 30;
+    let L = 64, Bt = 58;
     const floor = floorOf(b);
     let ymin = b.ymin, ymax = b.ymax, top = -Infinity, bot = Infinity;
     // Domain and range from the current curve, not from the spec: a trajectory that
@@ -58,17 +59,28 @@ export function mountGraph(el, b, init, onChange) {
     const floorSpan = Math.max(1e-6, Math.abs(ymax) * 0.02, Math.abs(ymin) * 0.02);
     if (!(ymax - ymin > floorSpan)) ymax = ymin + floorSpan * 50;
     if (floor !== null && ymin < floor) ymin = floor;
-    const X = (x) => L + (x - b.xmin) / ((xmaxD - b.xmin) || 1) * (W - L - R), Y = (y) => H - Bt - (y - ymin) / (ymax - ymin) * (H - T - Bt);
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    ctx.font = '24px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#556'; ctx.strokeStyle = '#e6e8ee'; ctx.lineWidth = 1;
+    ctx.font = '24px system-ui,sans-serif';
     const tx = nice(xmaxD - b.xmin), ty = nice(ymax - ymin);
     // label precision follows the tick step, so small ranges do not print the same
     // number on every tick
     const dec = (step) => (step >= 1 ? 0 : Math.min(6, Math.max(0, Math.ceil(-Math.log10(step)))));
-    const fx = (v) => v.toFixed(dec(tx)).replace(/\.?0+$/, '') || '0', fy = (v) => v.toFixed(dec(ty)).replace(/\.?0+$/, '') || '0';
-    for (let x = Math.ceil(b.xmin / tx) * tx; x <= xmaxD + 1e-9; x += tx) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - Bt); ctx.stroke(); ctx.fillText(fx(x), X(x), H - Bt + 24); }
+    const trim = (v, d) => { const t = v.toFixed(d); return t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t; };
+    const fx = (v) => trim(v, dec(tx)), fy = (v) => trim(v, dec(ty));
+    // tick values first, then size the gutter from the widest formatted label and the
+    // baseline from the tallest: a label that does not fit is the same class of bug as
+    // a curve that runs off the edge
+    const xTicks = []; for (let x = Math.ceil(b.xmin / tx) * tx; x <= xmaxD + 1e-9; x += tx) xTicks.push(x);
+    const yTicks = []; for (let y = Math.ceil(ymin / ty) * ty; y <= ymax + 1e-9; y += ty) yTicks.push(y);
+    const widestY = yTicks.reduce((m, y) => Math.max(m, ctx.measureText(fy(y)).width), 0);
+    const widestX = xTicks.reduce((m, x) => Math.max(m, ctx.measureText(fx(x)).width), 0);
+    L = Math.max(64, Math.ceil(widestY) + 16);
+    Bt = Math.max(58, Math.ceil(widestX * 0.35) + 40);
+    const X = (x) => L + (x - b.xmin) / ((xmaxD - b.xmin) || 1) * (W - L - R), Y = (y) => H - Bt - (y - ymin) / (ymax - ymin) * (H - T - Bt);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#556'; ctx.strokeStyle = '#e6e8ee'; ctx.lineWidth = 1;
+    for (const x of xTicks) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - Bt); ctx.stroke(); ctx.fillText(fx(x), X(x), H - Bt + 24); }
     ctx.textAlign = 'right';
-    for (let y = Math.ceil(ymin / ty) * ty; y <= ymax + 1e-9; y += ty) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fy(y), L - 8, Y(y) + 6); }
+    for (const y of yTicks) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fy(y), L - 8, Y(y) + 6); }
     ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 1.6;
     if (b.xmin <= 0 && xmaxD >= 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - Bt); ctx.stroke(); }
     if (ymin <= 0 && ymax >= 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
