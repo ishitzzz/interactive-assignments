@@ -114,15 +114,15 @@ export function mount(el, d, ctx) {
   const bars = h('div', { class: 'vz-bars' });
   const note = h('div', { class: 'vz-note' });
   const stat = h('div', { class: 'vz-stat' });
-  const prog = h('input', { type: 'range', min: 0, max: frames.length - 1, value: 0, 'aria-label': 'Step' });
-  const playB = btn('Play', () => (timer ? stop() : play()), 'vz-b');
+  const prog = h('input', { type: 'range', min: 0, max: frames.length - 1, value: 0, 'aria-label': tr('viz_step', 'Step') });
+  const playB = btn(tr('viz_play', 'Play'), () => (timer ? stop() : play()), 'vz-b');
   const draw = () => {
     const f = frames[i]; const max = Math.max(...arr, 1);
     bars.replaceChildren(...f.a.map((v, k) => h('div', { class: 'vz-col' }, h('div', { class: 'vz-bar-fill m-' + (f.marks[k] || 'n'), style: `height:${Math.max(6, v / max * 100)}%` }), h('span', { class: 'vz-val' }, v), isSearch && f.marks[k] === 'cmp' ? h('span', { class: 'vz-ptr' }, '^') : null)));
-    note.textContent = f.note; stat.textContent = `Step ${i + 1} of ${frames.length} \u00b7 Comparisons ${f.cmp}${isSearch ? '' : ` \u00b7 Moves ${f.swp}`}`;
+    note.textContent = f.note; stat.textContent = tr('viz_step_of', 'Step {n} of {t}').replace('{n}', i + 1).replace('{t}', frames.length) + ' \u00b7 ' + tr('viz_cmp', 'Comparisons {n}').replace('{n}', f.cmp) + (isSearch ? '' : ' \u00b7 ' + tr('viz_moves', 'Moves {n}').replace('{n}', f.swp));
     prog.max = frames.length - 1; prog.value = i;
   };
-  const stop = () => { clearInterval(timer); timer = null; playB.textContent = 'Play'; };
+  const stop = () => { clearInterval(timer); timer = null; playB.textContent = tr('viz_play', 'Play'); };
   const play = () => { if (i >= frames.length - 1) i = 0; playB.textContent = tr('viz_pause', 'Pause'); timer = setInterval(() => { if (i >= frames.length - 1) { stop(); return; } i++; draw(); }, 1100 - speed * 95); draw(); };
   const go = (n) => { stop(); i = Math.max(0, Math.min(frames.length - 1, n)); draw(); ctx.changed(); };
   prog.oninput = () => go(Number(prog.value));
@@ -131,7 +131,7 @@ export function mount(el, d, ctx) {
   const newB = btn(tr('viz_new_list', 'New list'), () => { stop(); const len = arr.length; arr = Array.from({ length: len }, () => 1 + Math.floor(Math.random() * 40)); if (alg === 'binary_search') arr.sort((x, y) => x - y); if (isSearch) target = arr[Math.floor(Math.random() * arr.length)]; tIn.value = target; i = 0; build(); draw(); ctx.changed(); });
   const root = h('div', { class: 'vz vz-algo' },
     h('div', { class: 'vz-title' }, NAMESM[alg]), bars, note, stat,
-    h('div', { class: 'vz-bar' }, btn('Back', () => go(i - 1)), playB, btn('Next', () => go(i + 1)), btn(tr('viz_reset', 'Reset'), () => go(0)), newB, isSearch ? h('label', { class: 'vz-inl' }, 'Find ', tIn) : null),
+    h('div', { class: 'vz-bar' }, btn(tr('viz_back', 'Back'), () => go(i - 1)), playB, btn(tr('viz_next', 'Next'), () => go(i + 1)), btn(tr('viz_reset', 'Reset'), () => go(0)), newB, isSearch ? h('label', { class: 'vz-inl' }, 'Find ', tIn) : null),
     h('div', { class: 'vz-bar' }, h('label', { class: 'vz-inl' }, tr('viz_step', 'Step') + ' ', prog), h('label', { class: 'vz-inl' }, tr('viz_speed', 'Speed') + ' ', sp)));
   el.append(root); draw();
   return {
