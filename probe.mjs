@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/opt/google/chrome/chrome', args: ['--no-sandbox'] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 844 });
+console.log('stage goto');
+await p.goto('http://localhost:3450/a/genhi001', { waitUntil: 'domcontentloaded', timeout: 15000 });
+console.log('stage loaded', await p.title());
+await new Promise(r => setTimeout(r, 1500));
+console.log('has #nm', !!(await p.$('#nm')), 'has #rail', !!(await p.$('#rail')));
+const t0 = Date.now();
+const info = await p.evaluate(() => ({ gate: (document.getElementById('gate')||{}).innerText ? document.getElementById('gate').innerText.slice(0,80) : '', railHidden: document.getElementById('rail')?.hidden, n: document.body.querySelectorAll('*').length }));
+console.log('evaluate ms', Date.now()-t0, JSON.stringify(info));
+await b.close();
+console.log('done');

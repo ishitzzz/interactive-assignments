@@ -106,7 +106,20 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   const G=(A.strings||{});
   { // A translation miss is inert, never fatal: the lesson object may not exist yet
     // when this runs, so read it defensively and retry once the data lands.
-    const loc=()=>{ const tbl=((typeof S!=='undefined'&&S&&S.strings)||{}); document.querySelectorAll('[data-s]').forEach(el=>{ const v=tbl[el.dataset.s]; if(v) el.textContent=v; }); };
+    let applying=false;
+    const loc=()=>{ if(applying) return; applying=true; try { const tbl=((typeof S!=='undefined'&&S&&S.strings)||{});
+      document.querySelectorAll('[data-s]').forEach(el=>{ const v=tbl[el.dataset.s]; if(v && el.textContent!==v) el.textContent=v; });
+      // Phrase pass: translate the finished DOM by exact English text, so static markup
+      // and panels that build their own HTML never need a translation key.
+      const ph=((typeof S!=='undefined'&&S&&S.phrases)||{}); const keys=Object.keys(ph);
+      if(keys.length){
+        const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
+        while((n=w.nextNode())){ const raw=n.nodeValue, k=raw.trim();
+          if(k && ph[k] && raw!==ph[k]) { n.nodeValue=ph[k]; }
+        }
+        document.querySelectorAll('[aria-label],[title]').forEach(el=>{ for(const at of ['aria-label','title']){ const v=el.getAttribute(at); if(v&&ph[v.trim()]&&ph[v.trim()]!==v) el.setAttribute(at,ph[v.trim()]); } });
+      }
+    } finally { applying=false; } };
     loc();
     // One pass is not enough: panels build their own HTML after the page renders.
     // A single observer re-applies translations whenever the DOM changes, so no panel
@@ -141,7 +154,7 @@ function enter(){
   $('gate').style.display='none'; $('room').style.display='block'; $('app').classList.add('on');
   window.scrollTo(0,0);
   if(WATCH){document.body.classList.add('watch'); $('inv').style.display='none';}
-  $('me').innerHTML=WATCH?`<span class="chip on" style="color:#1f2433"><i></i>Watching live (read only)</span>`:`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span> <a href="#" id="nyou" style="color:#c4cbd8;font-size:13px">Not you? Switch name</a>`;
+  $('me').innerHTML=WATCH?`<span class="chip on" style="color:#1f2433"><i></i>Watching live (read only)</span>`:`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> <span data-s="you_suffix">(you)</span></span> <a href="#" id="nyou" style="color:#c4cbd8;font-size:13px" data-s="not_you">Not you? Switch name</a>`;
   if($('nyou')) $('nyou').onclick=e=>{e.preventDefault(); localStorage.removeItem('ia-name'); localStorage.removeItem('ia-room-'+AID); location.href='/a/'+AID+(qs.get('r')?'?r='+encodeURIComponent(qs.get('r')):'');};
   $('inv').onclick=async()=>{const url=location.origin+'/a/'+AID+'?r='+RID; try{await navigator.clipboard.writeText(url);$('inv').textContent='Link copied';}catch{await dlg({title:'Invite a friend',text:'Copy this link and send it to them.',input:url,readonly:true,ok:'Done',cancel:'Close'});} setTimeout(()=>$('inv').textContent='Invite a friend',2500);};
   if(!WATCH){ const cb=document.createElement('button'); cb.className='ghost'; cb.id='chal'; cb.style.cssText='padding:4px 12px;font-size:14px'; cb.textContent=str('challenge_friend','Challenge a friend'); $('inv').after(cb);
@@ -159,7 +172,7 @@ function enter(){
     $('wbz').onclick=()=>{ const on=document.body.classList.toggle('wbxl'); $('wbz').textContent=on?str('smaller','Smaller'):str('bigger','Bigger'); $('wbz').dataset.s=on?'smaller':'bigger'; $('wbz').setAttribute('aria-pressed',on?'true':'false'); };
     window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.dataset.panel&&!document.querySelector('.dlg')) openPanel(''); },true);
     $('ppi').onclick=()=>$('inv').click(); $('pci').onclick=()=>{ $('chal')?.click(); };
-    window.peopleUpdate=()=>{ if(!S) return; $('ppl').innerHTML=S.members.map(m=>`<div class="pr"><i class="${m.online?'on':''}"></i>${esc(m.name)}${m.name===me?' (you)':''}</div>`).join(''); const n=(S.members||[]).filter(m=>m.online).length, pb=$('pci'), ph=$('pch'); if(pb) pb.disabled=n<2; if(ph) ph.hidden=n>=2; };
+    window.peopleUpdate=()=>{ if(!S) return; $('ppl').innerHTML=S.members.map(m=>`<div class="pr"><i class="${m.online?'on':''}"></i>${esc(m.name)}${m.name===me?' <span data-s="you_suffix">(you)</span>':''}</div>`).join(''); const n=(S.members||[]).filter(m=>m.online).length, pb=$('pci'), ph=$('pch'); if(pb) pb.disabled=n<2; if(ph) ph.hidden=n>=2; };
     if(WATCH){ rl.querySelector('[data-p=chal]').hidden=true; rl.querySelector('[data-p=people]').hidden=true; } }
   connect();
 }
