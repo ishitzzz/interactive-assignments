@@ -10,7 +10,7 @@ const AID = process.argv[2] || '86d6434d';
   await p.goto('https://ia-demo-host.onrender.com/a/' + AID, { waitUntil: 'domcontentloaded' });
   await sleep(3000);
   const build = await p.evaluate(() => document.querySelector('meta[name=ia-build]')?.content);
-  await p.evaluate(() => { const n = document.querySelector('#nm'); n.value = 'RetLive144b'; n.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#st').click(); });
+  await p.evaluate(() => { const n = document.querySelector('#nm'); n.value = 'RetLive145'; n.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#st').click(); });
   await sleep(4500);
   for (let i = 0; i < 12; i++) {
     if (await p.$('button.opt')) break;
