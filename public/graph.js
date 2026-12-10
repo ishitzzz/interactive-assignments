@@ -59,17 +59,23 @@ export function mountGraph(el, b, init, onChange) {
     fns.forEach((f) => { for (let k = 0; k <= 240; k++) { const y = f({ x: b.xmin + (xmaxD - b.xmin) * k / 240, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
     // Fit y to the curve, not to the spec: a 1.4 m arc in a 0-20 m window is a hairline
     // on the axis. The same path as x - the plot uses the space it has.
+    // The ground. A height axis whose curve starts at or above zero is measuring a throw on
+    // level ground: the floor is zero, the path stops there, and the axis never goes below it.
+    // Without this a parabola sampled a hair past its landing drew under the axis and pushed
+    // the whole plot down with it (the 80-degree case on a stored lesson).
+    const startYs = fns.map((f) => f({ x: b.xmin, ...vals })).filter((v) => Number.isFinite(v));
+    const ground = floor !== null ? floor : (startYs.length && startYs.every((v) => v >= 0) ? 0 : null);
     if (Number.isFinite(top)) {
       // Pad from the apex, never from how far the curve dips: a parabola sampled past
       // its landing dips metres below zero and that made the pad thirty times the peak.
       const pad = Math.max(top, 1e-9) * 0.12;
       ymax = top + pad;
-      ymin = Number.isFinite(bot) && bot < 0 ? bot - pad : Math.min(0, ymin);
+      ymin = ground !== null ? ground : (Number.isFinite(bot) && bot < 0 ? bot - pad : Math.min(0, ymin));
     }
     // a floor so the curve never collapses into a flat line, and never an empty frame
     const floorSpan = Math.max(1e-6, Math.abs(ymax) * 0.02, Math.abs(ymin) * 0.02);
     if (!(ymax - ymin > floorSpan)) ymax = ymin + floorSpan * 50;
-    if (floor !== null && ymin < floor) ymin = floor;
+    if (ground !== null && ymin < ground) ymin = ground;
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.font = '24px system-ui,sans-serif';
     // The tick step comes from the data, not from a fixed scale: pick the 1-2-5 step
@@ -115,8 +121,10 @@ export function mountGraph(el, b, init, onChange) {
       ctx.strokeStyle = colOf(b, i); ctx.lineWidth = 2.6; ctx.beginPath(); let pen = false, prev = null;
       for (let k = 0; k <= 400; k++) {
         const x = b.xmin + (xmaxD - b.xmin) * k / 400; const y = f({ x, ...vals });
-        if (floor !== null && Number.isFinite(y) && y < floor) break;
-        if (!Number.isFinite(y) || (floor !== null && y < floor - 1e-9) || (prev !== null && Math.abs(y - prev) > (ymax - ymin) * 3)) { pen = false; prev = null; continue; }
+        // The path stops where it meets the ground: a drawn line under the axis reads as
+        // "the object went below the floor", which never happened.
+        if (ground !== null && Number.isFinite(y) && y < ground) break;
+        if (!Number.isFinite(y) || (ground !== null && y < ground - 1e-9) || (prev !== null && Math.abs(y - prev) > (ymax - ymin) * 3)) { pen = false; prev = null; continue; }
         prev = y; pen ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); pen = true;
       }
       ctx.stroke();
