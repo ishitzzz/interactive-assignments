@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const url = process.argv[2] || 'https://ia-demo-host.onrender.com/a/217d629a';
+const browser = await puppeteer.launch({ executablePath: '/opt/google/chrome/chrome', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const page = await browser.newPage();
+const errs = [];
+page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
+page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 160)); });
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 }).catch((e) => errs.push('goto: ' + e.message.slice(0, 80)));
+await new Promise((r) => setTimeout(r, 6000));
+const txt = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 400));
+const loading = await page.evaluate(() => /Loading/i.test(document.body.innerText));
+console.log('loading_still_visible', loading);
+console.log('errors', JSON.stringify(errs.slice(0, 4)));
+console.log('text', JSON.stringify(txt.slice(0, 260)));
+await page.screenshot({ path: '/tmp/shots/live-390.png' });
+await browser.close();

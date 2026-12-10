@@ -1,0 +1,745 @@
+{
+ "note": "Discovery registry. free-archive sources are CC0/PD/CC BY/CC BY-SA/FAL and never need replacing; everything else is credit_only: usable, credited to the site, and on the pre-ship list to replace or clear.",
+ "sources": [
+  {
+   "domain": "openstax.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "phet.colorado.edu",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "commons.wikimedia.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "openverse.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "en.wikipedia.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "wellcomecollection.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "si.edu",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "europeana.eu",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "biodiversitylibrary.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "archive.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "sciencemuseumgroup.org.uk",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "nih.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "nlm.nih.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "openi.nlm.nih.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "visiblehuman.nlm.nih.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "libretexts.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "wikidata.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "flickr.com",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "nasa.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "noaa.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "usgs.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "cdc.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "who.int",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "gbif.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "plantnet.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "physobjects.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "iop.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "aps.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "rsc.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "acs.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "embl.de",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "ebi.ac.uk",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "pdb.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "ncbi.nlm.nih.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "cellimagelibrary.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "alleninstitute.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "zebrafish.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "metmuseum.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "getty.edu",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "rijksmuseum.nl",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "nypl.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "loc.gov",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "davidrumsey.com",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "britishmuseum.org",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "smk.dk",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "museodelprado.es",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "uffizi.it",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "vam.ac.uk",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "sciencephoto.com",
+   "category": "free-archive",
+   "licence_class": "free"
+  },
+  {
+   "domain": "byjus.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "khanacademy.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "britannica.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "toppr.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "vedantu.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "doubtnut.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "learncbse.in",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "ncert.nic.in",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "ck12.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "open.edu",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "socratic.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "study.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "thoughtco.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "physicsclassroom.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "hyperphysics.phy-astr.gsu.edu",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "mathsisfun.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "purplemath.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "betterexplained.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "brilliant.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "geogebra.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "desmos.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "wolfram.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "mathworld.wolfram.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "chemguide.co.uk",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "bbc.co.uk",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "nationalgeographic.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "smithsonianmag.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "pbs.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "npr.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "nova.org",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "ted.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "crashcourse.com",
+   "category": "school",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "mit.edu",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "ocw.mit.edu",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "stanford.edu",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "harvard.edu",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "berkeley.edu",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "cam.ac.uk",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "ox.ac.uk",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "ethz.ch",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "nptel.ac.in",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "iitm.ac.in",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "iisc.ac.in",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "coursera.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "edx.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "arxiv.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "nature.com",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "science.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "sciencedirect.com",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "springer.com",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "cell.com",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "elifesciences.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "plos.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "frontiersin.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "mdpi.com",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "jstor.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "pubmed.ncbi.nlm.nih.gov",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "semanticscholar.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "biorxiv.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "chemrxiv.org",
+   "category": "higher-ed",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "teachmeanatomy.info",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "kenhub.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "osmosis.org",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "amboss.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "msdmanuals.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "medlineplus.gov",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "medscape.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "radiopaedia.org",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "histologyguide.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "anatomyatlases.org",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "bluehistology.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "pathologyoutlines.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "webpath.med.utah.edu",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "getbodysmart.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "innerbody.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "biologycorner.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "biologymad.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "cellsalive.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "microscopy-uk.org.uk",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "molecularexpressions.com",
+   "category": "medical",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "cs.usfca.edu",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "visualgo.net",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "geeksforgeeks.org",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "stackoverflow.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "cp-algorithms.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "csail.mit.edu",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "bradfieldcs.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "runestone.academy",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "interactivepython.org",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "realpython.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "developer.mozilla.org",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "w3schools.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "python.org",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "neetcode.io",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "leetcode.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "algomaster.io",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "csanim.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "pythontutor.com",
+   "category": "code",
+   "licence_class": "credit_only"
+  },
+  {
+   "domain": "cs50.harvard.edu",
+   "category": "code",
+   "licence_class": "credit_only"
+  }
+ ]
+}

@@ -107,7 +107,16 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   { // A translation miss is inert, never fatal: the lesson object may not exist yet
     // when this runs, so read it defensively and retry once the data lands.
     const loc=()=>{ const tbl=((typeof S!=='undefined'&&S&&S.strings)||{}); document.querySelectorAll('[data-s]').forEach(el=>{ const v=tbl[el.dataset.s]; if(v) el.textContent=v; }); };
-    loc(); let n=0; const t=setInterval(()=>{ loc(); if(++n>20) clearInterval(t); },250); }
+    loc();
+    // One pass is not enough: panels build their own HTML after the page renders.
+    // A single observer re-applies translations whenever the DOM changes, so no panel
+    // has to know that translation exists.
+    try {
+      const obs=new MutationObserver(()=>loc());
+      obs.observe(document.body,{childList:true,subtree:true});
+      let n=0; const t=setInterval(()=>{ loc(); if(++n>20) clearInterval(t); },250);
+    } catch(e) { setTimeout(loc,400); }
+  }
   { const L=(k,d)=>String((A.strings||{})[k]||d); const set=(el,txt)=>{ if(el) el.textContent=txt; };
     set($('wbt'),L('whiteboard','Whiteboard')); set($('inv'),L('invite_friend','Invite a friend'));
     set($('tl'),L('lesson_tab','Lesson')); set($('tb'),L('shared_board','Shared board'));
