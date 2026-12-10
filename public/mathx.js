@@ -8,7 +8,17 @@
     for (var i = 0; i < nodes.length; i++) {
       var x = nodes[i], pe = x.parentElement;
       if (pe && pe.closest && pe.closest('.katex,script,style,textarea')) continue;
-      if (x.nodeValue && x.nodeValue.indexOf('\\\\') >= 0) x.nodeValue = x.nodeValue.replace(/\\\\/g, '\\').replace(/\\\$/g, '\$');
+      if (x.nodeValue && x.nodeValue.indexOf('\\\\') >= 0) x.nodeValue = x.nodeValue.replace(/\\\\/g, '\\').replace(/\\\$/g, '\$').replace(/\\r\\n|\\n/g, '\n');
+      // A real newline in a text node is invisible in HTML: turn it into a break so the text a
+      // generator wrote as separate lines stays separate lines on the page.
+      if (x.nodeValue && x.nodeValue.indexOf('\n') >= 0) {
+        var parts = x.nodeValue.split('\n'), frag = document.createDocumentFragment();
+        for (var k = 0; k < parts.length; k++) {
+          if (k) frag.appendChild(document.createElement('br'));
+          if (parts[k]) frag.appendChild(document.createTextNode(parts[k]));
+        }
+        x.parentNode.replaceChild(frag, x);
+      }
     }
   }
   function render(root) {
