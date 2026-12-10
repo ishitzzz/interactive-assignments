@@ -5,7 +5,7 @@
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.two{grid-template-columns:1fr}}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;margin:2px 4px 2px 0}.pill.r{background:var(--badbg);color:var(--bad)}.pill.g{background:var(--okbg);color:var(--ok)}
 @media(max-width:600px){table.at tr:first-child{display:none}table.at,table.at tbody{display:block}table.at tr{display:block;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px}table.at td{display:flex;gap:10px;border:0;padding:4px 0;text-align:left}table.at td::before{content:attr(data-l);flex:0 0 112px;color:var(--mute);font-size:12.5px}table.at td[data-l=""]::before{display:none}table.at td a{display:inline-block;padding:10px 0}}
-</style></head>
+</style><link rel="stylesheet" href="/vendor/katex/katex.min.css"><script defer src="/vendor/katex/katex.min.js"></script><script defer src="/vendor/katex/auto-render.min.js"></script><script defer src="/mathx.js"></script></head>
 <body><div class="nav" id="nav"></div><script src="/nav.js"></script><main style="max-width:980px" id="m"><p class="mute sans">Loading...</p></main>
 <script>
 const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key'), KQ=KEY?'?key='+encodeURIComponent(KEY):'';
