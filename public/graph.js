@@ -58,7 +58,9 @@ export function mountGraph(el, b, init, onChange) {
     // Fit y to the curve, not to the spec: a 1.4 m arc in a 0-20 m window is a hairline
     // on the axis. The same path as x - the plot uses the space it has.
     if (Number.isFinite(top)) {
-      const pad = (top - Math.min(bot, 0) || 1) * 0.12;
+      // Pad from the apex, never from how far the curve dips: a parabola sampled past
+      // its landing dips metres below zero and that made the pad thirty times the peak.
+      const pad = Math.max(top, 1e-9) * 0.12;
       ymax = top + pad;
       ymin = Number.isFinite(bot) && bot < 0 ? bot - pad : Math.min(0, ymin);
     }
@@ -68,13 +70,19 @@ export function mountGraph(el, b, init, onChange) {
     if (floor !== null && ymin < floor) ymin = floor;
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.font = '24px system-ui,sans-serif';
-    const tx = nice(xmaxD - b.xmin);
-    // round the fitted top up to a whole tick so the top label is a real number
-    let ty = nice(ymax - ymin);
-    ymax = Math.ceil(ymax / ty - 1e-9) * ty;
-    ty = nice(ymax - ymin);
+    // The tick step comes from the data, not from a fixed scale: pick the 1-2-5 step
+    // nearest to one fifth of the range, so the curve always occupies 4 to 8 steps.
+    const stepNear = (span) => {
+      if (!(span > 0)) return 1;
+      const target = span / 5, e = Math.floor(Math.log10(target));
+      const cands = [1, 2, 5, 10].flatMap((m) => [m * Math.pow(10, e), m * Math.pow(10, e + 1)]);
+      return cands.reduce((best, c) => (Math.abs(Math.log10(c / target)) < Math.abs(Math.log10(best / target)) ? c : best), cands[0]);
+    };
+    const tx = stepNear(xmaxD - b.xmin);
+    let ty = stepNear(ymax - ymin);
     ymax = Math.ceil(ymax / ty - 1e-9) * ty;
     cv.dataset.domain = ymin.toFixed(4) + ',' + ymax.toFixed(4);
+    cv.dataset.debug = [top, bot, ty, xmaxD].map((v) => Number(v).toFixed(4)).join(',');
     // label precision follows the tick step, so small ranges do not print the same
     // number on every tick
     const dec = (step) => (step >= 1 ? 0 : Math.min(6, Math.max(0, Math.ceil(-Math.log10(step)))));

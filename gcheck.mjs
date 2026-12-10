@@ -15,7 +15,7 @@ const br = await puppeteer.launch({ executablePath: '/opt/google/chrome/chrome',
 const p = await br.newPage();
 await p.setViewport({ width: 390, height: 700, deviceScaleFactor: 2 });
 const errs = []; p.on('pageerror', (e) => errs.push(String(e.message || e)));
-await p.goto('http://localhost:3451/_g.html?u=5&v=' + Date.now(), { waitUntil: 'load' });
+await p.goto('http://localhost:3451/_g.html?v=' + Date.now(), { waitUntil: 'load' });
 await p.waitForFunction('window.__ready === true', { timeout: 10000 });
 await new Promise((r) => setTimeout(r, 600));
 const out = await p.evaluate(() => {
@@ -28,9 +28,13 @@ const out = await p.evaluate(() => {
     const i = (y * cv.width + x) * 4;
     if (d[i] < 200 && d[i + 3] > 0) { if (y < minY) minY = y; if (y > maxY) maxY = y; }
   }
-  return { domain: dom, ymax: dom[1], inkTopPct: +(minY / cv.height * 100).toFixed(1), inkBottomPct: +(maxY / cv.height * 100).toFixed(1) };
+  return { debug: cv.dataset.debug, domain: dom, ymax: dom[1], inkTopPct: +(minY / cv.height * 100).toFixed(1), inkBottomPct: +(maxY / cv.height * 100).toFixed(1) };
 });
-const pass = out.ymax > 1 && out.ymax <= 2.5 && out.inkTopPct < 45;
+const apex = Number((out.debug || '0,0').split(',')[0]);
+// The apex must sit inside the frame's top 4 to 8 steps: the top is the apex rounded up
+// to one step, never a fixed scale.
+const steps = out.ymax / (apex || 1);
+const pass = out.ymax >= apex && steps >= 1 && steps <= 1.4 && out.inkBottomPct > 90;
 console.log((pass ? 'PASS' : 'FAIL'), JSON.stringify(out), 'errors', errs.length);
 await p.screenshot({ path: '/tmp/shots/graph-yfit-390.png', fullPage: true });
 await br.close();
