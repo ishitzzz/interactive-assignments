@@ -147,7 +147,9 @@ Per concept per student, mastery starts at 0.45 and moves with each answer (firs
 - Block editor (`/ed`): every block has quick changes (easier, harder, different example, add a hint, fix wording), a free prompt, and "mark a weak spot" which draws a box on the preview. Changes go live for new students at once. A student already in the lesson keeps their progress and sees the edit on reload.
 - Results mark a main question "skipped (already mastered)" when nobody saw it, show a bonus question that replaced it, and list bonus questions separately.
 - A pair shows as one row named "A + B" carrying the pair's shared answers, so neither member reads as a student who did nothing and the pair's topic percentages are not counted twice. Joined and finished still count people.
-- A topic's % is points per question the student actually answered (right first try 1, right after a retry half, not solved 0). Skipped and not-reached questions are coverage, not zeros: the topic line says how many of its questions were answered, and a topic with nothing answered reads "not started" rather than 0%. A question nobody was asked reads "not asked".
+- A topic's % is points per question the student actually answered (right first try 1, right after a retry half, not solved 0). Skipped and not-reached questions are coverage, not zeros: the topic line names how many of the topic's questions were answered and how many students answered them ("All 4 questions answered by 3 students"), and a topic with nothing answered reads "not started" rather than 0%. A question nobody was asked reads "not asked".
+- A bonus question that replaced a main question is stated once, naming every student it applied to.
+- The pairs-versus-solo lines name the students, and a note says a student who worked alone and then in a pair is named in both lines, so the two lines do not add up to the joined count.
 - The finish card credits a question the student swapped for a harder one: a first-try right answer on the harder question counts in the numerator, over the full set of main questions.
 - Roster: `student-delete` removes a student's events and drops them from rooms.
 

@@ -1,0 +1,12 @@
+const p=require('puppeteer-core');
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const g=await b.newPage();await g.setViewport({width:1000,height:900,deviceScaleFactor:2});
+await g.goto('http://localhost:3450/t/demo0001?key='+process.argv[2],{waitUntil:'domcontentloaded'});
+await new Promise(r=>setTimeout(r,3000));
+const t=await g.evaluate(()=>document.body.innerText.split('\n').map(l=>l.trim()).filter(l=>/joined|finished|Worked in pairs|Worked alone|questions? answered by|answered a bonus|Joined counts/.test(l)).map(l=>l.slice(0,220)));
+console.log(JSON.stringify(t,null,1));
+await g.screenshot({path:'/tmp/shots/t-counts.png'});
+const ok=await g.evaluate(()=>{const els=[...document.querySelectorAll('b')].filter(e=>/^Q2\./.test(e.textContent.trim()));if(!els.length)return false;els[els.length-1].scrollIntoView({block:'start'});return true;});
+await new Promise(r=>setTimeout(r,500));
+await g.screenshot({path:'/tmp/shots/t-q2.png'});
+await b.close();})();
