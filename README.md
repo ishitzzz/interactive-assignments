@@ -139,6 +139,7 @@ Room performance: the parsed lesson is cached per assignment (re-parsed only whe
 Per concept per student, mastery starts at 0.45 and moves with each answer (first-try correct raises it most, a wrong answer lowers it). In `lib/room.js`:
 
 - Wrong first try: insert a different explanation of the concept, resources, and an easier question after the current block. If the model is free, a new visualization is generated on the fly (`IA_NO_OTF=1` disables this).
+- Second wrong try on the same question: the question closes and a reteach card takes over. The card re-explains the idea in the lesson's language from the language tables (aimed at the wrong idea the student picked, with a worked example), then a fresh question on the same topic is served. That fresh question counts as a retry, never a first try, so the first-try number stays honest. If no fresh question exists for the topic, the reteach card still shows and the run moves on.
 - Right first try with high mastery: swap a later repeat question for a harder one.
 - Partner practice: when one member answers correctly, the others may get a practice question on the same concept.
 - Finish card: the first-try count is out of every main question in the lesson, so the denominator stays put when a student reopens a question. The skipped list comes from the server's skip state, so a question the adaptive rule skipped stays listed after a later repeat replaces it. Teacher Results counts answered questions instead, so a skipped question the student later answers shows up there as a first try.
@@ -153,6 +154,7 @@ Per concept per student, mastery starts at 0.45 and moves with each answer (firs
 - A pair shows as one row named "A + B" carrying the pair's shared answers, so neither member reads as a student who did nothing and the pair's topic percentages are not counted twice. Joined and finished still count people.
 - A topic's % is points per question the student actually answered (right first try 1, right after a retry half, not solved 0). Skipped and not-reached questions are coverage, not zeros: the topic line names how many of the topic's questions were answered and how many students answered them ("All 4 questions answered by 3 students"), and a topic with nothing answered reads "not started" rather than 0%. A question nobody was asked reads "not asked".
 - A bonus question that replaced a main question is stated once, naming every student it applied to.
+- A reteach shows per student in the attempts row ("Reteach: <topic>") and in the adapted count on the same page.
 - The pairs-versus-solo lines name the students, and a note says a student who worked alone and then in a pair is named in both lines, so the two lines do not add up to the joined count.
 - The finish card credits a question the student swapped for a harder one: a first-try right answer on the harder question counts in the numerator, over the full set of main questions.
 - Roster: `student-delete` removes a student's events and drops them from rooms.
