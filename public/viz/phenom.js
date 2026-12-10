@@ -82,7 +82,7 @@ export function mount(host, data, ctx) {
       for (let r2 = 0; r2 <= 5; r2++) for (const sy of (r2 === 0 ? [0] : [1, -1])) for (const sx of [0, 1, -1, 2, -2]) cands.push({ x: x0 + sx * stepX, y: y0 + sy * r2 * stepY });
       let best = null, bestScore = Infinity;
       for (const c of cands) {
-        const T = { x: clamp(c.x, pad, W - pad - L.w), y: c.y, w: L.w, h: L.h };
+        const T = { x: clamp(c.x, pad, Math.max(pad, W - pad - L.w)), y: clamp(c.y, pad, Math.max(pad, H - pad - L.h)), w: L.w, h: L.h };
         const score = placed.filter((P) => hit(T, P)).length * 2 + obs.filter((O) => hit(T, O)).length + (inFrame(T) ? 0 : 3);
         if (score < bestScore) { bestScore = score; best = T; }
         if (score === 0) break;
