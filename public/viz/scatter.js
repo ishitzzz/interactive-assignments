@@ -1,3 +1,4 @@
+import { plainText } from '../plain.js';
 import { h, fmt, COL } from './core.js';
 export function mount(el, d, ctx) {
   const tr = (k, dflt) => String((ctx && ctx.strings && ctx.strings()[k]) || dflt);
@@ -12,7 +13,7 @@ export function mount(el, d, ctx) {
     svg.replaceChildren(); const tx = Math.max(1, Math.round((x1 - x0) / 8)), ty = Math.max(1, Math.round((y1 - y0) / 6));
     for (let x = Math.ceil(x0 / tx) * tx; x <= x1; x += tx) { svg.append(h('line', { x1: X(x), y1: 10, x2: X(x), y2: H - B, stroke: '#eceef6' }), h('text', { x: X(x), y: H - B + 16, 'font-size': 11, fill: '#8b92a8', 'text-anchor': 'middle' }, x)); }
     for (let y = Math.ceil(y0 / ty) * ty; y <= y1; y += ty) { svg.append(h('line', { x1: L, y1: Y(y), x2: W - 10, y2: Y(y), stroke: '#eceef6' }), h('text', { x: L - 6, y: Y(y) + 4, 'font-size': 11, fill: '#8b92a8', 'text-anchor': 'end' }, y)); }
-    svg.append(h('text', { x: (L + W) / 2, y: H - 4, 'font-size': 12, fill: '#2a2f45', 'text-anchor': 'middle' }, d.xlabel || 'x'));
+    svg.append(h('text', { x: (L + W) / 2, y: H - 4, 'font-size': 12, fill: '#2a2f45', 'text-anchor': 'middle' }, plainText(d.xlabel) || 'x'));
     const f = fit(); if (f) svg.append(h('line', { x1: X(x0), y1: Y(f.a + f.b * x0), x2: X(x1), y2: Y(f.a + f.b * x1), stroke: COL[1], 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }));
     pts.forEach((p, i) => svg.append(h('circle', { cx: X(p[0]), cy: Y(p[1]), r: 7.5, fill: COL[0], 'fill-opacity': .85, stroke: '#fff', 'stroke-width': 2, 'data-i': i, style: 'cursor:grab' })));
     info.replaceChildren(h('div', {}, f ? `Line of best fit: y = ${fmt(f.a)} ${f.b < 0 ? '-' : '+'} ${fmt(Math.abs(f.b))}x` : tr('viz_need_points', 'Need at least 2 points')), h('div', {}, f ? `Correlation r = ${fmt(f.r, 3)}   (r\u00b2 = ${fmt(f.r * f.r, 3)})` : ''), h('div', { class: 'vz-sub' }, `${pts.length} points. Click empty space to add a point, drag to move, double-click a point to remove it.`));

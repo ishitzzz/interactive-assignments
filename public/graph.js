@@ -1,3 +1,4 @@
+import { plainText } from './plain.js';
 import { compile } from '/expr.js';
 const COL = ['#2456d6', '#d6402f', '#1a8f55'];
 const colOf = (b, i) => (/^#[0-9a-f]{3,8}$/i.test(b.series[i]?.color || '') ? b.series[i].color : COL[i % 3]);
@@ -40,8 +41,8 @@ export function mountGraph(el, b, init, onChange) {
     ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 1.6;
     if (b.xmin <= 0 && b.xmax >= 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - Bt); ctx.stroke(); }
     if (ymin <= 0 && ymax >= 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
-    ctx.fillStyle = '#1f2a44'; ctx.textAlign = 'center'; ctx.fillText(b.xlabel || 'x', (L + W - R) / 2, H - 8);
-    ctx.save(); ctx.translate(14, (T + H - Bt) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(b.ylabel || 'y', 0, 0); ctx.restore();
+    ctx.fillStyle = '#1f2a44'; ctx.textAlign = 'center'; ctx.fillText(plainText(b.xlabel) || 'x', (L + W - R) / 2, H - 8);
+    ctx.save(); ctx.translate(14, (T + H - Bt) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(plainText(b.ylabel) || 'y', 0, 0); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, W - L - R, H - T - Bt); ctx.clip();
     fns.forEach((f, i) => {
       ctx.strokeStyle = colOf(b, i); ctx.lineWidth = 2.6; ctx.beginPath(); let pen = false, prev = null;
