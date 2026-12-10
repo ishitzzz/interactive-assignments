@@ -56,3 +56,27 @@ picture, so a human or vision check stays in the loop before a card ships.
 Every concept gets a record with `path: image | drawing | none` and a reason.
 `pathReport()` returns the counts and the list behind each count, so the split
 reported to the teacher is traceable to records, not to an impression.
+
+## Categories beat keywords; the crop comes after the marks
+
+Browse the source's own categories rather than searching keywords:
+`list=search&srnamespace=14` for categories naming the topic, then
+`list=categorymembers&cmtype=file` inside the two or three that fit. For the
+water cycle that returns 143 files across three categories and surfaces
+"Diagram of the Water Cycle B.svg" (CC BY-SA 4.0, 2409 by 1524), a modern 3D
+render whose labels are Welsh and sit outside the drawing.
+
+Cropping to the region that shows the misconception is what makes a labelled
+image usable: the same SVG cropped to x 0.20-0.69, y 0.30-0.85 has **0 OCR
+words**, where a wider crop of the same file had 17 and 6. But the crop has to
+be derived from the marks (union of the mark boxes plus a margin), not guessed:
+two guessed crops leaked label text before the third, marks-first crop came out
+clean.
+
+Categories do not work for abstract topics. "Fractions" returns binary
+decomposition fractals and a photograph of a puzzle; those concepts fall back to
+the generated drawing, and the record says so.
+
+Timings per concept, instrumented: search 97 to 208 ms per query, download 109
+to 227 ms, OCR 115 to 373 ms, total 4.7 to 5.0 s, of which 3.3 s is the
+deliberate gap between three queries (Wikimedia refuses rapid calls).
