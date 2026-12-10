@@ -46,5 +46,22 @@ ok('teacher stamp untouched', out.blocks[2].options[0].remedial.title === 'Look 
 const again = repairMovedKeys(db);
 ok('second run is a no-op', again.lessons === 0 && again.fixed === 0);
 
+
+// --- targeted corrections from a reviewed list -------------------------------------------
+import { applyKeyFixes } from '../lib/migrate.js';
+const db2 = new DatabaseSync(':memory:');
+db2.exec('CREATE TABLE assignments (id TEXT PRIMARY KEY, lesson TEXT)');
+const qq = { type: 'question', id: 'q1', stem: 'A number increased by 7 gives 25. What is the number?',
+  options: [{ text: '18' }, { text: '25', correct: true }, { text: '32' }] };
+db2.prepare('INSERT INTO assignments VALUES (?,?)').run('L2', JSON.stringify({ blocks: [qq], bank: [], concepts: [] }));
+const before2 = applyKeyFixes(db2, [{ aid: 'L2', qid: 'q1', from: '25', to: '18', why: 'x + 7 = 25 -> x = 18' }]);
+const k2 = JSON.parse(db2.prepare('SELECT lesson FROM assignments').get().lesson).blocks[0].options.findIndex((o) => o.correct === true);
+ok('a reviewed correction moves the key back', k2 === 0 && before2.applied.length === 1);
+const again2 = applyKeyFixes(db2, [{ aid: 'L2', qid: 'q1', from: '25', to: '18' }]);
+ok('the same correction twice is a no-op', again2.applied.length === 0 && again2.skipped[0].why === 'already correct');
+const stale = applyKeyFixes(db2, [{ aid: 'L2', qid: 'q1', from: '25', to: '18' }, { aid: 'L2', qid: 'q1', from: '99', to: '32' }]);
+ok('an entry whose "from" does not match is refused', stale.applied.length === 0 && /not where the list said/.test(stale.skipped.map((s) => s.why).join(' ')));
+const missing = applyKeyFixes(db2, [{ aid: 'NOPE', qid: 'q1', to: '18' }]);
+ok('an entry for a lesson that is not there is refused', missing.applied.length === 0 && missing.skipped[0].why === 'no such lesson');
 console.log((fail ? 'FAILED ' : '') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

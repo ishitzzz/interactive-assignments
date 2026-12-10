@@ -17,7 +17,7 @@ import * as neon from './lib/neon.js';
 import { clientIp, overLimit } from './lib/limits.js';
 import { summarize } from './lib/results.js';
 import * as tokens from './lib/token.js';
-import { migrate, auditMovedKeys, repairMovedKeys, SCHEMA_V } from './lib/migrate.js';
+import { migrate, auditMovedKeys, repairMovedKeys, applyKeyFixes, SCHEMA_V } from './lib/migrate.js';
 import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from './lib/room.js';
 import { groupView } from './lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
@@ -88,6 +88,18 @@ async function boot() {
     // Two ways in, both explicit: an env var, or a marker file committed to the deploy. The marker
     // exists so the repair can be run on the live service without the hosting env-var UI. Either
     // way it only reverses moves the v2 fixer made, and it is a no-op once there are none.
+    // A reviewed correction list, applied only when it exists in the deploy. Every entry is
+    // matched exactly (lesson, question, the option the key is on, the option it belongs on) and
+    // anything that does not match is skipped and logged, never forced.
+    const fixFile = join(process.env.IA_DATA_DIR || 'data', 'key-fixes.json');
+    if (existsSync(fixFile)) {
+      try {
+        const fixes = JSON.parse(readFileSync(fixFile, 'utf8'));
+        const r = applyKeyFixes(db, Array.isArray(fixes) ? fixes : fixes.fixes);
+        console.log('[keys] fixes applied ' + r.applied.length + ' skipped ' + r.skipped.length);
+        if (r.applied.length) await persist.save();
+      } catch (e) { console.error('[keys] fixes failed: ' + e.message); }
+    }
     const repairMarker = join(process.env.IA_DATA_DIR || 'data', 'repair-keys.on');
     if (process.env.IA_REPAIR_KEYS === '1' || existsSync(repairMarker)) {
       try {
