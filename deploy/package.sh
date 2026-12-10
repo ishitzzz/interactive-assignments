@@ -18,6 +18,11 @@ find "$work/src" -type f \( -name '.env' -o -name '.env.*' -o -iname '*.sqlite' 
 printf '{"build":"%s","sha":"%s","at":"%s"}\n' "$build" "$sha" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$work/src/data/build.json"
 tar czf "$work/package.tgz" -C "$work/src" .
 tar tzf "$work/package.tgz" > "$work/manifest"
+# Names and contents: a database file, an env file or anything carrying a
+# credential fails the build here, before the tarball leaves this machine.
+if ! node "$root/tools/packguard.mjs" "$work/package.tgz"; then
+  printf '%s\n' 'Package carries data or credentials; nothing exported.' >&2; exit 1
+fi
 if grep -Eq '(^|/)(\.env([./]|$)|[^/]*\.(sqlite3?|db)([./-]|$)|public/img/|\.git/|node_modules/)' "$work/manifest"; then
   printf '%s\n' 'Unsafe entry in package; nothing exported.' >&2; exit 1
 fi

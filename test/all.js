@@ -3,6 +3,9 @@ import { rmSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const env = { ...process.env, IA_DB: '/tmp/ia-test.sqlite', PORT: '3400' };
 rmSync('/tmp/ia-test.sqlite', { force: true });
+// The packaging guard runs first: if a build could carry data or a credential,
+// nothing below matters.
+execFileSync('node', ['test/packguard.mjs'], { stdio: 'inherit', timeout: 120000 });
 const seed = execFileSync('node', ['test/seed.js'], { env, encoding: 'utf8', timeout: 300000 });
 const aid = seed.match(/ID (\w+)/)[1];
 const srv = spawn('node', ['server.js'], { env, stdio: 'inherit' });
