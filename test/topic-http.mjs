@@ -41,11 +41,22 @@ let j = await r.json();
 ok(r.status === 200, 'editor lesson endpoint answers');
 ok(typeof j.topic_flag === 'string' && j.topic_flag.length > 0, 'a drifted lesson comes back flagged: ' + j.topic_flag);
 ok(/स्टैक/.test(j.topic_flag) && /परावर्तन/.test(j.topic_flag), 'the flag names both topics');
+ok(/^शीर्षक और चित्र /.test(j.topic_flag), 'the editor sentence is in the lesson language: ' + j.topic_flag);
+ok(j.topic_chip === 'ध्यान दें', 'the chip label is in the lesson language: ' + j.topic_chip);
 
 // a healthy lesson on the same endpoint carries no flag
 r = await fetch(BASE + '/api/assignments/topicok1/lesson?key=tk1');
 j = await r.json();
 ok(r.status === 200 && j.topic_flag === '', 'a healthy lesson comes back with an empty flag');
+
+// a flagged lesson still serves to students, and its words are untouched
+const page = await fetch(BASE + '/a/topicdrift1');
+const html = await page.text();
+ok(page.status === 200 && /<html/i.test(html), 'the flagged lesson still serves to students');
+r = await fetch(BASE + '/api/assignments/topicdrift1/lesson?key=tk3');
+j = await r.json();
+ok(Array.isArray(j.blocks) && j.blocks.length === drifted.blocks.length, 'the editor gets the lesson back unchanged, ' + (j.blocks || []).length + ' blocks');
+ok(j.blocks[0].body === drifted.blocks[0].body, 'the teacher\'s own words are not rewritten');
 
 // the dashboard rows carry the flag, computed per row
 const email = 'topic' + Date.now() + '@test.local';
@@ -62,6 +73,9 @@ const driftedRow = rows.find((x) => x.id === 'topicok2');
 ok(!!healthyRow && healthyRow.topic_flag === '', 'the dashboard row for a healthy lesson has no chip');
 ok(!!driftedRow && driftedRow.topic_flag.length > 0, 'the dashboard row for a drifted lesson carries the flag: ' + (driftedRow && driftedRow.topic_flag));
 ok(rows.every((x) => typeof x.topic_flag === 'string'), 'every dashboard row carries the field');
+const ed = await (await fetch(BASE + '/api/assignments/topicok2/lesson?key=tk2')).json();
+ok(driftedRow && ed.topic_flag === driftedRow.topic_flag, 'the editor line and the dashboard tooltip are the same sentence');
+ok(driftedRow && ed.topic_chip === driftedRow.topic_chip, 'the chip label matches between the two surfaces');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

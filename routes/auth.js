@@ -5,7 +5,7 @@ import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock 
 import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
 import { canCheck, checkSim } from '../lib/simcheck.js';
-import { topicDrift } from '../lib/topic.js';
+import { topicDrift, topicChip } from '../lib/topic.js';
 import { llmLog, gateway } from '../lib/llm.js';
 import { seedDemo } from '../lib/seed.js';
 import * as persist from '../lib/persist.js';
@@ -47,8 +47,8 @@ export default async function (req, res, u, p) {
       const la = db.prepare("SELECT MAX(ts) t FROM events WHERE aid=? AND student NOT IN ('Teacher','Helper')").get(r.id);
       // One deterministic check per row, no model call: does the lesson still
       // teach what its title says? A mismatch gets a chip, the lesson still serves.
-      let topicFlag = ''; if (L) { try { const d = topicDrift(L, L.title || r.topic); if (d.drift) topicFlag = d.message; } catch {} }
-      return { last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag };
+      let topicFlag = '', topicChipLabel = ''; if (L) { try { const d = topicDrift(L, L.title || r.topic); if (d.drift) { topicFlag = d.message; topicChipLabel = topicChip(L); } } catch {} }
+      return { last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel };
     }));
   }
   return false;

@@ -5,7 +5,7 @@ import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock 
 import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
 import { canCheck, checkSim } from '../lib/simcheck.js';
-import { topicDrift } from '../lib/topic.js';
+import { topicDrift, topicChip } from '../lib/topic.js';
 import { llmLog, gateway } from '../lib/llm.js';
 import { seedDemo } from '../lib/seed.js';
 import * as persist from '../lib/persist.js';
@@ -25,8 +25,8 @@ export default async function (req, res, u, p) {
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/lesson$/))) {
     const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
     const l = JSON.parse(r.lesson); let d2 = false; l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') { x.id = 'b' + (k + 1); d2 = true; } }); if (d2) db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
-    let topicFlag = ''; try { const d = topicDrift(l, l.title || r.title || r.topic); if (d.drift) topicFlag = d.message; } catch {}
-    return json(res, 200, { title: l.title || r.title || r.topic, level: l.level, concepts: l.concepts, blocks: l.blocks, topic_flag: topicFlag });
+    let topicFlag = '', topicChipLabel = ''; try { const d = topicDrift(l, l.title || r.title || r.topic); if (d.drift) { topicFlag = d.message; topicChipLabel = topicChip(l); } } catch {}
+    return json(res, 200, { title: l.title || r.title || r.topic, level: l.level, concepts: l.concepts, blocks: l.blocks, topic_flag: topicFlag, topic_chip: topicChipLabel });
   }
   if ((m = p.match(/^\/api\/assignments\/([\w-]+)\/block-add$/)) && req.method === 'POST') {
     const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
