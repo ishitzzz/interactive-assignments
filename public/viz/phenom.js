@@ -1,16 +1,25 @@
 const NS = 'http://www.w3.org/2000/svg';
 const el = (n, a) => { const e = document.createElementNS(NS, n); for (const [k, v] of Object.entries(a || {})) e.setAttribute(k, v); return e; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let mctx = null;
+const measure = (t, fs) => { if (!mctx) { const c = document.createElement('canvas'); mctx = c.getContext('2d'); } mctx.font = `600 ${fs}px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`; return mctx.measureText(t).width; };
 
 export function mount(host, data, ctx) {
   const W = 320, H = 210, pad = 8;
   const items = Array.isArray(data.items) ? data.items : [];
-  const svg = el('svg', { width: '100%', height: 'auto', role: 'img', 'aria-label': data.caption || data.title || 'diagram' });
+  const svg = el('svg', { width: '100%', height: 'auto', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': data.caption || data.title || 'diagram' });
+  svg.style.display = 'block';
   const g = el('g', {});
   svg.append(g);
   const wrap = document.createElement('div');
   wrap.className = 'vz';
   wrap.append(svg);
+  if (Array.isArray(data.legend) && data.legend.length) {
+    const lg = document.createElement('div');
+    lg.className = 'vz-lg';
+    lg.textContent = data.legend.map((e) => `${e.k} ${e.t}`).join(' \u00b7 ');
+    wrap.append(lg);
+  }
   const ctl = data.control && typeof data.control === 'object' ? data.control : null;
   const targets = ctl ? (Array.isArray(ctl.targets) ? ctl.targets : (ctl.target !== undefined ? [{ i: ctl.target, prop: 'size', low: ctl.low ?? ctl.from ?? 0, high: ctl.high ?? ctl.to ?? 1 }] : [])) : [];
   let range = null, out = null;
@@ -41,24 +50,41 @@ export function mount(host, data, ctx) {
       if (String(it.s) !== 'label') return null;
       const str = String(it.t || '');
       const usable = W - 2 * pad - 4;
-      let fs = 11;
-      const wide = (tx, f) => tx.length * f * 0.58;
-      while (fs > 8 && wide(str, fs) > usable) fs -= 0.5;
+      let fs = 12;
+      const wide = (tx, f) => measure(tx, f);
+      while (fs > 10 && wide(str, fs) > usable) fs -= 0.5;
       const parts = wide(str, fs) > usable ? str.split(' ') : [str];
       const lines = []; let cur = '';
       for (const wd of parts) { const nx = cur ? cur + ' ' + wd : wd; if (wide(nx, fs) > usable && cur) { lines.push(cur); cur = wd; } else cur = nx; }
       if (cur) lines.push(cur);
       const w0 = Math.max(...lines.map((l) => wide(l, fs)));
-      return { lines, fs, w: w0, h: lines.length * (fs + 2), x: clamp(px(it.x), pad + w0 / 2, W - pad - w0 / 2), y: py(it.y) - fs };
+      return { lines, fs, w: w0 * 1.08, h: lines.length * (fs + 2), x: px(it.x) - (w0 * 1.08) / 2, y: py(it.y) - fs };
     });
+    const obs = [];
+    items.forEach((it) => {
+      const s2 = String(it.s || '');
+      if (s2 === 'label' || s2 === 'region') return;
+      if (s2 === 'surface') { const h = Number(it.h) ? Math.max(3, Number(it.h) * (H - 2 * pad)) : 7; obs.push({ x: px(it.x), y: py(it.y), w: Math.max(6, px(it.w) - pad - px(it.x)), h }); }
+      else if (s2 === 'arrow') { const x1 = px(it.x), y1 = py(it.y), x2 = px(it.x2 ?? it.x), y2 = py(it.y2 ?? it.y); obs.push({ x: Math.min(x1, x2) - 3, y: Math.min(y1, y2) - 3, w: Math.abs(x2 - x1) + 6, h: Math.abs(y2 - y1) + 6 }); }
+      else if (s2 === 'drop' || s2 === 'dot') { const r = Math.max(1.5, Number(it.r || 4)); const nMax = Math.max(1, Math.min(12, Number(it.n) || 1)); const dx = Number(it.dx) || 0.06; const half = it.n ? ((nMax - 1) / 2) * dx * (W - 2 * pad) + r : r; obs.push({ x: px(it.x) - half, y: py(it.y) - r, w: half * 2, h: r * 2 }); }
+    });
+    const hit = (a, b2) => a.x < b2.x + b2.w + 2 && b2.x < a.x + a.w + 2 && a.y < b2.y + b2.h + 2 && b2.y < a.y + a.h + 2;
+    const inFrame = (L) => L.x >= pad && L.x + L.w <= W - pad && L.y >= 0 && L.y + L.h <= H - 2;
     const placed = [];
     lab.forEach((L) => {
       if (!L) return;
-      for (let g2 = 0; g2 < 8; g2++) {
-        const clash = placed.some((P) => Math.abs(P.x - L.x) < (P.w + L.w) / 2 + 2 && L.y < P.y + P.h + 1 && P.y < L.y + L.h + 1);
-        if (!clash) break;
-        L.y += L.h + 3;
+      const x0 = L.x, y0 = L.y;
+      const stepY = L.h + 3, stepX = Math.max(16, L.w * 0.4);
+      const cands = [];
+      for (let r2 = 0; r2 <= 5; r2++) for (const sy of (r2 === 0 ? [0] : [1, -1])) for (const sx of [0, 1, -1, 2, -2]) cands.push({ x: x0 + sx * stepX, y: y0 + sy * r2 * stepY });
+      let best = null, bestScore = Infinity;
+      for (const c of cands) {
+        const T = { x: clamp(c.x, pad, W - pad - L.w), y: c.y, w: L.w, h: L.h };
+        const score = placed.filter((P) => hit(T, P)).length * 2 + obs.filter((O) => hit(T, O)).length + (inFrame(T) ? 0 : 3);
+        if (score < bestScore) { bestScore = score; best = T; }
+        if (score === 0) break;
       }
+      L.x = best.x; L.y = best.y;
       placed.push(L);
     });
     items.forEach((it, i) => {
@@ -84,12 +110,16 @@ export function mount(host, data, ctx) {
       else if (s === 'label') {
         const L = lab[i];
         const ts = L.lines.map((l, li) => {
-          const t = el('text', { x: L.x, y: L.y + L.fs + li * (L.fs + 2), 'font-size': L.fs, fill: '#21242c', 'text-anchor': 'middle', 'font-weight': 600, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' });
+          const t = el('text', { x: L.x + L.w / 2, y: L.y + L.fs + li * (L.fs + 2), 'font-size': L.fs, fill: '#21242c', 'text-anchor': 'middle', 'font-weight': 600, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' });
           t.textContent = l; g.append(t); return t;
         });
-        let bx = Infinity, bw = 0;
-        ts.forEach((t) => { const b = t.getBBox(); bx = Math.min(bx, b.x); bw = Math.max(bw, b.x + b.width - bx); });
-        if (Number.isFinite(bx) && bw) { let dx = 0; if (bx < pad) dx = pad - bx; else if (bx + bw > W - pad) dx = (W - pad) - (bx + bw); if (dx) ts.forEach((t) => t.setAttribute('transform', `translate(${dx} 0)`)); }
+        const usable = W - 2 * pad;
+        for (let g3 = 0; g3 < 4; g3++) {
+          const len = Math.max(...ts.map((t) => t.getComputedTextLength()));
+          if (len <= usable || L.fs <= 9) { const cx0 = clamp(L.x + L.w / 2, pad + len / 2, W - pad - len / 2); ts.forEach((t) => t.setAttribute('x', cx0)); break; }
+          L.fs = L.fs - 1;
+          ts.forEach((t) => t.setAttribute('font-size', L.fs));
+        }
         ys.push(L.y + L.h + 2);
       }
       maxY = Math.max(maxY, ...ys);
