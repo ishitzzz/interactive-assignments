@@ -116,20 +116,21 @@ export function mount(el, d, ctx) {
   const note = h('div', { class: 'vz-note' });
   const stat = h('div', { class: 'vz-stat' });
   const prog = h('input', { type: 'range', min: 0, max: frames.length - 1, value: 0, 'aria-label': tr('viz_step', 'Step') });
-  const progV = h('span', { class: 'vz-val' }, '1');
+  const progV = h('span', { class: 'vz-val' }, '1 / ' + frames.length);
   const playB = btn(tr('viz_play', 'Play'), () => (timer ? stop() : play()), 'vz-b');
   const draw = () => {
     const f = frames[i]; const max = Math.max(...arr, 1);
     bars.replaceChildren(...f.a.map((v, k) => h('div', { class: 'vz-col' }, h('div', { class: 'vz-bar-fill m-' + (f.marks[k] || 'n'), style: `height:${Math.max(6, v / max * 100)}%` }), h('span', { class: 'vz-val' }, v), isSearch && f.marks[k] === 'cmp' ? h('span', { class: 'vz-ptr' }, '^') : null)));
     note.textContent = f.note; stat.textContent = tr('viz_step_of', 'Step {n} of {t}').replace('{n}', i + 1).replace('{t}', frames.length) + ' \u00b7 ' + tr('viz_cmp', 'Comparisons {n}').replace('{n}', f.cmp) + (isSearch ? '' : ' \u00b7 ' + tr('viz_moves', 'Moves {n}').replace('{n}', f.swp));
-    prog.max = frames.length - 1; prog.value = i; progV.textContent = String(i + 1);
+    prog.max = frames.length - 1; prog.value = i; progV.textContent = (i + 1) + ' / ' + frames.length; prog.setAttribute('aria-valuetext', (i + 1) + ' / ' + frames.length);
   };
   const stop = () => { clearInterval(timer); timer = null; playB.textContent = tr('viz_play', 'Play'); };
   const play = () => { if (i >= frames.length - 1) i = 0; playB.textContent = tr('viz_pause', 'Pause'); timer = setInterval(() => { if (i >= frames.length - 1) { stop(); return; } i++; draw(); }, 1100 - speed * 95); draw(); };
   const go = (n) => { stop(); i = Math.max(0, Math.min(frames.length - 1, n)); draw(); ctx.changed(); };
-  prog.oninput = () => { go(Number(prog.value)); progV.textContent = String(Number(prog.value) + 1); };
-  const sp = h('input', { type: 'range', min: 1, max: 10, value: speed, 'aria-label': tr('viz_speed', 'Speed'), oninput: () => { speed = Number(sp.value); spV.textContent = String(speed); if (timer) { stop(); play(); } } });
+  prog.oninput = () => { go(Number(prog.value)); progV.textContent = (Number(prog.value) + 1) + ' / ' + frames.length; prog.setAttribute('aria-valuetext', (Number(prog.value) + 1) + ' / ' + frames.length); };
+  const sp = h('input', { type: 'range', min: 1, max: 10, value: speed, 'aria-label': tr('viz_speed', 'Speed'), oninput: () => { speed = Number(sp.value); spV.textContent = String(speed); sp.setAttribute('aria-valuetext', String(speed)); if (timer) { stop(); play(); } } });
   const spV = h('span', { class: 'vz-val' }, String(speed));
+  sp.setAttribute('aria-valuetext', String(speed));
   const tIn = h('input', { type: 'number', value: target, class: 'vz-num', 'aria-label': tr('viz_value_to_find', 'Value to find'), onchange: () => { target = Number(tIn.value); i = 0; stop(); build(); draw(); ctx.changed(); } });
   const newB = btn(tr('viz_new_list', 'New list'), () => { stop(); const len = arr.length; arr = Array.from({ length: len }, () => 1 + Math.floor(Math.random() * 40)); if (alg === 'binary_search') arr.sort((x, y) => x - y); if (isSearch) target = arr[Math.floor(Math.random() * arr.length)]; tIn.value = target; i = 0; build(); draw(); ctx.changed(); });
   const root = h('div', { class: 'vz vz-algo' },
