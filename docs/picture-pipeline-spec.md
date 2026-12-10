@@ -74,6 +74,10 @@ The visible credit is the **site name only**: one line, 9 px, low contrast, righ
 
 Rejected outright, whatever the class: GFDL-only, ND, anything with an unclear licence, and anything whose licence page cannot be read.
 
+### Baked-in text
+
+The vision call returns the visible text, the natural language of any prose in it, and the writing system. The image is rejected only when the call names prose and that language is neither the lesson language nor English. Notation is neutral: a formula such as S = integral f(x) dx, Greek letters, chemical symbols and bare axis labels have no language and are never rejected for this. All three fields are stored on the asset record (`baked.text`, `baked.proseLang`, `baked.script`) so a wrong-language row can be audited later.
+
 ## 6. Free archive vs credit-only sources
 
 `sources.json` holds ~150 education domains grouped by category (`free-archive`, `school`, `higher-ed`, `medical`, `code`), each with a default `licence_class`. Discovery searches the registry (site-filtered) plus one unrestricted search, and ranks `free-archive` results above `credit_only` so a free image wins ties. A `credit_only` hit is never rejected for being credit_only; it is used with its site credit and goes on the pre-ship list to replace or clear.
