@@ -11,7 +11,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "digest": {
   "en": "small intestine digestion absorption",
@@ -25,7 +26,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "photo": {
   "en": "chlorophyll leaf light photosynthesis",
@@ -39,7 +41,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "mitosis": {
   "en": "mitosis metaphase chromosomes spindle",
@@ -52,7 +55,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "lever": {
   "en": "lever moment of force fulcrum",
@@ -65,7 +69,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "refract": {
   "en": "refraction light water surface",
@@ -78,7 +83,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "osmosis": {
   "en": "osmosis membrane solute concentration",
@@ -91,7 +97,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "tectonic": {
   "en": "subduction convergent boundary plate",
@@ -104,7 +111,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "induction": {
   "en": "induced current moving magnet coil",
@@ -117,7 +125,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "titration": {
   "en": "titration end point burette",
@@ -130,7 +139,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "doppler": {
   "en": "doppler effect moving siren pitch",
@@ -143,7 +153,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "natselect": {
   "en": "natural selection variation differential survival",
@@ -156,7 +167,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "recursion": {
   "en": "recursion base case function call",
@@ -169,7 +181,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "stackframe": {
   "en": "stack frame function call activation record",
@@ -182,7 +195,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "oppcost": {
   "en": "opportunity cost choice alternative",
@@ -195,7 +209,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "entropy": {
   "en": "entropy arrangements microstates",
@@ -208,7 +223,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "integral": {
   "en": "area under a curve definite integral",
@@ -221,7 +237,8 @@
   ],
   "quantitative": true,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "derivative": {
   "en": "derivative tangent slope curve",
@@ -234,7 +251,8 @@
   ],
   "quantitative": true,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "bsearch": {
   "en": "binary search halving sorted array",
@@ -247,7 +265,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "tunnel": {
   "en": "quantum tunnelling barrier particle",
@@ -260,7 +279,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "backprop": {
   "en": "backpropagation gradient neural network",
@@ -273,7 +293,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "efield": {
   "en": "electric field lines point charge",
@@ -286,7 +307,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "jal": {
   "en": "water cycle evaporation condensation",
@@ -302,7 +324,8 @@
   "source": "hand",
   "lang": "hi",
   "lesson": "वाष्पीकरण और संघनन",
-  "searchKey": "जल चक्र"
+  "searchKey": "जल चक्र",
+  "process": false
  },
  "prakash": {
   "en": "photosynthesis chlorophyll leaf sunlight",
@@ -318,7 +341,8 @@
   "source": "hand",
   "lang": "hi",
   "lesson": "क्लोरोफिल और प्रकाश",
-  "searchKey": "प्रकाश संश्लेषण"
+  "searchKey": "प्रकाश संश्लेषण",
+  "process": false
  },
  "pachan": {
   "en": "human digestive system small intestine",
@@ -334,7 +358,8 @@
   "source": "hand",
   "lang": "hi",
   "lesson": "छोटी आंत में पाचन",
-  "searchKey": "मानव पाचन तंत्र"
+  "searchKey": "मानव पाचन तंत्र",
+  "process": false
  },
  "current": {
   "en": "series circuit current bulb",
@@ -347,7 +372,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "weightless": {
   "en": "free fall orbit astronaut",
@@ -360,7 +386,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "evolution": {
   "en": "common ancestry human evolution",
@@ -373,7 +400,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": true
  },
  "atom": {
   "en": "electron probability cloud orbital atom",
@@ -386,7 +414,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "work": {
   "en": "work done by a force displacement",
@@ -399,7 +428,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "centripetal": {
   "en": "centripetal force circular motion",
@@ -412,7 +442,8 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  },
  "heattemp": {
   "en": "heat versus temperature particles",
@@ -425,6 +456,7 @@
   ],
   "quantitative": false,
   "schematic": false,
-  "source": "hand"
+  "source": "hand",
+  "process": false
  }
 }

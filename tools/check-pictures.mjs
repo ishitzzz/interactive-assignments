@@ -4,23 +4,29 @@
 // A person or an agent judges right / none / wrong from those lines - the script does not
 // grade itself, because "wrong subject" is a judgement about what the picture shows.
 import fs from 'node:fs';
-import { findPicture, conceptRecord } from '../lib/pictures.js';
+import { findPicture, conceptRecord, pathOf } from '../lib/pictures.js';
 
 const table = JSON.parse(fs.readFileSync(new URL('../data/concepts.json', import.meta.url), 'utf8'));
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 const rows = [];
+let streak = 0;
 for (const [id, c] of Object.entries(table)) {
   if (only && !only.includes(id)) continue;
   const t0 = Date.now();
   const r = await findPicture(c.en, 'English', '', '', c.en, { conceptId: id, concept: c.en, subject: c.subject, quantitative: c.quantitative });
-  rows.push({ id, en: c.en, flagsFrom: c.source || 'hand', quantitative: !!c.quantitative, schematic: !!c.schematic,
+  const st = pathOf(c.en, 'English');
+  rows.push({ id, en: c.en, path: st ? st.path : '', reason: st ? st.reason : '', flagsFrom: c.source || 'hand', quantitative: !!c.quantitative, schematic: !!c.schematic,
     pick: r ? r.title : null, describes: r ? r.visionReason : '', licence: r ? r.licence : '', model: r ? r.visionModel : '',
     ms: r ? r.ms : { total: Date.now() - t0 } });
   console.log(JSON.stringify(rows[rows.length - 1]));
+  // Circuit break: a provider that answers the first rows with the same error is a
+  // provider problem, not 32 pipeline results. Stop and say so.
+  streak = st && st.path === 'unverified' ? streak + 1 : 0;
+  if (streak >= 4) { console.log('CIRCUIT_BREAK provider error on ' + streak + ' rows in a row: ' + (st.reason || '')); break; }
 }
 fs.writeFileSync('/tmp/pictures-acceptance.json', JSON.stringify(rows, null, 1));
 const byFlag = rows.reduce((a, r) => { a[r.flagsFrom] = (a[r.flagsFrom] || 0) + 1; return a; }, {});
-const unverified = rows.filter((r) => !r.pick && /UNVERIFIED/.test(JSON.stringify(r))).length;
+const unverified = rows.filter((r) => r.path === 'unverified').length;
 console.log('FLAG SOURCES', JSON.stringify(byFlag));
 console.log('PICKED', rows.filter((r) => r.pick).length, 'of', rows.length);
 console.log('UNVERIFIED_ROWS', unverified);
