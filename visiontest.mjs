@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import puppeteer from 'puppeteer-core';
+const key = fs.readFileSync('/home/sandbox/.vault/openrouter-api-key-droid-cli-free-models-only-e4e755/password', 'utf8').trim();
+const img = fs.readFileSync('/tmp/shots2/cand-3.jpg').toString('base64');
+const prompt = `You are labelling parts of a diagram for a school science card. Look at the image and return JSON only, no prose: {"parts":[{"part":"evaporation","box":[x0,y0,x1,y1],"on":"what you see there"}]} where box is normalised 0-1 coordinates of a tight rectangle around the thing that shows that process. Use exactly these part names when the process is visible: evaporation, condensation, precipitation, runoff, snow and ice. If a part is not visible, leave it out. Do not guess a box you cannot see.`;
+const body = { model: 'nvidia/nemotron-3.5-super-vl:free', messages: [{ role: 'user', content: [ { type: 'text', text: prompt }, { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + img } } ] }], temperature: 0, max_tokens: 700 };
+const t0 = Date.now();
+const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const j = await r.json();
+const txt = j.choices?.[0]?.message?.content || JSON.stringify(j).slice(0, 400);
+console.log('ms', Date.now() - t0, 'model', j.model || '');
+console.log(txt.slice(0, 900));
+fs.writeFileSync('/tmp/vl.json', txt);
