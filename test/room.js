@@ -1,5 +1,15 @@
 import puppeteer from 'puppeteer-core';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+// Run directly (not through test/all.js) without its prerequisites: say so and exit clean
+// rather than throwing a stack trace that looks like a product failure.
+{
+  const chrome = process.env.CHROME_PATH || '/usr/bin/google-chrome';
+  const why = !existsSync(chrome) ? 'no Chrome at ' + chrome + ' (set CHROME_PATH)'
+    : !existsSync('/tmp/lesson2b.json') ? 'no fixture at /tmp/lesson2b.json'
+    : !process.env.AID ? 'no AID env var'
+    : '';
+  if (why) { console.log('SKIP test/room.js: ' + why); process.exit(0); }
+}
 const BASE = process.env.BASE || 'http://localhost:3400', AID = process.env.AID;
 const lesson = JSON.parse(readFileSync('/tmp/lesson2b.json'));
 const qInfo = (stem) => [...lesson.blocks, ...lesson.bank].find((b) => b.type === 'question' && b.stem === stem);
