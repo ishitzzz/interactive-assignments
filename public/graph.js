@@ -53,7 +53,9 @@ export function mountGraph(el, b, init, onChange) {
       // lands later than the spec window, and in when it lands earlier
       if (land !== null && (landMax === null || land > landMax)) landMax = land;
     });
-    if (landMax !== null) xmaxD = Math.min(b.xmin + spanX * 20, Math.max(landMax, (b.xmax - b.xmin) * 0.02));
+    // The x domain is the range the curve actually has, with a hair of margin: a 0.87 m
+    // throw in a 0-4 m window is the same bug as a 0.04 m apex on a 0.35 m axis.
+    if (landMax !== null) xmaxD = Math.min(b.xmin + spanX * 20, landMax + Math.max(landMax - b.xmin, 1e-9) * 0.04);
     fns.forEach((f) => { for (let k = 0; k <= 240; k++) { const y = f({ x: b.xmin + (xmaxD - b.xmin) * k / 240, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
     // Fit y to the curve, not to the spec: a 1.4 m arc in a 0-20 m window is a hairline
     // on the axis. The same path as x - the plot uses the space it has.
