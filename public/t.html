@@ -10,7 +10,7 @@
 <script>
 const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',not_reached:'-'};
+const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',skipped:'skip',not_reached:'-'};
 function wireCp(){ const b=document.getElementById('cplink'); if(!b) return; b.onclick=async()=>{ const u=location.origin+'/a/'+AID; try{ await navigator.clipboard.writeText(u); b.textContent='Copied'; setTimeout(()=>{b.textContent='Copy student link';},1500); }catch(e){ prompt('Copy this link',u); } }; }
 async function load(){
   const r=await fetch(`/api/assignments/${AID}/results?key=${encodeURIComponent(KEY||"")}`);
@@ -38,7 +38,7 @@ async function load(){
     h+=`<tr><td>${esc(s.name)} <a href="#" data-delstu="${esc(s.name)}" class="mute" style="font-size:12px">remove</a></td>`+s.questions.map(c=>`<td><span class="cell c-${c.status}" title="${c.attempts?c.attempts+' attempt(s), '+c.seconds+'s':''}${c.wrong&&c.wrong.length?' | wrong ideas: '+esc(c.wrong.join('; ')):''}">${SYM[c.status]}${c.swapped?' (harder one)':''}${c.attempts>1?' ('+c.attempts+' tries)':''}${c.hint?' *':''}</span></td>`).join('')
     +`<td>${simUse(s.sims,d.block_names)||'<span class="mute">none</span>'}${s.sim_errors?` <span style="color:var(--bad)">(${s.sim_errors} errors)</span>`:''}</td><td>${s.completed?'yes':'no'}</td></tr>`;
   }
-  h+=`</table><p class="sans mute" style="font-size:13px">first = right first try, retry = right after a wrong answer, stuck = has not got it, * = hint was shown after a long pause. Tap or hover a cell to see the wrong ideas.</p></div><h2>Question by question</h2>`;
+  h+=`</table><p class="sans mute" style="font-size:13px">first = right first try, retry = right after a wrong answer, stuck = has not got it, skip = skipped it, * = hint was shown after a long pause. Tap or hover a cell to see the wrong ideas.</p></div><h2>Question by question</h2>`;
   qs.forEach((q,i)=>{
     const tot=q.options.reduce((a,o)=>a+o.picks,0)||1;
     h+=`<div class="card sans"><b>Q${i+1}. ${esc(q.stem)}</b>${q.skipped?' <span class="chip" style="margin-left:6px">skipped (already mastered)</span>':''}${(q.replaced_by_bonus||[]).length?`<div class="mute" style="font-size:13px;margin-top:4px">${q.replaced_by_bonus.map(x=>esc(x.name)+' answered a bonus question instead: '+esc(x.stem||'')).join('<br>')}</div>`:''}<div class="mute" style="font-size:13px;margin:4px 0 8px">${esc((d.concept_stats.find(c=>c.id===q.concept)||{}).name||q.concept)}${(d.time_per_question.find(x=>x.id===q.id)||{}).avg_seconds!=null?' | avg '+d.time_per_question.find(x=>x.id===q.id).avg_seconds+'s':''} | ${(()=>{ const a=d.students.map(s=>s.questions[i]&&s.questions[i].attempts).filter(x=>x>0); return a.length?'avg '+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)+' tries':'no tries yet'; })()} | ${q.first_try} of ${q.answered} right first try${q.hints?`, ${q.hints} needed a hint`:''}</div>`;
