@@ -104,6 +104,7 @@ for (const [p, list] of Object.entries(byPanel)) {
   console.log(`\n## ${p} (${list.length})`);
   for (const t of [...new Set(list)]) console.log('  - ' + t);
 }
+await page.screenshot({ path: '/tmp/shots/coverage-390.png', fullPage: true }); // coverage shot: last panel opened
 console.log(`\nconsole errors: ${errs.length}${errs.length ? ' :: ' + errs.slice(0, 3).join(' | ') : ''}`);
 await browser.close();
 process.exit(rows.length ? 1 : 0);
