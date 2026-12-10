@@ -51,9 +51,12 @@ export function mountGraph(el, b, init, onChange) {
     });
     if (landMax !== null) xmaxD = Math.min(b.xmin + spanX * 20, Math.max(landMax, (b.xmax - b.xmin) * 0.02));
     fns.forEach((f) => { for (let k = 0; k <= 240; k++) { const y = f({ x: b.xmin + (xmaxD - b.xmin) * k / 240, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
+    // Fit y to the curve, not to the spec: a 1.4 m arc in a 0-20 m window is a hairline
+    // on the axis. The same path as x - the plot uses the space it has.
     if (Number.isFinite(top)) {
-      if (b.yfit) { const pad = (top - Math.min(bot, 0) || 1) * 0.12; ymax = top + pad; ymin = Math.min(bot, 0) < 0 ? bot - pad : Math.min(0, ymin); }
-      else if (top > ymax) ymax = top * 1.1;
+      const pad = (top - Math.min(bot, 0) || 1) * 0.12;
+      ymax = top + pad;
+      ymin = Number.isFinite(bot) && bot < 0 ? bot - pad : Math.min(0, ymin);
     }
     // a floor so the curve never collapses into a flat line, and never an empty frame
     const floorSpan = Math.max(1e-6, Math.abs(ymax) * 0.02, Math.abs(ymin) * 0.02);
@@ -61,7 +64,13 @@ export function mountGraph(el, b, init, onChange) {
     if (floor !== null && ymin < floor) ymin = floor;
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.font = '24px system-ui,sans-serif';
-    const tx = nice(xmaxD - b.xmin), ty = nice(ymax - ymin);
+    const tx = nice(xmaxD - b.xmin);
+    // round the fitted top up to a whole tick so the top label is a real number
+    let ty = nice(ymax - ymin);
+    ymax = Math.ceil(ymax / ty - 1e-9) * ty;
+    ty = nice(ymax - ymin);
+    ymax = Math.ceil(ymax / ty - 1e-9) * ty;
+    cv.dataset.domain = ymin.toFixed(4) + ',' + ymax.toFixed(4);
     // label precision follows the tick step, so small ranges do not print the same
     // number on every tick
     const dec = (step) => (step >= 1 ? 0 : Math.min(6, Math.max(0, Math.ceil(-Math.log10(step)))));
