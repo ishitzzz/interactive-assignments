@@ -38,8 +38,12 @@ export function mountGraph(el, b, init, onChange) {
     fns.forEach((f) => {
       const y0 = f({ x: b.xmin, ...vals });
       let land = null, rising = Number.isFinite(y0) ? false : true;
-      for (let k = 1; k <= 2000; k++) {
-        const x = b.xmin + spanX * 20 * k / 2000;
+      // Fine enough to find a landing 0.17 m out in a 200 m window: a coarse grid
+      // steps straight over a short arc, misses the landing and lets the curve run
+      // underground for the rest of the frame.
+      const steps = 20000;
+      for (let k = 1; k <= steps; k++) {
+        const x = b.xmin + spanX * 20 * k / steps;
         const y = f({ x, ...vals });
         if (!Number.isFinite(y)) continue;
         if (y > y0 + 1e-9) rising = true;
@@ -102,7 +106,7 @@ export function mountGraph(el, b, init, onChange) {
       for (let k = 0; k <= 400; k++) {
         const x = b.xmin + (xmaxD - b.xmin) * k / 400; const y = f({ x, ...vals });
         if (floor !== null && Number.isFinite(y) && y < floor) break;
-        if (!Number.isFinite(y) || (prev !== null && Math.abs(y - prev) > (ymax - ymin) * 3)) { pen = false; prev = null; continue; }
+        if (!Number.isFinite(y) || (floor !== null && y < floor - 1e-9) || (prev !== null && Math.abs(y - prev) > (ymax - ymin) * 3)) { pen = false; prev = null; continue; }
         prev = y; pen ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); pen = true;
       }
       ctx.stroke();

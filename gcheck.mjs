@@ -8,14 +8,14 @@ import { mountGraph } from '/graph.js';
 const b = { title:'प्रक्षेप्य का पथ', caption:'', xlabel:'x (m)', ylabel:'height (m)', xmin:0, xmax:200, ymin:0, ymax:20,
   params:[{name:'u',label:'speed',min:5,max:40,step:1,value:30},{name:'t',label:'angle',min:5,max:60,step:1,value:10}],
   series:[{label:'path', expr:'x*tan(t*pi/180) - 9.8*x^2/(2*u^2*cos(t*pi/180)^2)'}] };
-mountGraph(document.getElementById('g'), b, {u:30,t:10});
+mountGraph(document.getElementById('g'), b, {u:+(new URLSearchParams(location.search).get('u')||30), t:10});
 window.__ready = true;
 </script>`);
 const br = await puppeteer.launch({ executablePath: '/opt/google/chrome/chrome', args: ['--no-sandbox'] });
 const p = await br.newPage();
 await p.setViewport({ width: 390, height: 700, deviceScaleFactor: 2 });
 const errs = []; p.on('pageerror', (e) => errs.push(String(e.message || e)));
-await p.goto('http://localhost:3451/_g.html?v=' + Date.now(), { waitUntil: 'load' });
+await p.goto('http://localhost:3451/_g.html?u=5&v=' + Date.now(), { waitUntil: 'load' });
 await p.waitForFunction('window.__ready === true', { timeout: 10000 });
 await new Promise((r) => setTimeout(r, 600));
 const out = await p.evaluate(() => {
