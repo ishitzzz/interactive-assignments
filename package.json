@@ -11,9 +11,6 @@
   "engines": {
     "node": ">=22.5"
   },
-  "optionalDependencies": {
-    "puppeteer-core": "^23.0.0"
-  },
   "dependencies": {
     "jsdom": "^31.0.1",
     "puppeteer-core": "^24.10.2"
