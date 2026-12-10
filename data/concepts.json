@@ -12,7 +12,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Water cycle"
  },
  "digest": {
   "en": "small intestine digestion absorption",
@@ -27,7 +28,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Small intestine"
  },
  "photo": {
   "en": "chlorophyll leaf light photosynthesis",
@@ -42,7 +44,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Chlorophyll"
  },
  "mitosis": {
   "en": "mitosis metaphase chromosomes spindle",
@@ -56,7 +59,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Mitosis"
  },
  "lever": {
   "en": "lever moment of force fulcrum",
@@ -70,7 +74,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Lever"
  },
  "refract": {
   "en": "refraction light water surface",
@@ -84,7 +89,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Refraction"
  },
  "osmosis": {
   "en": "osmosis membrane solute concentration",
@@ -98,7 +104,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Osmosis"
  },
  "tectonic": {
   "en": "subduction convergent boundary plate",
@@ -112,7 +119,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Subduction"
  },
  "induction": {
   "en": "induced current moving magnet coil",
@@ -126,7 +134,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Electromagnetic induction"
  },
  "titration": {
   "en": "titration end point burette",
@@ -140,7 +149,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Titration"
  },
  "doppler": {
   "en": "doppler effect moving siren pitch",
@@ -154,7 +164,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Doppler effect"
  },
  "natselect": {
   "en": "natural selection variation differential survival",
@@ -168,7 +179,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Natural selection"
  },
  "recursion": {
   "en": "recursion base case function call",
@@ -182,7 +194,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Recursion"
  },
  "stackframe": {
   "en": "stack frame function call activation record",
@@ -196,7 +209,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Call stack"
  },
  "oppcost": {
   "en": "opportunity cost choice alternative",
@@ -210,7 +224,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Opportunity cost"
  },
  "entropy": {
   "en": "entropy arrangements microstates",
@@ -224,7 +239,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Entropy"
  },
  "integral": {
   "en": "area under a curve definite integral",
@@ -238,7 +254,8 @@
   "quantitative": true,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Integral"
  },
  "derivative": {
   "en": "derivative tangent slope curve",
@@ -252,7 +269,8 @@
   "quantitative": true,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Derivative"
  },
  "bsearch": {
   "en": "binary search halving sorted array",
@@ -266,7 +284,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Binary search algorithm"
  },
  "tunnel": {
   "en": "quantum tunnelling barrier particle",
@@ -280,7 +299,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Quantum tunnelling"
  },
  "backprop": {
   "en": "backpropagation gradient neural network",
@@ -294,7 +314,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Backpropagation"
  },
  "efield": {
   "en": "electric field lines point charge",
@@ -308,7 +329,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Electric field"
  },
  "jal": {
   "en": "water cycle evaporation condensation",
@@ -325,7 +347,8 @@
   "lang": "hi",
   "lesson": "वाष्पीकरण और संघनन",
   "searchKey": "जल चक्र",
-  "process": false
+  "process": false,
+  "wiki": "Water cycle"
  },
  "prakash": {
   "en": "photosynthesis chlorophyll leaf sunlight",
@@ -342,7 +365,8 @@
   "lang": "hi",
   "lesson": "क्लोरोफिल और प्रकाश",
   "searchKey": "प्रकाश संश्लेषण",
-  "process": false
+  "process": false,
+  "wiki": "Photosynthesis"
  },
  "pachan": {
   "en": "human digestive system small intestine",
@@ -359,7 +383,8 @@
   "lang": "hi",
   "lesson": "छोटी आंत में पाचन",
   "searchKey": "मानव पाचन तंत्र",
-  "process": false
+  "process": false,
+  "wiki": "Human digestive system"
  },
  "current": {
   "en": "series circuit current bulb",
@@ -373,7 +398,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Series and parallel circuits"
  },
  "weightless": {
   "en": "free fall orbit astronaut",
@@ -387,7 +413,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Weightlessness"
  },
  "evolution": {
   "en": "common ancestry human evolution",
@@ -401,7 +428,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": true
+  "process": true,
+  "wiki": "Human evolution"
  },
  "atom": {
   "en": "electron probability cloud orbital atom",
@@ -415,7 +443,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Atom"
  },
  "work": {
   "en": "work done by a force displacement",
@@ -429,7 +458,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Work (physics)"
  },
  "centripetal": {
   "en": "centripetal force circular motion",
@@ -443,7 +473,8 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Centripetal force"
  },
  "heattemp": {
   "en": "heat versus temperature particles",
@@ -457,6 +488,7 @@
   "quantitative": false,
   "schematic": false,
   "source": "hand",
-  "process": false
+  "process": false,
+  "wiki": "Heat"
  }
 }
