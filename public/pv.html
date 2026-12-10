@@ -33,6 +33,10 @@ function show(){
     if(b.prompt) parts.push('<p class="mute">'+esc(b.prompt)+'</p>');
     parts.push('<iframe class="pvsim" data-h="0" sandbox="allow-scripts" src="/api/sim/'+AID+'/'+esc(b.sim)+'"></iframe>');
     parts.push('<p class="mute" id="simnote" hidden style="font-size:14px">This simulation did not load. Students see the card without it.</p>');
+  } else if(b.type==='table'){
+    parts.push('<h2>'+esc(b.title||'Table')+'</h2>');
+    if(b.caption) parts.push('<p class="mute">'+esc(b.caption)+'</p>');
+    parts.push('<div class="tbl"><table><thead><tr>'+(b.head||[]).map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+(b.rows||[]).map(r=>'<tr>'+(r||[]).map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');
   } else if(b.type==='graph'||b.type==='viz'){
     parts.push('<h2>'+esc(b.title||'')+'</h2>');
     if(b.caption) parts.push('<p class="mute">'+esc(b.caption)+'</p>');
