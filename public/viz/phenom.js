@@ -4,9 +4,36 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let mctx = null;
 const measure = (t, fs) => { if (!mctx) { const c = document.createElement('canvas'); mctx = c.getContext('2d'); } mctx.font = `600 ${fs}px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`; return mctx.measureText(t).width; };
 
+function processItems(data) {
+  const parts = (Array.isArray(data.parts) ? data.parts : []).filter((p) => p && (p.name || p.id)).slice(0, 4);
+  if (parts.length < 2) return [];
+  const n = parts.length, top = 0.16, bottom = 0.84;
+  const yOf = (i) => (n === 1 ? 0.5 : bottom - (bottom - top) * (i / (n - 1)));
+  const idx = {};
+  parts.forEach((p, i) => { idx[String(p.id || p.name).toLowerCase()] = i; idx[String(p.name || '').toLowerCase()] = i; });
+  const items = [];
+  parts.forEach((p, i) => {
+    const y = yOf(i), draws = String(p.draws || p.draw || '').toLowerCase();
+    if (draws === 'drops' || draws === 'dots') items.push({ s: 'dot', x: 0.18, y, n: 5, dx: 0.07 });
+    else if (draws === 'cloud') items.push({ s: 'region', x: 0.34, y: y - 0.03, w: 0.34, h: 0.1 });
+    else if (draws === 'surface' || draws === 'cloth' || draws === 'ground') items.push({ s: 'surface', x: 0.14, y, w: 0.44, h: 0.02 });
+    else if (draws === 'region') items.push({ s: 'region', x: 0.16, y: y - 0.03, w: 0.36, h: 0.09 });
+    items.push({ s: 'label', x: 0.72, y, t: String(p.name || p.id) });
+  });
+  let ci = 0;
+  (Array.isArray(data.changes) ? data.changes : []).slice(0, 6).forEach((c) => {
+    if (!c) return;
+    const a = idx[String(c.from || '').toLowerCase()], b = idx[String(c.to || '').toLowerCase()];
+    if (a === undefined || b === undefined || a === b) return;
+    const lane = Math.abs(a - b) === 1 ? 0.46 : 0.34;
+    items.push({ s: 'arrow', x: lane, y: yOf(a), x2: lane, y2: yOf(b) });
+  });
+  return items;
+}
+
 export function mount(host, data, ctx) {
   const W = 320, H = 210, pad = 8;
-  const items = Array.isArray(data.items) ? data.items : [];
+  const items = Array.isArray(data.items) && data.items.length ? data.items : processItems(data);
   const svg = el('svg', { width: '100%', height: 'auto', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': data.caption || data.title || 'diagram' });
   svg.style.display = 'block';
   const g = el('g', {});
