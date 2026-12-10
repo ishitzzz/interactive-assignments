@@ -70,6 +70,22 @@ export default async function (req, res, u, p) {
     runStages(m[1], JSON.parse(a.lesson), { level: a.level }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
     return json(res, 200, { ok: true, stages: failed });
   }
+  // A failed generation used to be a dead end: the stage retry below needs a lesson that already
+  // exists, so the teacher had to start over and retype the topic. This re-runs the whole build from
+  // the inputs already stored on the row.
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/regenerate$/))) {
+    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
+    const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
+    if (a.status === 'generating') return json(res, 409, { error: 'This one is still being built.' });
+    if (a.status === 'ready') return json(res, 409, { error: 'This assignment is already built.' });
+    if (!a.topic) return json(res, 409, { error: 'There is no topic stored for this assignment.' });
+    if (overLimit('gen|all', Number(process.env.IA_GEN_DAILY) || 40, 86400000)) return json(res, 429, { error: 'The free daily limit for new assignments is used up. Try again tomorrow.' });
+    if (db.prepare("SELECT count(*) n FROM assignments WHERE owner_id=? AND status='generating'").get(me.id).n >= 2) return json(res, 429, { error: 'Two assignments are already being built. Wait for one to finish.' });
+    db.prepare("UPDATE assignments SET status='generating', error=NULL, progress='Starting', lesson=NULL WHERE id=?").run(m[1]);
+    for (const t of ['jobs', 'sims', 'resources']) db.prepare(`DELETE FROM ${t} WHERE aid=?`).run(m[1]);
+    runGeneration(m[1], { topic: a.topic || '', level: a.level || '', board: a.board || '', language: a.language || '' });
+    return json(res, 200, { ok: true, id: m[1] });
+  }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/(cancel|archive|delete)$/))) {
     const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
     const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
