@@ -45,7 +45,7 @@ $('f').onsubmit=async e=>{
       $('again').onclick=()=>{ $('f').reset(); $('go').disabled=false; $('go').textContent='Create assignment'; $('out').style.display='none'; $('topic').focus(); window.scrollTo({top:0,behavior:'smooth'}); };
       return;
     }
-    if(s.status==='failed'){ fail(s.error||'We could not build this one right now. Please try again in a minute.'); return; }
+    if(s.status==='failed'){ fail(s.error||'This build did not finish. Your inputs are saved, and Retry on the assignment will run it again.'); return; }
     $('st').innerHTML=`${s.progress||'Working'}... <span class="mute">${Math.round((Date.now()-t0)/1000)}s</span> <button type="button" id="cn" class="ghost sm" style="margin-left:10px">Cancel</button>`;
     $('cn').onclick=()=>{ stopped=true; fetch(`/api/assignments/${id}/cancel`,{method:'POST'}).catch(()=>{}); $('st').innerHTML='<b>Cancelled.</b> The build has been stopped on the server. Your inputs are kept, so you can press the button again.'; $('go').disabled=false; };
     setTimeout(poll,2000);

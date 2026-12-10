@@ -27,7 +27,7 @@ export default async function (req, res, u, p) {
   if ((m = p.match(/^\/api\/challenge\/(\w+)$/))) { const lb = leaderboard(m[1]); if (!lb) return json(res, 404, { error: 'no such challenge' }); const a = getA(lb.aid); return json(res, 200, { ...lb, title: a?.topic || '' }); }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/status$/))) {
     const r = getA(m[1]); if (!r) return json(res, 404, { error: 'not found' });
-    if (r.status === 'generating' && Date.now() - Number(r.created_at || 0) > 8 * 60000) { db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run('We could not build this one right now. Please try again in a minute.', m[1]); return json(res, 200, { status: 'failed', progress: r.progress, error: 'We could not build this one right now. Please try again in a minute.' }); }
+    if (r.status === 'generating' && Date.now() - Number(r.created_at || 0) > 8 * 60000) { const why = 'This build ran past 8 minutes and stopped. Nothing you typed is lost, and Retry on the assignment will run it again.'; db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run(why, m[1]); return json(res, 200, { status: 'failed', progress: r.progress, error: why }); }
     return json(res, 200, { status: r.status, progress: r.progress, error: r.error });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)$/)) && req.method === 'GET') {
