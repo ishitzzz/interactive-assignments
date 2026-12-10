@@ -137,6 +137,7 @@ Per concept per student, mastery starts at 0.45 and moves with each answer (firs
 - Wrong first try: insert a different explanation of the concept, resources, and an easier question after the current block. If the model is free, a new visualization is generated on the fly (`IA_NO_OTF=1` disables this).
 - Right first try with high mastery: swap a later repeat question for a harder one.
 - Partner practice: when one member answers correctly, the others may get a practice question on the same concept.
+- Finish card: the first-try count is out of every main question in the lesson, so the denominator stays put when a student reopens a question. The skipped list comes from the server's skip state, so a question the adaptive rule skipped stays listed after a later repeat replaces it. Teacher Results counts answered questions instead, so a skipped question the student later answers shows up there as a first try.
 - Helper bot: a chat helper answers questions and nudges after a stall. Replies are screened so they never leak an unanswered quiz answer.
 - Race mode: timed challenges score points by first-try correctness and speed.
 
