@@ -36,7 +36,7 @@ export function initChat({ post, me, rid, strings }) {
   const W = (k, d) => String((strings && strings()[k]) || d);
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.id = 'cd';
-  root.innerHTML = `<button id="cdb" aria-label="Open chat">Chat <b id="cdn" hidden>0</b></button>
+  root.innerHTML = `<button id="cdb" aria-label="Open chat"><span id="cdl">Chat</span> <b id="cdn" hidden>0</b></button>
 <div id="cdp" role="dialog" aria-label="Chat"><div id="cdh"><h3>${W('chat_title','Chat')}</h3><button id="cinv" title="Copy invite link">${W('chat_invite','Invite')}</button><button id="cva" title="Voice call">${W('chat_voice','Voice')}</button><button id="cvv" title="Video call">${W('chat_video','Video')}</button><button id="cdx" aria-label="Close chat">✕</button></div>
 <div id="cdv"></div><div id="cdm" aria-live="polite"></div><div id="cdt">${W('chat_tip','Ask the study helper anything, or tap a suggestion. In a group, start with @helper.')}</div><label id="chp"><input type="checkbox" id="chk" checked> ${W('chat_helper_note','The helper reads this chat and can step in when someone is stuck.')}</label><div id="cde"></div>
 <div id="cch" aria-label="Ask the helper"></div><form id="cdf"><button type="button" id="cdj" aria-label="Emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#626569" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button><input id="cdi" maxlength="500" placeholder="${W('chat_placeholder','Message')}" autocomplete="off"><button class="go" type="submit">${W('chat_send','Send')}</button></form></div>`;

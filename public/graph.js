@@ -51,9 +51,13 @@ export function mountGraph(el, b, init, onChange) {
     });
     if (landMax !== null) xmaxD = Math.min(b.xmin + spanX * 20, Math.max(landMax, (b.xmax - b.xmin) * 0.02));
     fns.forEach((f) => { for (let k = 0; k <= 240; k++) { const y = f({ x: b.xmin + (xmaxD - b.xmin) * k / 240, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
+    // Same rule as x: the y range comes from the current curve, with a 2 m floor so a
+    // small trajectory still fills the frame instead of lying flat on the axis.
     if (Number.isFinite(top)) {
-      if (b.yfit) { const pad = (top - Math.min(bot, 0) || 1) * 0.12; ymax = top + pad; ymin = Math.min(bot, 0) < 0 ? bot - pad : Math.min(0, ymin); }
-      else if (top > ymax) ymax = top * 1.1;
+      const pad = (top - Math.min(bot, 0) || 1) * 0.12;
+      const lo = Number.isFinite(bot) && bot < 0 ? bot : 0;
+      ymax = Math.max(top + pad, lo + 2);
+      ymin = lo < 0 ? bot - pad : Math.min(0, ymin);
     }
     // a floor so the curve never collapses into a flat line, and never an empty frame
     const floorSpan = Math.max(1e-6, Math.abs(ymax) * 0.02, Math.abs(ymin) * 0.02);

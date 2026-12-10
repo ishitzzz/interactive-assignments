@@ -92,7 +92,7 @@ tr:last-child td{border-bottom:0}
 .ccur{position:absolute;display:none;pointer-events:none;transition:left .08s,top .08s}.ccur i{display:block;width:10px;height:10px;border-radius:50%}.ccur span{color:#fff;font-weight:600;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:8px;position:absolute;top:8px;white-space:nowrap}
 .mast{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:500;color:var(--ink2);margin:6px 0 4px}.mast>div{min-width:130px;flex:1}.mast .mb{height:6px;background:#e7e9f2;border-radius:99px;overflow:hidden;margin-top:5px}.mast .mb b{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
 .reteach{border-color:#d8dcff;background:linear-gradient(180deg,#f6f7ff,#fff)}
-.reteach .nxt{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));background:#fff;padding:12px 6px 8px;margin:0 -6px;z-index:2;box-shadow:0 -10px 14px -10px rgba(15,23,42,.28)}
+.reteach .nxt{position:static;background:#fff;padding:12px 6px 8px;margin:18px 0 0;z-index:auto;box-shadow:none}
 .reteach #lesson{padding-bottom:88px}
 .reteach .otf .vz{border:0;padding:0;margin:0;background:none;box-shadow:none;overflow:visible}
 .reteach .otf .vz svg{min-width:0;width:100%;height:auto;max-height:none;display:block}
