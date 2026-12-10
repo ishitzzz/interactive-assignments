@@ -117,7 +117,7 @@ Two kinds of interactive block:
 
 Sim library and generator: the standalone sim generation engine lives in a separate private repository, https://github.com/ishitzzz/proto-sim-engine (branch `lib-sim-gen`). It is not part of this repository.
 
-Controls in a sim are relayed to the room through the parent page (`ctl` messages), so a partner sees the sliders move. Sims are re-checked at 420px width because students use phones.
+Controls in a sim are relayed to the room through the parent page (`ctl` messages), so a partner sees the sliders move. Sims are re-checked at 420px width because students use phones. A plot of a height or an altitude stops at the ground: `public/graph.js` floors the curve and the y axis at 0 when the y axis or a series names a height, and the generation prompts ask for the same, so no curve is drawn below zero.
 
 ## Rooms, sync, the sim gate and replay
 
@@ -147,6 +147,8 @@ Per concept per student, mastery starts at 0.45 and moves with each answer (firs
 - Block editor (`/ed`): every block has quick changes (easier, harder, different example, add a hint, fix wording), a free prompt, and "mark a weak spot" which draws a box on the preview. Changes go live for new students at once. A student already in the lesson keeps their progress and sees the edit on reload.
 - Results mark a main question "skipped (already mastered)" when nobody saw it, show a bonus question that replaced it, and list bonus questions separately.
 - A pair shows as one row named "A + B" carrying the pair's shared answers, so neither member reads as a student who did nothing and the pair's topic percentages are not counted twice. Joined and finished still count people.
+- A topic's % is points per question the student actually answered (right first try 1, right after a retry half, not solved 0). Skipped and not-reached questions are coverage, not zeros: the topic line says how many of its questions were answered, and a topic with nothing answered reads "not started" rather than 0%. A question nobody was asked reads "not asked".
+- The finish card credits a question the student swapped for a harder one: a first-try right answer on the harder question counts in the numerator, over the full set of main questions.
 - Roster: `student-delete` removes a student's events and drops them from rooms.
 
 ## Group collaboration (spike)

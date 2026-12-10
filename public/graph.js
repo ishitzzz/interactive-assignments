@@ -1,6 +1,12 @@
 import { compile } from '/expr.js';
 const COL = ['#2456d6', '#d6402f', '#1a8f55'];
 const colOf = (b, i) => (/^#[0-9a-f]{3,8}$/i.test(b.series[i]?.color || '') ? b.series[i].color : COL[i % 3]);
+const HEIGHTY = /\b(height|altitude|elevation)\b/i;
+export const floorOf = (b) => {
+  if (Number.isFinite(b.floor)) return b.floor;
+  const lab = [b.ylabel || '', ...(b.series || []).map((x) => x.label || '')].join(' ');
+  return HEIGHTY.test(lab) ? 0 : null;
+};
 export function mountGraph(el, b, init, onChange) {
   const vals = {}; b.params.forEach((p) => (vals[p.name] = init?.[p.name] ?? p.value));
   const fns = b.series.map((s) => compile(s.expr, ['x', ...b.params.map((p) => p.name)]));
@@ -19,9 +25,11 @@ export function mountGraph(el, b, init, onChange) {
   });
   function draw() {
     const W = cv.width, H = cv.height, L = 52, R = 14, T = 12, Bt = 42;
+    const floor = floorOf(b);
     let ymin = b.ymin, ymax = b.ymax, top = -Infinity, bot = Infinity;
     fns.forEach((f) => { for (let k = 0; k <= 200; k++) { const y = f({ x: b.xmin + (b.xmax - b.xmin) * k / 200, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
     if (Number.isFinite(top)) { if (b.yfit) { const pad = (top - Math.min(bot, 0) || 1) * 0.12; ymax = top + pad; ymin = Math.min(bot, 0) < 0 ? bot - pad : Math.min(0, ymin); } else if (top > ymax) ymax = top * 1.1; }
+    if (floor !== null && ymin < floor) ymin = floor;
     const X = (x) => L + (x - b.xmin) / (b.xmax - b.xmin) * (W - L - R), Y = (y) => H - Bt - (y - ymin) / (ymax - ymin) * (H - T - Bt);
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.font = '13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#667'; ctx.strokeStyle = '#e6e8ee'; ctx.lineWidth = 1;
@@ -39,6 +47,7 @@ export function mountGraph(el, b, init, onChange) {
       ctx.strokeStyle = colOf(b, i); ctx.lineWidth = 2.6; ctx.beginPath(); let pen = false, prev = null;
       for (let k = 0; k <= 400; k++) {
         const x = b.xmin + (b.xmax - b.xmin) * k / 400; const y = f({ x, ...vals });
+        if (floor !== null && Number.isFinite(y) && y < floor) break;
         if (!Number.isFinite(y) || (prev !== null && Math.abs(y - prev) > (ymax - ymin) * 3)) { pen = false; prev = null; continue; }
         prev = y; pen ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); pen = true;
       }
@@ -55,7 +64,7 @@ export function mountGraph(el, b, init, onChange) {
     };
     (b.markers || []).forEach((m) => {
       const si = Math.min(Math.max(0, m.series | 0), fns.length - 1), mx = Number(m.x); if (!(mx >= b.xmin && mx <= b.xmax)) return;
-      const my = fns[si]({ x: mx, ...vals }), c = m.color || colOf(b, si);
+      const my0 = fns[si]({ x: mx, ...vals }), my = floor !== null && Number.isFinite(my0) && my0 < floor ? floor : my0, c = m.color || colOf(b, si);
       ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(X(mx), H - Bt); ctx.lineTo(X(mx), Number.isFinite(my) ? Y(my) : T); ctx.stroke(); ctx.setLineDash([]);
       if (Number.isFinite(my)) { ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
@@ -64,7 +73,8 @@ export function mountGraph(el, b, init, onChange) {
     });
     b.params.forEach((p, pi) => {
       if (used[pi] || !fns.length) return; const mx = vals[p.name]; if (!(mx >= b.xmin && mx <= b.xmax)) return;
-      const my = fns[0]({ x: mx, ...vals }); if (!Number.isFinite(my)) return;
+      const my1 = fns[0]({ x: mx, ...vals }); if (!Number.isFinite(my1)) return;
+      const my = floor !== null && my1 < floor ? floor : my1;
       const c = colOf(b, 0); ctx.save(); ctx.fillStyle = c;
       ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
       ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c;
