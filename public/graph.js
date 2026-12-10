@@ -1,7 +1,7 @@
 import { compile } from '/expr.js';
 const COL = ['#2456d6', '#d6402f', '#1a8f55'];
 const colOf = (b, i) => (/^#[0-9a-f]{3,8}$/i.test(b.series[i]?.color || '') ? b.series[i].color : COL[i % 3]);
-const HEIGHTY = /\b(height|altitude|elevation)\b/i;
+const HEIGHTY = /\b(height|altitude|elevation|vertical position|position above|displacement)\b/i;
 export const floorOf = (b) => {
   if (Number.isFinite(b.floor)) return b.floor;
   const lab = [b.ylabel || '', ...(b.series || []).map((x) => x.label || '')].join(' ');
