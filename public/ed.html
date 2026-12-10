@@ -13,7 +13,8 @@
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}.cmp>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.cmp h5{margin:0 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase}
 @media(max-width:760px){.cmp{grid-template-columns:1fr}}
 .q .o{padding:6px 10px;border-radius:8px;margin:4px 0;border:1px solid var(--line);font-size:14px}.q .o.c{background:var(--okbg);border-color:var(--ok)}
-.msg{font-size:13px;color:var(--mute)}.eb .ask .msg{flex:0 0 100%;order:10;min-height:0}.eb .ask textarea,.eb .ask input{flex:1 1 220px!important;min-width:160px!important}@keyframes hl{0%,80%{box-shadow:0 0 0 3px #1865f2}100%{box-shadow:0 0 0 0 transparent}}.hl{animation:hl 2.5s ease-out 1}
+.msg{font-size:13px;color:var(--mute)}
+.tflag{font-size:14px;line-height:1.45;color:#8a5300;background:#fff8e6;border:1px solid #f0d9a8;border-radius:10px;padding:10px 14px;margin:10px 0 0;max-width:70ch}.eb .ask .msg{flex:0 0 100%;order:10;min-height:0}.eb .ask textarea,.eb .ask input{flex:1 1 220px!important;min-width:160px!important}@keyframes hl{0%,80%{box-shadow:0 0 0 3px #1865f2}100%{box-shadow:0 0 0 0 transparent}}.hl{animation:hl 2.5s ease-out 1}
 .eb .top{flex-wrap:wrap}.eb button.sm{min-height:44px}main{max-width:100%}.eb .ask input,.eb .ask textarea{min-width:0}
 @media(max-width:520px){html,body{overflow-x:hidden}#m input[readonly]{min-width:0!important;width:100%}}
 .mm{position:relative}.mm summary{list-style:none;cursor:pointer}.mm summary::-webkit-details-marker{display:none}.mmenu{position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px rgba(33,36,44,.15);padding:6px;z-index:5;min-width:170px}.mmenu button{width:100%;min-height:44px;text-align:left;color:#b42318}
@@ -61,10 +62,10 @@ function card(b,i){
     if(b.type==='sim'){ const mk=(pin&&pin.marks||[]).map((m,k)=>`Box ${k+1} (fractions of the simulation width and height from the top left: x ${m.x.toFixed(2)}, y ${m.y.toFixed(2)}, w ${m.w.toFixed(2)}, h ${m.h.toFixed(2)})${m.note?': '+m.note:''}`).join('\n'); const e=await post(`/api/assignments/${AID}/sim/${b.id}/edit`,{instruction:(ins||'Improve the marked parts.')+(mk?'\nThe teacher drew these boxes on the simulation:\n'+mk:'')}); r=e.error?e:{block:{...b,_v:e.v},problems:e.problems}; }
     else r=await post(`/api/assignments/${AID}/block/${b.id}/improve`,{instruction:ins||'Improve the parts I marked.',pin}); btn.disabled=false;
     if(r.error){msg.textContent=r.error+' Your request and marks are kept. Press Make it better to retry.';return;} msg.textContent='';
-    const so=o=>Array.isArray(o)?o.map(so):(o&&typeof o==='object'?Object.keys(o).sort().reduce((a,k)=>k==='_v'?a:{...a,[k]:so(o[k])},{}):o); const canon=o=>JSON.stringify(so(o));
+    const so=o=>Array.isArray(o)?o.map(so):(o&&typeof o==='object'?Object.keys(o).sort().reduce((a,k)=>k.startsWith('_')?a:{...a,[k]:so(o[k])},{}):o); const canon=o=>JSON.stringify(so(o));
     if(b.type!=='sim'&&canon(r.block)===canon(b)){ msg.textContent='Nothing to change: the suggestion is the same as the current block.'; return; }
     const res=$('.res',el); res.innerHTML=`<div class="cmp"><div><h5>Before</h5><div class="a"></div></div><div><h5>Suggested</h5><div class="b"></div></div></div><div class="ask"><button data-a="ok">Use the suggestion</button><button class="ghost" data-a="no">Keep the original</button></div>`;
-    preview($('.a',res),b); preview($('.b',res),r.block);
+    preview($('.a',res),b); preview($('.b',res),r.block); if(r.block&&r.block._topic_flag){ const w=document.createElement('p'); w.className='tflag'; w.textContent=r.block._topic_flag; $('.b',res).prepend(w); }
     $('[data-a=no]',res).onclick=()=>{res.innerHTML='';};
     $('[data-a=ok]',res).onclick=async()=>{ if(b.type==='sim'){ const s=await post(`/api/assignments/${AID}/sim/${b.id}/publish`,{v:r.block._v}); if(s.error) msg.textContent=s.error; else load(); return; } const s=await post(`/api/assignments/${AID}/block/${b.id}/save`,{block:r.block}); if(s.error) msg.textContent=s.error; else load(); };
   };
@@ -72,7 +73,7 @@ function card(b,i){
 }
 async function load(){
   const r=await fetch(`/api/assignments/${AID}/lesson?key=${encodeURIComponent(KEY)}`); if(!r.ok){$('#m').innerHTML='<div class="card sans"><b>This teacher link is not valid.</b><p class="mute">Log in as the teacher who made this assignment, or ask them for a new link.</p><p><a class="btn" href="/login">Log in</a></p></div>';return;}
-  L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1><p class="mute">Edits are live right away. Students already in the lesson see them when they reload. Use the box under each block to ask for a change.</p>`;
+  L=await r.json(); const m=$('#m'); m.innerHTML=`<p class="mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY)}">Back to results</a></p><h1>${esc(L.title)}</h1>${L.topic_flag?`<p class="tflag" role="status">${esc(L.topic_flag)}</p>`:''}<p class="mute">Edits are live right away. Students already in the lesson see them when they reload. Use the box under each block to ask for a change.</p>`;
   L.blocks.forEach((b,i)=>m.append(card(b,i)));
   const link=location.origin+'/a/'+AID;
   const top=document.createElement('div'); top.className='sans'; top.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0'; top.innerHTML=`<input readonly value="${esc(link)}" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn" id="cp" style="min-height:44px">Copy student link</button>`; m.insertBefore(top,m.children[2]);

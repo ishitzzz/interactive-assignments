@@ -8,6 +8,9 @@ const aid = seed.match(/ID (\w+)/)[1];
 const srv = spawn('node', ['server.js'], { env, stdio: 'inherit' });
 await new Promise((r) => setTimeout(r, 1500));
 execFileSync('node', ['test/options.js'], { stdio: 'inherit' });
+let topicFail = 0;
+try { execFileSync('node', ['test/topic.mjs'], { stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
+try { execFileSync('node', ['test/topic-http.mjs'], { env, stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
 
 // The browser test needs a Chrome binary at a fixed path and a fixture lesson on disk. When
 // either is absent it cannot mean anything, so it is skipped with a printed reason instead of
@@ -27,4 +30,4 @@ if (skipWhy) {
 } else {
   try { execFileSync('node', ['test/room.js'], { env: { ...env, AID: aid }, stdio: 'inherit', timeout: 120000 }); code = 0; } catch {}
 }
-srv.kill(); process.exit(code);
+srv.kill(); process.exit(code || topicFail);
