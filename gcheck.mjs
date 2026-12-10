@@ -1,7 +1,7 @@
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 fs.writeFileSync('public/_g.html', `<!doctype html><meta charset="utf-8"><meta name=viewport content="width=390">
-<body style="margin:0;font-family:system-ui"><div id="g"></div>
+<link rel="stylesheet" href="/style.css"><body style="margin:0;font-family:system-ui"><div id="g"></div>
 <script type="module">
 import { mountGraph } from '/graph.js';
 // projectile: y = x tan(t) - g x^2 / (2 u^2 cos^2 t), u=30, t=10 deg -> peak ~1.4 m

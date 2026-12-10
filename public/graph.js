@@ -25,7 +25,7 @@ export function mountGraph(el, b, init, onChange) {
     ctl.append(row);
   });
   function draw() {
-    const W = cv.width, H = cv.height, R = 16, T = 30;
+    const W = cv.width, H = cv.height, R = 16, T = 48;
     let L = 64, Bt = 58;
     const floor = floorOf(b);
     let ymin = b.ymin, ymax = b.ymax, top = -Infinity, bot = Infinity;
@@ -94,7 +94,7 @@ export function mountGraph(el, b, init, onChange) {
     if (b.xmin <= 0 && xmaxD >= 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - Bt); ctx.stroke(); }
     if (ymin <= 0 && ymax >= 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
     ctx.font = '28px system-ui,sans-serif'; ctx.fillStyle = '#1f2a44';
-    ctx.textAlign = 'left'; ctx.fillText(plainText(b.ylabel) || 'y', 4, 22);
+    ctx.textAlign = 'left'; ctx.fillText(plainText(b.ylabel) || 'y', 4, 24);
     ctx.textAlign = 'center'; ctx.fillText(plainText(b.xlabel) || 'x', (L + W - R) / 2, H - 10);
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, W - L - R, H - T - Bt); ctx.clip();
     fns.forEach((f, i) => {
