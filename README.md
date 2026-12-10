@@ -244,6 +244,8 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
 
 ## Tests
 
+    node test/three-state.mjs     # topic states: not started / skipped / first-try count, answered only
+    node test/dedupe.mjs          # duplicate practice guard: exact and overlap, model band, fail open
     npm test                      # test/all.js
     node test/t-collab-api.js     # collaboration API, needs a running server on :3450
     node test/t-collab-vote.js
@@ -261,6 +263,10 @@ With the Upstash variables set, `lib/persist.js` copies every table (users, sess
     node test/t-simcheck.mjs      # sim checker child process: endless loop is killed, server loop keeps running
 
 `test/all.js` runs the suites against a mock model server (`test/mock-or.js`) and headless Chrome. Chrome tests check desktop and 390px widths. Browser tests need `puppeteer-core` and a Chrome binary.
+
+## Duplicate practice
+
+A bonus question is dropped when it repeats an idea the student already met in the same topic. Two rules run in order: an exact normalized match or a content-word containment of 0.85 or more is dropped without asking anything, and pairs between 0.55 and 0.85 go to one batched model call per bank, which answers `dup` or `different` per pair. Anything the model cannot answer clearly is kept, and a failed or slow call keeps every question, so a model hiccup never makes a question vanish. Comparison covers core against bonus and bonus against bonus. The serve-time bank uses only the exact and 0.85 rules, so a room never waits on a model.
 
 ## Deployment
 
