@@ -21,8 +21,12 @@ for (const [id, c] of Object.entries(table)) {
   console.log(JSON.stringify(rows[rows.length - 1]));
   // Circuit break: a provider that answers the first rows with the same error is a
   // provider problem, not 32 pipeline results. Stop and say so.
-  streak = st && st.path === 'unverified' ? streak + 1 : 0;
-  if (streak >= 4) { console.log('CIRCUIT_BREAK provider error on ' + streak + ' rows in a row: ' + (st.reason || '')); break; }
+  // One quota answer ends the run: a null from a dead provider is indistinguishable
+  // from a rejection, so the run must not continue past the first one.
+  if (st && st.path === 'unverified' && /quota|429|RESOURCE_EXHAUSTED|vision chain failed/i.test(st.reason || '')) {
+    console.log('ABORT provider quota on row ' + id + ': ' + (st.reason || '').slice(0, 140));
+    break;
+  }
 }
 fs.writeFileSync('/tmp/pictures-acceptance.json', JSON.stringify(rows, null, 1));
 const byFlag = rows.reduce((a, r) => { a[r.flagsFrom] = (a[r.flagsFrom] || 0) + 1; return a; }, {});
