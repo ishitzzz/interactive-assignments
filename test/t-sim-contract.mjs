@@ -12,3 +12,4 @@ assert.ok(rc.some((p) => /never called the provided axes\(\)/.test(p)), 'undecla
 assert.ok(rc.some((p) => /repeats the student task/.test(p)), 'duplicated task: ' + JSON.stringify(rc));
 assert.ok(rc.some((p) => /cut off/.test(p)), 'frame overflow: ' + JSON.stringify(rc));
 console.log('Sim contract: compliant sim passes, DOMContentLoaded, axes, duplicated task and frame overflow all rejected');
+process.exit(0);
