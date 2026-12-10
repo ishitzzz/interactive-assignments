@@ -62,3 +62,22 @@ through the new pipeline: stack frame right ("Nested call stack.png"), centripet
 right ("Breaking String.PNG"), osmosis / digestion / Doppler none, heat vs
 temperature still picks a weather map (quantitative flag let a map through, which
 stage 2 has to catch).
+
+## 5. Credit rules
+
+Two licence classes, recorded on every asset as `licence_class`:
+
+- `free`: CC0, public domain (PD-old, PD-US, PD-self, PD-author, PD-art), CC BY, CC BY-SA, FAL. No visible credit required. Keep the record anyway.
+- `credit_only`: everything else usable, including commercial education sites and CC BY-NC where the use is non-commercial. The image is allowed; the credit is mandatory.
+
+The visible credit is the **site name only**: one line, 9 px, low contrast, right-aligned under the caption, tappable, linking to the source page. Never the author, never the licence text, never a paragraph. Author, exact licence and file page stay on the asset record for the audit trail.
+
+Rejected outright, whatever the class: GFDL-only, ND, anything with an unclear licence, and anything whose licence page cannot be read.
+
+## 6. Free archive vs credit-only sources
+
+`sources.json` holds ~150 education domains grouped by category (`free-archive`, `school`, `higher-ed`, `medical`, `code`), each with a default `licence_class`. Discovery searches the registry (site-filtered) plus one unrestricted search, and ranks `free-archive` results above `credit_only` so a free image wins ties. A `credit_only` hit is never rejected for being credit_only; it is used with its site credit and goes on the pre-ship list to replace or clear.
+
+## 7. `public/img` hygiene
+
+`public/img` is 22 MB of reference images used by local harnesses and the concept fixtures. It is gitignored and it is **excluded from the deploy tarball** (`rm -rf public/img` before packing) because the host caps uploads at 25 MB. Nothing in the running app may reference a file in `public/img`; served images live in the data directory, not the repo.
