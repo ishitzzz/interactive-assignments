@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,800;1,400;1,700&display=swap"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AssignLoop: homework that feels like a game</title><meta name="description" content="One link. Two students. Live graphs and questions that adapt to how they answer.">
+<!doctype html><html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,800;1,400;1,700&display=swap"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ia-build" data-build="__BUILD__" data-sha="__SHA__" data-at="__AT__"><title>AssignLoop: homework that feels like a game</title><meta name="description" content="One link. Two students. Live graphs and questions that adapt to how they answer.">
 <style>
 :root{--bg:#fff;--bg2:#f4f7fe;--ink:#21242c;--mut:#626569;--amber:#1865f2;--amber2:#0f4fc4;--card:#fff;--line:#dcdee0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -131,4 +131,16 @@ a{color:inherit}
 <span>AssignLoop</span>
 <span><a href="/gallery" style="text-decoration:none">Explore assignments</a></span>
 </div></footer>
+<script>
+setTimeout(async()=>{ if(!/[?&]build=1/.test(location.search)) return; if(document.querySelector('.ia-build')) return;
+ const m=document.querySelector('meta[name="ia-build"]'); const g=k=>m?(m.dataset[k]||''):'';
+ const boot=Math.random().toString(36).slice(2,8);
+ const sp=document.createElement('div'); sp.className='ia-build';
+ sp.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#111;color:#fff;font:12px/1.6 system-ui;padding:5px 9px;border-radius:6px;opacity:.94;pointer-events:none;max-width:calc(100vw - 24px)';
+ const put=(a,b,c)=>{ sp.innerHTML=''; [a,b,c].forEach(t=>{ const d=document.createElement('div'); d.style.cssText='white-space:nowrap'; d.textContent=t||''; sp.append(d); }); };
+ put('build '+(g('build')||'?')+' '+(g('sha')||'nosha'), g('at'), 'page boot '+boot+' \u00b7 server boot \u2026');
+ document.body.appendChild(sp);
+ try{ const r=await fetch('/api/build',{cache:'no-store'}); if(r.ok){ const j=await r.json(); put('build '+(j.build||g('build'))+' '+(j.sha||g('sha')), String(j.at||g('at')), 'page boot '+boot+' \u00b7 server boot '+(j.boot||'?')); } }catch(e){}
+},300);
+</script>
 </body></html>

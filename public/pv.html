@@ -10,7 +10,7 @@
 .opt .why{display:block;margin-top:6px;font-size:13px;color:#626569}
 .tag{display:inline-block;background:#eef2fb;color:#1865f2;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .nxt{margin:16px 0 0}
-.pvsim{width:100%;height:440px;border:1px solid #dcdee0;border-radius:12px;background:#fff;display:block}
+.pvsim{width:100%;height:360px;border:1px solid #dcdee0;border-radius:12px;background:#fff;display:block}
 </style></head><body>
 <div class="pvbar"><span>Preview only. Nothing here is counted, no room is created, and no student sees it.</span><a id="back" href="#">Back to results</a></div>
 <div class="wrap" id="pvapp"><p class="mute">Loading the lesson...</p></div>
@@ -31,7 +31,8 @@ function show(){
   } else if(b.type==='sim'){
     parts.push('<h2>'+esc(b.title||'Simulation')+'</h2>');
     if(b.prompt) parts.push('<p class="mute">'+esc(b.prompt)+'</p>');
-    parts.push('<iframe class="pvsim" sandbox="allow-scripts" src="/api/sim/'+AID+'/'+esc(b.sim)+'"></iframe>');
+    parts.push('<iframe class="pvsim" data-h="0" sandbox="allow-scripts" src="/api/sim/'+AID+'/'+esc(b.sim)+'"></iframe>');
+    parts.push('<p class="mute" id="simnote" hidden style="font-size:14px">This simulation did not load. Students see the card without it.</p>');
   } else if(b.type==='graph'||b.type==='viz'){
     parts.push('<h2>'+esc(b.title||'')+'</h2>');
     if(b.caption) parts.push('<p class="mute">'+esc(b.caption)+'</p>');
@@ -43,6 +44,11 @@ function show(){
   parts.push('<p class="nxt"><button class="btn" id="nx">'+(i+1<blocks.length?'Next card':'Finish')+'</button> <span class="mute">'+(i+1)+' of '+blocks.length+'</span></p>');
   app.innerHTML='<div class="card">'+parts.join('')+'</div>';
   document.getElementById('nx').onclick=()=>{ i++; show(); window.scrollTo(0,0); };
+  { const f=app.querySelector('iframe.pvsim'); if(f){ const t0=Date.now();
+      const iv=setInterval(()=>{ const box=app.querySelector('iframe.pvsim'); if(!box){ clearInterval(iv); return; }
+        if(box.dataset.h==='1'){ clearInterval(iv); return; }
+        if(Date.now()-t0>8000){ clearInterval(iv); const n=app.querySelector('#simnote'); if(n) n.hidden=false; box.style.height='360px'; } },500);
+      f.addEventListener('error',()=>{ const n=app.querySelector('#simnote'); if(n) n.hidden=false; }); } }
   if(b.type==='question'){
     const note=document.getElementById('ansnote');
     app.querySelectorAll('.opt').forEach((el)=>{ el.onclick=()=>{
@@ -53,7 +59,7 @@ function show(){
     }; });
   }
 }
-addEventListener('message',(e)=>{ const d=e.data; if(!d||d.ia!=='h'||!Number.isFinite(+d.v)) return; const f=[...document.querySelectorAll('iframe.pvsim')].find((x)=>x.contentWindow===e.source); if(!f) return; const hh=Math.min(820,Math.max(360,+d.v+6)); if(Math.abs(hh-f.offsetHeight)>=8) f.style.height=hh+'px'; });
+addEventListener('message',(e)=>{ const d=e.data; if(!d||d.ia!=='h'||!Number.isFinite(+d.v)) return; const f=[...document.querySelectorAll('iframe.pvsim')].find((x)=>x.contentWindow===e.source); if(!f) return; f.dataset.h='1'; const hh=Math.min(820,Math.max(360,+d.v+6)); if(Math.abs(hh-f.offsetHeight)>=8) f.style.height=hh+'px'; });
 fetch('/api/assignments/'+AID+'/preview?key='+encodeURIComponent(KEY)).then((r)=>r.json()).then((d)=>{
   if(d.error){ app.innerHTML='<div class="card"><h2>'+esc(d.error)+'</h2><p class="mute">Open this from the results page, which carries the teacher key.</p></div>'; return; }
   document.title='Preview: '+d.title;

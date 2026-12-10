@@ -104,6 +104,14 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   if(me&&RID&&localStorage.getItem('ia-room-'+AID)===RID){ const p=enter(); if(movedToGroup) setTimeout(()=>dlg({title:'You are in a group now',text:'Your teacher put you in a group, so we moved you to your group room. Your earlier solo answers still count in the teacher results.'}),600); return p; }
   const joining=!!RID; document.title=A.title+' | AssignLoop';
   const G=(A.strings||{});
+  { const L=(k,d)=>String((A.strings||{})[k]||d); const set=(el,txt)=>{ if(el) el.textContent=txt; };
+    set($('wbt'),L('whiteboard','Whiteboard')); set($('inv'),L('invite_friend','Invite a friend'));
+    set($('tl'),L('lesson_tab','Lesson')); set($('tb'),L('shared_board','Shared board'));
+    set($('qbs'),L('skip_btn','Skip')); set($('qbc'),L('check_btn','Check'));
+    const rail=$('rail'); if(rail){ const m={board:['rail_board','Board'],chat:['rail_chat','Chat'],people:['rail_people','People'],chal:['rail_challenge','Challenge']};
+      rail.querySelectorAll('button[data-p]').forEach((b)=>{ const k=m[b.dataset.p]; if(!k) return; const t=L(k[0],k[1]); const sp=b.querySelector('span'); if(sp) sp.textContent=t; b.setAttribute('aria-label',t); b.setAttribute('title',t); }); }
+    const wbh=$('wbh'); if(wbh){ const t=wbh.querySelector('span'); if(t) t.textContent=L('whiteboard','Whiteboard'); }
+  }
   const deadRoomMsg='<p role="alert" style="margin-top:0;padding:10px 12px;border-radius:10px;background:#fff4e5;color:#7a4a00"><b>'+esc(G.gate_dead_room||'That room no longer exists. The invite link is old or was typed wrong. Ask your friend for a new link, or start on your own below.')+'</b></p>';
   const contasBtn=me?('<button type="button" id="contas" class="ghost sans" style="margin:6px 0 0;padding:6px 12px;font-size:13px;min-height:44px">'+esc(G.gate_continue_as?G.gate_continue_as.replace('{name}',me):('Continue as '+me))+'</button>'):'';
   $('gate').innerHTML=`<main><h1>${esc(A.title)}</h1><p class="mute">${esc(A.summary)}</p><div class="card sans">${deadRoom?deadRoomMsg:''}<p style="margin-top:0">${joining?(G.gate_invited||'You were invited to work on this together. Everyone in the room sees the same questions and board.'):(G.gate_work_alone||'Work alone, or invite a friend after you start.')}</p><label for="nm">${G.gate_your_name||'Your name'}</label><input id="nm" autocomplete="name" maxlength="30" value="">${contasBtn}<p id="nmerr" role="alert" class="sans" style="color:#b4232f;margin:6px 0 0" hidden>${G.gate_name_error||'Please type your name.'}</p><p class="mute sans" style="font-size:13px;margin:8px 0 0">${G.gate_teacher_sees||'Your teacher will see your name and answers.'}</p><p><button id="st">${joining?(G.gate_join||'Join'):(G.gate_start||'Start')}</button></p></div></main>`;
@@ -123,7 +131,7 @@ function enter(){
   $('me').innerHTML=WATCH?`<span class="chip on" style="color:#1f2433"><i></i>Watching live (read only)</span>`:`<span class="chip on"><i></i><b style="color:${colorOf(me)}">${esc(me)}</b> (you)</span> <a href="#" id="nyou" style="color:#c4cbd8;font-size:13px">Not you? Switch name</a>`;
   if($('nyou')) $('nyou').onclick=e=>{e.preventDefault(); localStorage.removeItem('ia-name'); localStorage.removeItem('ia-room-'+AID); location.href='/a/'+AID+(qs.get('r')?'?r='+encodeURIComponent(qs.get('r')):'');};
   $('inv').onclick=async()=>{const url=location.origin+'/a/'+AID+'?r='+RID; try{await navigator.clipboard.writeText(url);$('inv').textContent='Link copied';}catch{await dlg({title:'Invite a friend',text:'Copy this link and send it to them.',input:url,readonly:true,ok:'Done',cancel:'Close'});} setTimeout(()=>$('inv').textContent='Invite a friend',2500);};
-  if(!WATCH){ const cb=document.createElement('button'); cb.className='ghost'; cb.id='chal'; cb.style.cssText='padding:4px 12px;font-size:14px'; cb.textContent='Challenge a friend'; $('inv').after(cb);
+  if(!WATCH){ const cb=document.createElement('button'); cb.className='ghost'; cb.id='chal'; cb.style.cssText='padding:4px 12px;font-size:14px'; cb.textContent=str('challenge_friend','Challenge a friend'); $('inv').after(cb);
     cb.onclick=()=>startQuiz(); }
   const pane=w=>{$('lesson').classList.toggle('hidepane',w==='b');$('side').classList.toggle('show',w==='b');};
   $('tl').onclick=()=>pane('l'); $('tb').onclick=()=>pane('b');
@@ -135,7 +143,7 @@ function enter(){
     rl.onclick=e=>{ const b=e.target.closest('button'); if(b) openPanel(b.dataset.p); };
     document.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>openPanel(''));
     $('wbx').onclick=()=>openPanel('');
-    $('wbz').onclick=()=>{ const on=document.body.classList.toggle('wbxl'); $('wbz').textContent=on?'Smaller':'Bigger'; $('wbz').setAttribute('aria-pressed',on?'true':'false'); };
+    $('wbz').onclick=()=>{ const on=document.body.classList.toggle('wbxl'); $('wbz').textContent=on?str('smaller','Smaller'):str('bigger','Bigger'); $('wbz').setAttribute('aria-pressed',on?'true':'false'); };
     window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.dataset.panel&&!document.querySelector('.dlg')) openPanel(''); },true);
     $('ppi').onclick=()=>$('inv').click(); $('pci').onclick=()=>{ $('chal')?.click(); };
     window.peopleUpdate=()=>{ if(!S) return; $('ppl').innerHTML=S.members.map(m=>`<div class="pr"><i class="${m.online?'on':''}"></i>${esc(m.name)}${m.name===me?' (you)':''}</div>`).join(''); const n=(S.members||[]).filter(m=>m.online).length, pb=$('pci'), ph=$('pch'); if(pb) pb.disabled=n<2; if(ph) ph.hidden=n>=2; };
@@ -220,12 +228,12 @@ function updateBar(){
   const qbase=(S.qbase&&S.qbase.length?S.qbase:qs.map(x=>x.bid)), qskip=new Set(S.qskip||[]);
   const qat=qbase.indexOf(cur.bid), qtries=qbase.filter(b=>S.answers[b]&&S.answers[b].tries&&S.answers[b].tries.length).length;
   const qpos=qat>=0?qat+1:Math.min(qbase.length,qtries+1);
-  $('qbn').textContent=cur.retry?(S.strings&&S.strings.practice_question||'Practice question'):cur.extra?(S.strings&&S.strings.bonus_question||'Bonus question'):(qbase.length?`Question ${qpos} of ${qbase.length}`:'');
+  $('qbn').textContent=cur.retry?(S.strings&&S.strings.practice_question||'Practice question'):cur.extra?(S.strings&&S.strings.bonus_question||'Bonus question'):(qbase.length?str('question_of','Question {n} of {total}').replace('{n}',qpos).replace('{total}',qbase.length):'');
   $('qbd').innerHTML=qbase.map(b=>(S.skipped||[]).indexOf(b)>=0?'<i class="sk" title="Skipped"></i>':qskip.has(b)?'<i class="sk" title="You already know this one, so it was skipped"></i>':`<i class="${S.answers[b]?.correct?'on':''}"></i>`).join('');
   { const sk=$('qbs'); sk.hidden=!!A.correct; sk.onclick=()=>act({type:'next',skip:true}); }
   { const w=$('qbw'); const wrongN=(A.feedback||[]).filter(f=>!f.correct).length; const lastWrong=wrongN&&!A.correct; const picking=[...els.values()].some(x=>x.sel!=null&&x.submit); if(lastWrong&&!picking){ const msg=wrongN>=2?((S.strings&&S.strings.not_quite_again)||'Not quite. Read why under the question, then try another option.'):(((S.strings&&S.strings.not_quite)||'Not quite.')+' '+(cur.hint||'Look at the explanation above and try another option.')); if(w.dataset.m!==msg){ w.dataset.m=msg; w.innerHTML=''; const sp=document.createElement('span'); sp.textContent=msg; const bt=document.createElement('button'); bt.type='button'; bt.className='pick'; bt.textContent=(S.strings&&S.strings.try_another)||'Pick another answer'; bt.onclick=()=>{ if(!n||!n.opts) return; const k=n.opts.findIndex(x=>!x.disabled); if(k<0) return; n.sel=k; n.opts.forEach((y,j)=>y.classList.toggle('sel',j===k)); n.opts[k].scrollIntoView({block:'center',behavior:'smooth'}); updateBar(); }; w.append(sp,bt); } w.hidden=false; } else { w.hidden=true; w.dataset.m=''; } }
   if(A.correct){ c.textContent='Next'; c.className='chk next'; c.disabled=false; c.onclick=()=>{ const nb=n.el.querySelector('.nxt button'); if(nb&&!nb.disabled) nb.click(); else act({type:'next'}); }; }
-  else { c.textContent='Check'; c.className='chk'; const pend=()=>[...els.values()].find(x=>x.sel!=null&&x.submit); c.disabled=!pend(); c.onclick=()=>{ const p=pend(); if(p) p.submit(); }; }
+  else { c.textContent=str('check_btn','Check'); c.className='chk'; const pend=()=>[...els.values()].find(x=>x.sel!=null&&x.submit); c.disabled=!pend(); c.onclick=()=>{ const p=pend(); if(p) p.submit(); }; }
 }
 function nextBtn(n,b,i,enabled){
   let w=n.el.querySelector('.nxt'); const isCur=i===S.idx;
