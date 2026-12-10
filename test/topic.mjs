@@ -80,6 +80,11 @@ ok(blockOffTopic(offBlock, stackLesson).length > 0, 'a reflection block in a sta
 ok(blockOffTopic(onBlock, stackLesson) === '', 'a stack block in a stack lesson passes');
 ok(blockOffTopic(offBlock, { title: 'Stacks', blocks: [] }) === '', 'a thin lesson cannot reject a block');
 
+// --- questions in the bank count as teaching text ------------------------
+const withBank = { ...hindiGood, bank: [{ type: 'question', stem: 'दर्पण में परावर्तन कोण क्या होता है?', options: [{ text: 'बराबर', correct: true }] }] };
+ok(lessonSides(withBank).questions.includes('दर्पण'), 'questions from the bank count as teaching text');
+ok(topicDrift(withBank).drift === false, 'a lesson stays unflagged when most of it is still on topic');
+
 // --- deterministic -------------------------------------------------------
 ok(JSON.stringify(topicDrift(showcase.lesson)) === JSON.stringify(topicDrift(showcase.lesson)), 'two runs give the same answer');
 const sides = lessonSides(showcase.lesson);
