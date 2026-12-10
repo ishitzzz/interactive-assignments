@@ -37,7 +37,7 @@ const keep = [];
 for (const r of rows) {
   let img = '';
   if (r.pick) {
-    const hit = pictureFor(c.en, 'English');
+    const hit = pictureFor(r.en, 'English');
     if (hit && hit.file) {
       const src = new URL('../public/img/' + hit.file, import.meta.url).pathname;
       const ext = (hit.file.match(/\.[a-z]+$/i) || ['.jpg'])[0];
