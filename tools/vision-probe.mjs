@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { askMarks } from '../lib/pictures.js';
+import { askMarks } from '../lib/marks.js';
 
 const p = process.argv[2] || '/tmp/magenta.jpg';
 if (!fs.existsSync(p)) { console.error('no such file:', p); process.exit(2); }
