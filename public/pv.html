@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title><link rel="stylesheet" href="/style.css"><style>
+.pvbar{position:sticky;top:0;z-index:30;background:#fff8e6;border-bottom:1px solid #f0d9a8;padding:10px 16px;font:600 13.5px Lato,system-ui,sans-serif;color:#7a5a12;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pvbar a{margin-left:auto;color:#1865f2;text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px}
+.card{background:#fff;border:1px solid #dcdee0;border-radius:16px;padding:20px;margin:14px 0}
+.card h2{margin:0 0 10px;font-size:20px}
+.card p{margin:8px 0;line-height:1.55}
+.opt{display:block;width:100%;text-align:left;border:1px solid #dcdee0;background:#fff;border-radius:12px;padding:12px 14px;margin:8px 0;font:inherit}
+.opt.right{border-color:#0f9d6b;background:#eefaf4}
+.opt .why{display:block;margin-top:6px;font-size:13px;color:#626569}
+.tag{display:inline-block;background:#eef2fb;color:#1865f2;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.nxt{margin:16px 0 0}
+.pvsim{width:100%;height:440px;border:1px solid #dcdee0;border-radius:12px;background:#fff;display:block}
+</style></head><body>
+<div class="pvbar"><span>Preview only. Nothing here is counted, no room is created, and no student sees it.</span><a id="back" href="#">Back to results</a></div>
+<div class="wrap" id="pvapp"><p class="mute">Loading the lesson...</p></div>
+<script>
+const AID=(location.pathname.split('/')[2]||''); const KEY=new URLSearchParams(location.search).get('key')||'';
+const app=document.getElementById('pvapp'); document.getElementById('back').href='/t/'+AID+(KEY?'?key='+encodeURIComponent(KEY):'');
+const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let blocks=[],i=0;
+function show(){
+  const b=blocks[i];
+  if(!b){ app.innerHTML='<div class="card"><h2>That is the whole lesson.</h2><p class="mute">'+blocks.length+' cards, '+blocks.filter(x=>x.type==='question').length+' questions. Close this tab to go back to the results.</p></div>'; return; }
+  const parts=[];
+  parts.push('<div class="tag">'+esc(b.concept||b.type)+'</div>');
+  if(b.type==='question'){
+    parts.push('<h2>'+esc(b.stem)+'</h2>');
+    b.options.forEach((o,k)=>{ parts.push('<button class="opt" data-k="'+k+'">'+esc(o.text)+'</button>'); });
+    parts.push('<p class="mute" id="ansnote">Tap an option to see whether it is the answer and why.</p>');
+  } else if(b.type==='sim'){
+    parts.push('<h2>'+esc(b.title||'Simulation')+'</h2>');
+    if(b.prompt) parts.push('<p class="mute">'+esc(b.prompt)+'</p>');
+    parts.push('<iframe class="pvsim" sandbox="allow-scripts" src="/api/sim/'+AID+'/'+esc(b.sim)+'"></iframe>');
+  } else if(b.type==='graph'||b.type==='viz'){
+    parts.push('<h2>'+esc(b.title||'')+'</h2>');
+    if(b.caption) parts.push('<p class="mute">'+esc(b.caption)+'</p>');
+    parts.push('<p class="mute">This interactive renders for students on the real page.</p>');
+  } else {
+    parts.push('<h2>'+esc(b.heading)+'</h2>');
+    String(b.body||'').split(/\n{2,}/).forEach((para)=>{ parts.push('<p>'+esc(para)+'</p>'); });
+  }
+  parts.push('<p class="nxt"><button class="btn" id="nx">'+(i+1<blocks.length?'Next card':'Finish')+'</button> <span class="mute">'+(i+1)+' of '+blocks.length+'</span></p>');
+  app.innerHTML='<div class="card">'+parts.join('')+'</div>';
+  document.getElementById('nx').onclick=()=>{ i++; show(); window.scrollTo(0,0); };
+  if(b.type==='question'){
+    const note=document.getElementById('ansnote');
+    app.querySelectorAll('.opt').forEach((el)=>{ el.onclick=()=>{
+      const o=b.options[+el.dataset.k];
+      app.querySelectorAll('.opt').forEach((x)=>{ x.classList.remove('right'); x.disabled=true; });
+      if(o.correct) el.classList.add('right');
+      note.innerHTML=o.correct?'<b>Correct answer.</b>'+(b.explanation?' '+esc(b.explanation):''):'<b>Not the answer.</b>'+(o.misconception?' This is the wrong idea a student would show: '+esc(o.misconception)+'.':'')+(b.explanation?' The answer: '+esc(b.explanation):'');
+    }; });
+  }
+}
+addEventListener('message',(e)=>{ const d=e.data; if(!d||d.ia!=='h'||!Number.isFinite(+d.v)) return; const f=[...document.querySelectorAll('iframe.pvsim')].find((x)=>x.contentWindow===e.source); if(!f) return; const hh=Math.min(820,Math.max(360,+d.v+6)); if(Math.abs(hh-f.offsetHeight)>=8) f.style.height=hh+'px'; });
+fetch('/api/assignments/'+AID+'/preview?key='+encodeURIComponent(KEY)).then((r)=>r.json()).then((d)=>{
+  if(d.error){ app.innerHTML='<div class="card"><h2>'+esc(d.error)+'</h2><p class="mute">Open this from the results page, which carries the teacher key.</p></div>'; return; }
+  document.title='Preview: '+d.title;
+  blocks=d.blocks||[]; i=0;
+  app.innerHTML='<div class="card"><h2>'+esc(d.title)+'</h2>'+(d.summary?'<p>'+esc(d.summary)+'</p>':'')+'<p class="mute">'+blocks.length+' cards, '+blocks.filter((b)=>b.type==='question').length+' questions, in '+(d.lang||'the lesson language')+'. '+(d.topics||[]).length+' topics: '+esc((d.topics||[]).join(', '))+'</p></div>';
+  const start=document.createElement('p'); start.className='nxt'; start.innerHTML='<button class="btn" id="st">Start the preview</button>'; app.append(start);
+  document.getElementById('st').onclick=()=>{ show(); window.scrollTo(0,0); };
+}).catch(()=>{ app.innerHTML='<div class="card"><h2>The preview did not load.</h2><p class="mute">Check the link has its teacher key.</p></div>'; });
+</script></body></html>

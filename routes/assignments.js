@@ -1,7 +1,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from '../lib/db.js';
-import { generateLesson, pickLanguage, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
+import { generateLesson, pickLanguage, generateBank, buildSim, wrapSim, editSim, improveBlock, lessonLanguage, fitsLanguage } from '../lib/generate.js';
+import { fixSummaryLanguage } from '../lib/lang.js';
 import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
 import { canCheck, checkSim } from '../lib/simcheck.js';
@@ -34,6 +35,22 @@ export default async function (req, res, u, p) {
     if (!review(l, String(b.qid), b.action)) return json(res, 404, { error: 'No such question or no alternative answer.' });
     db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
     return json(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/preview$/))) {
+    const a = getA(m[1]); if (!a || !a.lesson) return json(res, 404, { error: 'no such lesson' });
+    if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    const l = JSON.parse(a.lesson);
+    const lang = lessonLanguage(l);
+    const names = Object.fromEntries(l.concepts.map((c) => [c.id, c.name]));
+    const blocks = l.blocks.filter((b) => fitsLanguage(b, lang)).map((b, i) => {
+      const bid = b.bid || b.id || 'b' + i;
+      const base = { bid, type: b.type, concept: names[b.concept] || '' };
+      if (b.type === 'question') return { ...base, stem: b.stem, hint: b.hint, explanation: b.explanation, options: (b.options || []).map((o) => ({ text: o.text, correct: !!o.correct, misconception: o.misconception || '' })) };
+      if (b.type === 'sim') return { ...base, title: b.title, prompt: b.explore_prompt, sim: b.id };
+      if (b.type === 'graph' || b.type === 'viz') return { ...base, title: b.title, caption: b.caption || b.explore_prompt || '' };
+      return { ...base, heading: b.heading || b.title || '', body: b.body || b.text || '' };
+    });
+    return json(res, 200, { id: a.id, title: l.title, summary: fixSummaryLanguage(l.summary || '', lang), lang, level: a.level || '', topics: l.concepts.map((c) => c.name), blocks });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/jobs$/))) {
     if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
