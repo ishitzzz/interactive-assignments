@@ -8,7 +8,7 @@ await A.goto(B+'/a/2b5479db?fresh=1',{waitUntil:'domcontentloaded'});await A.wai
 await A.$eval('#nm',e=>e.value='LivePairA');await A.click('#st');await sleep(3000);
 const rid=await A.evaluate(()=>typeof RID!=='undefined'?RID:new URLSearchParams(location.search).get('r'));
 console.log('rid',rid);
-const ctl=new AbortController(); fetch(B+'/api/room/'+rid+'/stream?name=PairB',{signal:ctl.signal}).then(r=>r.body.cancel()).catch(()=>{}); await sleep(2500);
+const ctl=new AbortController(); fetch(B+'/api/room/'+rid+'/stream?name=LivePairB',{signal:ctl.signal}).then(r=>r.body.cancel()).catch(()=>{}); await sleep(2500);
 const st=()=>A.evaluate(()=>({hid:document.getElementById('qbar').hidden,fin:!!document.getElementById('fin'),btn:document.getElementById('qbc')?document.getElementById('qbc').textContent.trim():''}));
 async function trySim(){for(const f of A.frames()){try{const ok=await f.evaluate(()=>{const r=document.querySelector('input[type=range]');if(!r)return 0;const mn=Number(r.min||0),mx=Number(r.max||100);r.value=String(mn+(mx-mn)*0.27);r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}));return 1;});if(ok)return true;}catch(e){}}return false;}
 for(let i=0;i<80;i++){const s=await st();if(s.fin)break;
