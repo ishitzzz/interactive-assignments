@@ -1,0 +1,11 @@
+const p=require('puppeteer-core'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:390,height:844,deviceScaleFactor:2});
+ pg.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,140)));
+ await pg.goto('http://localhost:3450/_viztest.html',{waitUntil:'networkidle2'}); await sleep(1200);
+ const m=await pg.evaluate(()=>{const s=document.querySelector('#host svg'); const r=s.getBoundingClientRect(); const scale=r.width/320;
+   const texts=[...s.querySelectorAll('text')].map(t=>({t:t.textContent.trim(), fs:+(parseFloat(getComputedStyle(t).fontSize)*scale).toFixed(1), over:Math.round(t.getBoundingClientRect().right-r.right)}));
+   return {w:Math.round(r.width),h:Math.round(r.height),n:texts.length,minPx:Math.min(...texts.map(x=>x.fs)),over:Math.max(...texts.map(x=>x.over)),texts};});
+ console.log(JSON.stringify(m));
+ await pg.screenshot({path:'/tmp/shots/viztest-390.png'});
+ await b.close();})();

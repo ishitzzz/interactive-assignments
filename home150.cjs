@@ -1,0 +1,11 @@
+const p=require('puppeteer-core'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:390,height:844,deviceScaleFactor:2});
+ await pg.goto('https://ia-demo-host.onrender.com/?build=1',{waitUntil:'networkidle2'}); await sleep(2000);
+ const t=await pg.evaluate(()=>{const e=document.querySelector('.ia-build'); return e?{text:e.innerText.replace(/\n/g,' | '), lines:e.children.length, box:JSON.stringify(e.getBoundingClientRect())}:'NO BADGE';});
+ console.log('HOME BADGE:', JSON.stringify(t));
+ await pg.screenshot({path:'/tmp/shots/live150-home-badge-390.png'});
+ const pg2=await b.newPage(); await pg2.setViewport({width:390,height:844});
+ await pg2.goto('https://ia-demo-host.onrender.com/',{waitUntil:'networkidle2'}); await sleep(1500);
+ console.log('HOME WITHOUT PARAM:', await pg2.evaluate(()=>!!document.querySelector('.ia-build')));
+ await b.close();})();
