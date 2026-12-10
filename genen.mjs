@@ -1,0 +1,14 @@
+import { generateLesson, generateBank } from './lib/generate.js';
+import fs from 'fs';
+const topic = process.argv[2] || 'Reflection of light';
+const level = process.argv[3] || 'Class 8';
+const t0 = Date.now();
+const lesson = await generateLesson({ topic, level, board: 'CBSE', language: 'English' });
+const qs = lesson.blocks.filter((b) => b.type === 'question');
+const dev = (s) => /[\u0900-\u097F]/.test(String(s || ''));
+console.log('LANG', JSON.stringify(lesson.language), 'TITLE', lesson.title, 'QS', qs.length, 'devQ', qs.filter((q) => dev(q.stem) || (q.options || []).some((o) => dev(o.text))).length);
+const bank = await generateBank(lesson);
+const bad = bank.filter((q) => dev(q.stem) || (q.options || []).some((o) => dev(o.text)));
+console.log('BANK', bank.length, 'bad', bad.length);
+fs.writeFileSync('/tmp/genen.json', JSON.stringify({ lesson, bank }, null, 1));
+console.log('SECS', Math.round((Date.now() - t0) / 1000));

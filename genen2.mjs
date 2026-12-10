@@ -1,0 +1,10 @@
+import { generateLesson, generateBank } from './lib/generate.js';
+import fs from 'fs';
+const lesson = await generateLesson({ topic: 'Reflection of light', level: 'Class 8', board: 'CBSE', language: 'English' });
+fs.writeFileSync('/tmp/genlesson.json', JSON.stringify(lesson));
+const dev = (s) => /[\u0900-\u097F]/.test(String(s || ''));
+const qs = lesson.blocks.filter((b) => b.type === 'question');
+console.log('LANG', JSON.stringify(lesson.language), '| TITLE', lesson.title, '| QS', qs.length, '| devanagari in questions', qs.filter((q) => dev(q.stem) || (q.options || []).some((o) => dev(o.text))).length);
+const bank = await generateBank(lesson);
+fs.writeFileSync('/tmp/genbank.json', JSON.stringify(bank));
+console.log('BANK', bank.length, '| devanagari in bank', bank.filter((q) => dev(q.stem) || (q.options || []).some((o) => dev(o.text))).length);
