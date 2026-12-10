@@ -1,32 +1,6 @@
 {
- "binary-search": {
-  "en": "binary search",
-  "subject": [
-   "midpoint",
-   "comparison",
-   "sorted",
-   "array",
-   "algorithm"
-  ],
-  "quantitative": false,
-  "schematic": false,
-  "source": "hand"
- },
- "heat-temperature": {
-  "en": "heat versus temperature",
-  "subject": [
-   "thermal",
-   "energy",
-   "particles",
-   "temperature",
-   "motion"
-  ],
-  "quantitative": true,
-  "schematic": false,
-  "source": "hand"
- },
- "water-cycle": {
-  "en": "water cycle",
+ "water": {
+  "en": "water cycle evaporation condensation",
   "subject": [
    "evaporation",
    "condensation",
@@ -39,308 +13,415 @@
   "schematic": false,
   "source": "hand"
  },
- "photosynthesis": {
-  "en": "photosynthesis",
+ "digest": {
+  "en": "small intestine digestion absorption",
   "subject": [
-   "leaf",
-   "chlorophyll",
-   "sunlight",
-   "plant",
-   "glucose",
-   "stomata"
-  ],
-  "quantitative": false,
-  "schematic": false,
-  "source": "hand"
- },
- "digestive-system": {
-  "en": "human digestive system",
-  "subject": [
-   "stomach",
    "intestine",
+   "villus",
+   "absorption",
+   "enzyme",
    "digestion",
-   "oesophagus",
-   "liver",
-   "enzyme"
+   "stomach"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "stack-frame": {
-  "en": "stack frame",
+ "photo": {
+  "en": "chlorophyll leaf light photosynthesis",
   "subject": [
-   "call",
-   "frame",
-   "function",
-   "memory",
-   "stack",
-   "activation"
+   "chlorophyll",
+   "leaf",
+   "sunlight",
+   "chloroplast",
+   "plant",
+   "glucose"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "quantum-tunnelling": {
-  "en": "quantum tunnelling",
+ "mitosis": {
+  "en": "mitosis metaphase chromosomes spindle",
   "subject": [
-   "barrier",
-   "particle",
-   "wave",
-   "tunnel",
-   "potential"
+   "chromosome",
+   "metaphase",
+   "spindle",
+   "cell",
+   "mitosis"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "backpropagation": {
-  "en": "backpropagation",
+ "lever": {
+  "en": "lever moment of force fulcrum",
   "subject": [
-   "gradient",
-   "neural",
-   "network",
-   "weights",
-   "loss",
-   "descent"
+   "lever",
+   "fulcrum",
+   "moment",
+   "force",
+   "load"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "refract": {
+  "en": "refraction light water surface",
+  "subject": [
+   "refraction",
+   "light",
+   "ray",
+   "bending",
+   "water"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
  "osmosis": {
-  "en": "osmosis",
+  "en": "osmosis membrane solute concentration",
   "subject": [
+   "osmosis",
    "membrane",
-   "solvent",
+   "solute",
    "concentration",
-   "cell",
-   "water",
-   "solute"
+   "cell"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "plate-tectonics": {
-  "en": "plate tectonics",
+ "tectonic": {
+  "en": "subduction convergent boundary plate",
   "subject": [
-   "plate",
-   "crust",
-   "earthquake",
    "subduction",
-   "rift",
-   "mantle"
+   "plate",
+   "trench",
+   "crust",
+   "tectonic"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "derivative": {
-  "en": "derivative",
+ "induction": {
+  "en": "induced current moving magnet coil",
   "subject": [
-   "slope",
-   "tangent",
-   "rate",
-   "change",
-   "curve"
-  ],
-  "quantitative": true,
-  "schematic": false,
-  "source": "hand"
- },
- "atom": {
-  "en": "atom",
-  "subject": [
-   "nucleus",
-   "electron",
-   "proton",
-   "neutron",
-   "orbital"
+   "magnet",
+   "coil",
+   "current",
+   "induction",
+   "wire"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "work": {
-  "en": "work",
+ "titration": {
+  "en": "titration end point burette",
   "subject": [
-   "force",
-   "displacement",
-   "energy",
-   "joule",
-   "newton"
-  ],
-  "quantitative": true,
-  "schematic": false,
-  "source": "hand"
- },
- "evolution": {
-  "en": "evolution",
-  "subject": [
-   "species",
-   "natural",
-   "selection",
-   "fossil",
-   "population",
-   "variation"
+   "titration",
+   "burette",
+   "indicator",
+   "endpoint",
+   "flask"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "opportunity-cost": {
-  "en": "opportunity cost",
+ "doppler": {
+  "en": "doppler effect moving siren pitch",
   "subject": [
-   "choice",
-   "alternative",
-   "trade",
-   "benefit",
-   "scarcity"
+   "doppler",
+   "siren",
+   "frequency",
+   "pitch",
+   "shift"
   ],
-  "quantitative": true,
+  "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "natural-selection": {
-  "en": "natural selection",
+ "natselect": {
+  "en": "natural selection variation differential survival",
   "subject": [
    "variation",
    "trait",
-   "fitness",
-   "population",
-   "species",
-   "adaptation"
+   "selection",
+   "survival",
+   "population"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
  "recursion": {
-  "en": "recursion",
+  "en": "recursion base case function call",
   "subject": [
-   "function",
-   "call",
-   "itself",
+   "recursion",
    "base",
-   "case"
+   "case",
+   "function",
+   "call"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "digestion": {
-  "en": "digestion",
+ "stackframe": {
+  "en": "stack frame function call activation record",
   "subject": [
-   "stomach",
-   "intestine",
-   "enzyme",
-   "food",
-   "absorption"
+   "frame",
+   "stack",
+   "call",
+   "function",
+   "activation"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
- "refraction": {
-  "en": "refraction",
+ "oppcost": {
+  "en": "opportunity cost choice alternative",
   "subject": [
-   "light",
-   "ray",
-   "bending",
-   "water",
-   "glass"
-  ],
-  "quantitative": false,
-  "schematic": false,
-  "source": "hand"
- },
- "doppler-effect": {
-  "en": "doppler effect",
-  "subject": [
-   "frequency",
-   "siren",
-   "shift",
-   "sound",
-   "moving"
+   "opportunity",
+   "cost",
+   "choice",
+   "alternative",
+   "trade"
   ],
   "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
  "entropy": {
-  "en": "entropy",
+  "en": "entropy arrangements microstates",
   "subject": [
+   "entropy",
+   "arrangement",
+   "microstate",
    "disorder",
-   "heat",
-   "gas",
-   "molecules",
-   "thermodynamic"
+   "gas"
   ],
-  "quantitative": true,
+  "quantitative": false,
   "schematic": false,
   "source": "hand"
  },
  "integral": {
-  "en": "integral",
+  "en": "area under a curve definite integral",
   "subject": [
    "area",
    "curve",
-   "sum",
-   "rate",
-   "under"
+   "integral",
+   "under",
+   "sum"
   ],
   "quantitative": true,
   "schematic": false,
   "source": "hand"
  },
- "field-lines": {
-  "en": "electric field lines",
+ "derivative": {
+  "en": "derivative tangent slope curve",
   "subject": [
-   "charge",
+   "derivative",
+   "tangent",
+   "slope",
+   "curve",
+   "rate"
+  ],
+  "quantitative": true,
+  "schematic": false,
+  "source": "hand"
+ },
+ "bsearch": {
+  "en": "binary search halving sorted array",
+  "subject": [
+   "binary",
+   "search",
+   "midpoint",
+   "array",
+   "sorted"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "tunnel": {
+  "en": "quantum tunnelling barrier particle",
+  "subject": [
+   "tunnelling",
+   "barrier",
+   "particle",
+   "wave",
+   "potential"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "backprop": {
+  "en": "backpropagation gradient neural network",
+  "subject": [
+   "gradient",
+   "backpropagation",
+   "neural",
+   "network",
+   "weights"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "efield": {
+  "en": "electric field lines point charge",
+  "subject": [
    "field",
    "lines",
-   "force",
-   "flux"
-  ],
-  "quantitative": false,
-  "schematic": true,
-  "source": "hand"
- },
- "electromagnetic-induction": {
-  "en": "electromagnetic induction",
-  "subject": [
-   "coil",
-   "magnet",
-   "current",
+   "charge",
    "flux",
-   "wire"
+   "vector"
   ],
   "quantitative": false,
-  "schematic": true,
+  "schematic": false,
   "source": "hand"
  },
- "electric-current": {
-  "en": "electric current",
+ "jal": {
+  "en": "water cycle evaporation condensation",
+  "subject": [
+   "evaporation",
+   "condensation",
+   "precipitation",
+   "cloud",
+   "rain"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand",
+  "lang": "hi",
+  "lesson": "वाष्पीकरण और संघनन",
+  "searchKey": "जल चक्र"
+ },
+ "prakash": {
+  "en": "photosynthesis chlorophyll leaf sunlight",
+  "subject": [
+   "chlorophyll",
+   "leaf",
+   "sunlight",
+   "chloroplast",
+   "plant"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand",
+  "lang": "hi",
+  "lesson": "क्लोरोफिल और प्रकाश",
+  "searchKey": "प्रकाश संश्लेषण"
+ },
+ "pachan": {
+  "en": "human digestive system small intestine",
+  "subject": [
+   "intestine",
+   "stomach",
+   "digestion",
+   "enzyme",
+   "absorption"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand",
+  "lang": "hi",
+  "lesson": "छोटी आंत में पाचन",
+  "searchKey": "मानव पाचन तंत्र"
+ },
+ "current": {
+  "en": "series circuit current bulb",
   "subject": [
    "circuit",
+   "current",
+   "bulb",
    "wire",
-   "electron",
-   "voltage",
    "battery"
   ],
   "quantitative": false,
-  "schematic": true,
+  "schematic": false,
   "source": "hand"
  },
- "centripetal-force": {
-  "en": "centripetal force",
+ "weightless": {
+  "en": "free fall orbit astronaut",
   "subject": [
+   "orbit",
+   "free",
+   "fall",
+   "weightless",
+   "gravity"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "evolution": {
+  "en": "common ancestry human evolution",
+  "subject": [
+   "ancestry",
+   "evolution",
+   "species",
+   "primate",
+   "fossil"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "atom": {
+  "en": "electron probability cloud orbital atom",
+  "subject": [
+   "electron",
+   "orbital",
+   "cloud",
+   "nucleus",
+   "atom"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "work": {
+  "en": "work done by a force displacement",
+  "subject": [
+   "work",
+   "force",
+   "displacement",
+   "joule",
+   "energy"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "centripetal": {
+  "en": "centripetal force circular motion",
+  "subject": [
+   "centripetal",
    "circular",
    "motion",
    "force",
-   "string",
-   "rotation"
+   "string"
+  ],
+  "quantitative": false,
+  "schematic": false,
+  "source": "hand"
+ },
+ "heattemp": {
+  "en": "heat versus temperature particles",
+  "subject": [
+   "heat",
+   "temperature",
+   "thermal",
+   "particles",
+   "energy"
   ],
   "quantitative": false,
   "schematic": false,
