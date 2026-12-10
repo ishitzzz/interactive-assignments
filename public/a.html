@@ -33,7 +33,7 @@ const str=(k,d)=>{const v=S&&S.strings&&S.strings[k];return String(v||d)};
 const BUILD='__BUILD__';
 document.documentElement.dataset.build=BUILD;
 console.log('[ia] build',BUILD);
-setTimeout(()=>{if(!/[?&]build=1/.test(location.search))return;const n=document.getElementById('nav');if(n&&!n.querySelector('.ia-build')){const sp=document.createElement('span');sp.className='ia-build';sp.style.cssText='margin-left:auto;font-size:11px;color:#8a8f99;font-family:system-ui';sp.textContent='build '+BUILD;n.appendChild(sp);}},400);
+setTimeout(()=>{if(!/[?&]build=1/.test(location.search))return;const m=document.querySelector('meta[name="ia-build"]');const sha=m?(m.dataset.sha||''):'';if(document.querySelector('.ia-build'))return;const sp=document.createElement('div');sp.className='ia-build';sp.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#111;color:#fff;font:12px/1.4 system-ui;padding:4px 8px;border-radius:6px;opacity:.92;pointer-events:none';sp.textContent='build '+BUILD+(sha?' '+sha:'');document.body.appendChild(sp);},400);
 const md=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
 const qs=new URLSearchParams(location.search);
 const WATCH=qs.get('watch'), KEYQ=qs.get('key')||'';
