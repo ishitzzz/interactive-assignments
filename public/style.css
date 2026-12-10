@@ -107,7 +107,14 @@ body.watch .nxt{display:none}
 .vz-note{color:var(--ink2);font-size:14px;margin:6px 0;min-height:0}
 .vz-sub{color:var(--mute);font-size:13px}
 .vz-info{font-size:14px;margin:8px 0;display:grid;gap:2px}
-.vz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.vz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.vz-val{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);min-width:1.6em;display:inline-block;text-align:right}
+.vz-bar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vz-bar-grid>button:last-child:nth-child(odd){grid-column:1 / -1}
+.vz-bar-grid>button{width:100%;justify-content:center}
+.vz-bar-sliders{display:flex;flex-wrap:nowrap;gap:16px;margin-top:16px}
+.vz-bar-sliders>.vz-inl{flex:1;min-width:0}
+.vz-bar-sliders input[type=range]{flex:1;min-width:0;margin:0}
 .vz-b{padding:8px 14px;font-size:14px}
 .vz-num{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
 .vz-inl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
