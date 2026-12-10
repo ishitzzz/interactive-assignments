@@ -5,6 +5,7 @@
 // grade itself, because "wrong subject" is a judgement about what the picture shows.
 import fs from 'node:fs';
 import { findPicture, conceptRecord, pathOf, pictureFor, LAST_RANKED } from '../lib/pictures.js';
+import { rowProblems } from './picture-rows.mjs';
 
 const table = JSON.parse(fs.readFileSync(new URL('../data/concepts.json', import.meta.url), 'utf8'));
 const only = process.argv[2] ? process.argv[2].split(',') : null;
@@ -13,12 +14,26 @@ let streak = 0;
 for (const [id, c] of Object.entries(table)) {
   if (only && !only.includes(id)) continue;
   const t0 = Date.now();
+  // The candidate list is shared module state. Clear it before every row so one concept can
+  // never report another concept's candidates, and note whether this row is a stored-picture
+  // hit (which legitimately checks nothing).
+  const hadStored = !!pictureFor(c.en, 'English');
+  LAST_RANKED.length = 0;
   const r = await findPicture(c.en, 'English', '', '', c.en, { conceptId: id, concept: c.en, subject: c.subject, quantitative: c.quantitative });
   const st = pathOf(c.en, 'English');
   const ranked = LAST_RANKED.slice();
-  rows.push({ id, en: c.en, ranked, path: st ? st.path : '', reason: st ? st.reason : '', flagsFrom: c.source || 'hand', quantitative: !!c.quantitative, schematic: !!c.schematic,
+  const row = { id, en: c.en, ranked, path: st ? st.path : '', reason: st ? st.reason : '', flagsFrom: c.source || 'hand', quantitative: !!c.quantitative, schematic: !!c.schematic,
     pick: r ? r.title : null, pickPos: r ? (ranked.findIndex((x) => x.title === r.title) + 1) : null, describes: r ? r.visionReason : '', licence: r ? r.licence : '', model: r ? r.visionModel : '',
-    ms: r ? r.ms : { total: Date.now() - t0 } });
+    pickSource: r ? (hadStored ? 'cache' : 'ranked') : null, ms: r ? r.ms : { total: Date.now() - t0 } };
+  // A row that cannot prove its candidates are its own is not evidence. Stop the run instead of
+  // writing it, so a contaminated row can never reach the artifact or a later comparison.
+  const bad = rowProblems(row, c.en);
+  if (bad.length) {
+    console.error('ROW STATE FAIL on ' + id + ': ' + bad.join('; '));
+    console.error('Nothing written. This is a harness fault, not a pipeline result: fix the runner before running again.');
+    process.exit(2);
+  }
+  rows.push(row);
   console.log(JSON.stringify(rows[rows.length - 1]));
   // Circuit break: a provider that answers the first rows with the same error is a
   // provider problem, not 32 pipeline results. Stop and say so.
@@ -28,6 +43,11 @@ for (const [id, c] of Object.entries(table)) {
     console.log('ABORT provider quota on row ' + id + ': ' + (st.reason || '').slice(0, 140));
     break;
   }
+}
+// Belt and braces: every row is checked again before anything is written.
+for (const r of rows) {
+  const bad = rowProblems({ shipped: r.pick, shippedPos: r.pickPos, pickSource: r.pickSource, checked: r.ranked }, r.en);
+  if (bad.length) { console.error('ROW STATE FAIL at write time on ' + r.id + ': ' + bad.join('; ') + ' - nothing written'); process.exit(2); }
 }
 fs.writeFileSync('/tmp/pictures-acceptance.json', JSON.stringify(rows, null, 1));
 // Commit the artifact, not just the numbers: the image bytes, the rank order, the verdict.

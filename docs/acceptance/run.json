@@ -1582,78 +1582,6 @@
    ]
   },
   {
-   "id": "jal",
-   "concept": "water cycle evaporation condensation",
-   "shipped": "The Water Cycle.png",
-   "shippedPos": 0,
-   "verdict": "image",
-   "visionModel": "cloudflare:@cf/meta/llama-3.2-11b-vision-instruct",
-   "exhausted": false,
-   "reason": "",
-   "checked": [
-    {
-     "title": "Electrical potential and field lines between two wires.png",
-     "score": 27,
-     "licence": "CC BY-SA 4.0",
-     "via": "commons"
-    },
-    {
-     "title": "Bar magnet on compass board with field lines.png",
-     "score": 21,
-     "licence": "CC BY-SA 4.0",
-     "via": "commons"
-    },
-    {
-     "title": "Bivio electric charge station 20220812.jpg",
-     "score": 20,
-     "licence": "CC BY-SA 4.0",
-     "via": "commons"
-    },
-    {
-     "title": "Visual separation (lines) (Vector 2022, interface illustration).jpg",
-     "score": 19,
-     "licence": "CC BY-SA 4.0",
-     "via": "commons"
-    },
-    {
-     "title": "Non-symmetrical charge field.jpg",
-     "score": 18,
-     "licence": "CC BY-SA 3.0",
-     "via": "commons"
-    },
-    {
-     "title": "Football field diagram.webp",
-     "score": 15,
-     "licence": "CC0",
-     "via": "commons"
-    },
-    {
-     "title": "Samuel Howitt - The Tiger at Bay, an illustration for Captain Thomas Williamson's \"Oriental Field Sports\" - B2006.14.26 - Yale Center for British Art.jpg",
-     "score": 15,
-     "licence": "CC0",
-     "via": "commons"
-    },
-    {
-     "title": "Delta Air Lines (Dublin) in 2025.01.jpg",
-     "score": 14,
-     "licence": "CC0",
-     "via": "commons"
-    },
-    {
-     "title": "Delta Air Lines (Dublin) in 2025.02.jpg",
-     "score": 14,
-     "licence": "CC0",
-     "via": "commons"
-    },
-    {
-     "title": "Chargé (Indre-et-Loire) Mairie.JPG",
-     "score": 14,
-     "licence": "CC0",
-     "via": "commons"
-    }
-   ]
-  },
-  {
    "id": "prakash",
    "concept": "photosynthesis chlorophyll leaf sunlight",
    "shipped": null,
@@ -2300,6 +2228,12 @@
      "via": "commons"
     }
    ]
+  }
+ ],
+ "dropped": [
+  {
+   "id": "jal",
+   "why": "runner leaked per-row state: the row carried another concept's checked candidates and a picture that was not among its own, so it is not evidence. Removed from the artifact; the runner now clears its state per row and refuses to write a row that fails that check."
   }
  ]
 }
