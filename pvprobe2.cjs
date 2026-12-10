@@ -1,0 +1,10 @@
+const p=require('puppeteer-core'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:390,height:844,deviceScaleFactor:2});
+ pg.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,200)));
+ pg.on('console',m=>console.log('CONSOLE',m.type(),m.text().slice(0,160)));
+ pg.on('response',r=>{ if(r.url().includes('/api/')) console.log('RESP',r.status(),r.url().slice(0,90)); });
+ await pg.goto('http://localhost:3450/pv/demo0001?key=gZ15jH8TjfPjIW8hb2xIMPzm',{waitUntil:'networkidle2'}); await sleep(2000);
+ console.log('body', (await pg.evaluate(()=>document.body.innerText)).slice(0,200));
+ await pg.screenshot({path:'/tmp/shots/pv150-debug-390.png'});
+ await b.close();})();
