@@ -184,7 +184,8 @@ section.card{scroll-margin-top:84px}
 .swipe{display:none}@media(max-width:640px){.swipe{display:block}}
 .stk{min-width:150px;min-height:100px}
 .stk textarea{font-size:14px;max-height:160px;overflow-y:auto;min-height:64px}
-.stk .sh button{width:24px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
+.stk .sh{position:relative;padding-right:44px}
+.stk .sh button{position:absolute;right:-2px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:17px;line-height:1}
 .stk .sh button:hover{background:rgba(0,0,0,.08)}
 
 .bpal{display:flex;align-items:center;gap:10px;padding:8px 4px 0}.pc{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd3e2;cursor:pointer;display:inline-block}.pc.on{box-shadow:0 0 0 3px var(--acc)}.bpal button{min-height:36px;padding:4px 12px}.bpal button.on{background:var(--accbg);border-color:var(--acc)}
@@ -209,7 +210,7 @@ label{font-size:16px;font-weight:700;color:var(--ink)}
 #qbar[hidden]{display:none}
 .qb-in{max-width:1120px;margin:0 auto;height:100%;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .qb-c{display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;color:var(--ink)}
-#qbd{display:flex;gap:6px}#qbd i{width:10px;height:10px;border-radius:50%;border:2px solid #888;display:block}#qbd i.on{background:var(--ok);border-color:var(--ok)}
+#qbd{display:flex;gap:6px}#qbd i{width:10px;height:10px;border-radius:50%;border:2px solid #888;display:block}#qbd i.on{background:var(--ok);border-color:var(--ok)}#qbd i.sk{border-color:#c3c8d4;border-style:dashed}
 #qbar .chk{min-width:96px;height:40px;font-size:16px}
 #qbar .chk:disabled{background:#dcdee0;border-color:#dcdee0;color:#626569;opacity:1;cursor:default}
 #qbar .chk.next{background:var(--ok);border-color:var(--ok)}#qbar .chk.next:hover{background:#008c0b}
@@ -292,7 +293,6 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
 @media(max-width:700px){.nav a,.nav .btn,.btn.sm,.backl{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}.nav .btn{justify-content:center}}
 
 .btools button{min-height:44px}
-.stk .sh button{position:relative}.stk .sh button:after{content:"";position:absolute;inset:-10px}
 .stk{max-width:calc(100% - 8px)}.stk textarea{max-height:none;min-height:80px}
 
 h1,h2,h3,h4,.hero h1{font-family:Lato,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}

@@ -204,11 +204,14 @@ function updateBar(){
   if(window.peopleUpdate) window.peopleUpdate();
   const bar=$('qbar'); if(!bar||!S) return;
   const cur=S.blocks[S.idx]; const n=cur&&els.get(cur.bid);
-  const qs=S.blocks.filter(x=>x.type==='question'&&!x.extra); const done=qs.filter(x=>S.answers[x.bid]?.correct).length;
+  const qs=S.blocks.filter(x=>x.type==='question'&&!x.extra);
   const isQ=cur&&cur.type==='question'&&n&&n.submit; bar.hidden=!isQ; document.body.classList.toggle('qbar',!!isQ); if(!isQ) return;
   const A=S.answers[cur.bid]||{tries:[],correct:false}; const c=$('qbc');
-  $('qbn').textContent=cur.extra?'Bonus question':(qs.length?`Question ${qs.findIndex(x=>x.bid===cur.bid)+1} of ${qs.length}`:'');
-  $('qbd').innerHTML=qs.map(x=>`<i class="${S.answers[x.bid]?.correct?'on':''}"></i>`).join('');
+  const qbase=(S.qbase&&S.qbase.length?S.qbase:qs.map(x=>x.bid)), qskip=new Set(S.qskip||[]);
+  const qat=qbase.indexOf(cur.bid), qtries=qbase.filter(b=>S.answers[b]&&S.answers[b].tries&&S.answers[b].tries.length).length;
+  const qpos=qat>=0?qat+1:Math.min(qbase.length,qtries+1);
+  $('qbn').textContent=cur.extra?'Bonus question':(qbase.length?`Question ${qpos} of ${qbase.length}`:'');
+  $('qbd').innerHTML=qbase.map(b=>qskip.has(b)?'<i class="sk" title="You already know this one, so it was skipped"></i>':`<i class="${S.answers[b]?.correct?'on':''}"></i>`).join('');
   { const sk=$('qbs'); sk.hidden=!!A.correct; sk.onclick=()=>act({type:'next',skip:true}); }
   { const w=$('qbw'); const wrongN=(A.feedback||[]).filter(f=>!f.correct).length; const lastWrong=wrongN&&!A.correct; const picking=[...els.values()].some(x=>x.sel!=null&&x.submit); if(lastWrong&&!picking){ const msg=wrongN>=2?'Not quite. Read why under the question, then try another option.':'Not quite. '+(cur.hint||'Look at the explanation above and try another option.'); if(w.dataset.m!==msg){ w.dataset.m=msg; w.innerHTML=''; const sp=document.createElement('span'); sp.textContent=msg; const bt=document.createElement('button'); bt.type='button'; bt.className='pick'; bt.textContent='Pick another answer'; bt.onclick=()=>{ if(!n||!n.opts) return; const k=n.opts.findIndex(x=>!x.disabled); if(k<0) return; n.sel=k; n.opts.forEach((y,j)=>y.classList.toggle('sel',j===k)); n.opts[k].scrollIntoView({block:'center',behavior:'smooth'}); updateBar(); }; w.append(sp,bt); } w.hidden=false; } else { w.hidden=true; w.dataset.m=''; } }
   if(A.correct){ c.textContent='Next'; c.className='chk next'; c.disabled=false; c.onclick=()=>{ const nb=n.el.querySelector('.nxt button'); if(nb&&!nb.disabled) nb.click(); else act({type:'next'}); }; }
