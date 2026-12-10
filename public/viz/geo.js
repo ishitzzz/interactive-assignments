@@ -1,13 +1,15 @@
 import { h, fmt, COL } from './core.js';
 const NS = 'http://www.w3.org/2000/svg';
 export function mount(el, d, ctx) {
+  const tr = (k, dflt) => String((ctx && ctx.strings && ctx.strings()[k]) || dflt);
+
   const shape = d.shape === 'circle' ? 'circle' : 'polygon';
   let pts = (d.points && d.points.length >= 2 ? d.points : [{ name: 'A', x: 1, y: 1 }, { name: 'B', x: 7, y: 1 }, { name: 'C', x: 4, y: 6 }]).slice(0, 6).map((p, i) => ({ name: String(p.name || String.fromCharCode(65 + i)).slice(0, 2), x: Number(p.x), y: Number(p.y) }));
   const view = d.view || [-1, 10, -1, 8]; const [x0, x1, y0, y1] = view;
   const show = new Set(d.show || ['sides', 'angles', 'area']);
   const W = 600, H = Math.round(600 * (y1 - y0) / (x1 - x0));
   const X = (x) => (x - x0) / (x1 - x0) * W, Y = (y) => H - (y - y0) / (y1 - y0) * H;
-  const svg = h('svg', { viewBox: `0 0 ${W} ${H}`, class: 'vz-svg', style: 'touch-action:none' }); const info = h('div', { class: 'vz-info' }); const note = h('div', { class: 'vz-note' }, d.prompt || 'Drag the points.');
+  const svg = h('svg', { viewBox: `0 0 ${W} ${H}`, class: 'vz-svg', style: 'touch-action:none' }); const info = h('div', { class: 'vz-info' }); const note = h('div', { class: 'vz-note' }, d.prompt || tr('viz_geo_note', 'Drag the points.'));
   const ang = (a, b, c) => { const v1 = [a.x - b.x, a.y - b.y], v2 = [c.x - b.x, c.y - b.y]; const cs = (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2) || 1); return Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI; };
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   let drag = -1;
@@ -43,6 +45,6 @@ export function mount(el, d, ctx) {
   const up = () => { if (drag >= 0) { drag = -1; ctx.changed(); } };
   svg.addEventListener('mousedown', down); svg.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
   svg.addEventListener('touchstart', down, { passive: false }); svg.addEventListener('touchmove', move, { passive: false }); svg.addEventListener('touchend', up);
-  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || 'Geometry'), svg, info, note)); draw();
+  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || tr('viz_geo_title', 'Geometry')), svg, info, note)); draw();
   return { get: () => pts.map((p) => [p.x, p.y]), set: (s) => { if (Array.isArray(s) && s.length === pts.length && drag < 0) { s.forEach(([x, y], i) => { pts[i].x = x; pts[i].y = y; }); draw(); } }, summary: () => ({}) };
 }

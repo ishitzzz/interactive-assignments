@@ -6,7 +6,7 @@ export function framesFor(alg, input) {
   let cmp = 0, swp = 0;
   const sortedFrom = (i) => { const m = {}; for (let k = i; k < n; k++) m[k] = 'sorted'; return m; };
   if (alg === 'bubble') {
-    push({}, 'Start. Compare neighbours and swap them if the left one is bigger.');
+    push({}, tr('viz_algo_bubble_note', 'Start. Compare neighbours and swap them if the left one is bigger.'));
     for (let i = 0; i < n - 1; i++) {
       let swapped = false;
       for (let j = 0; j < n - 1 - i; j++) {
@@ -16,7 +16,7 @@ export function framesFor(alg, input) {
       push(sortedFrom(n - i - 1), `Pass ${i + 1} done. The largest value of the unsorted part is now in its final place.`, { cmp, swp });
       if (!swapped) break;
     }
-    push(sortedFrom(0), 'No more swaps needed. Sorted.', { cmp, swp });
+    push(sortedFrom(0), tr('viz_algo_sorted_swaps', 'No more swaps needed. Sorted.'), { cmp, swp });
   } else if (alg === 'insertion') {
     push({ 0: 'sorted' }, 'The first item is a sorted part of size 1. Insert each next item into the sorted part.');
     for (let i = 1; i < n; i++) {
@@ -29,7 +29,7 @@ export function framesFor(alg, input) {
       push(Object.fromEntries([...Array(i + 1).keys()].map((k) => [k, 'sorted'])), `${key} is in place. The sorted part has ${i + 1} items.`, { cmp, swp });
     }
   } else if (alg === 'selection') {
-    push({}, 'Find the smallest item in the unsorted part and put it first.');
+    push({}, tr('viz_algo_selection_note', 'Find the smallest item in the unsorted part and put it first.'));
     for (let i = 0; i < n - 1; i++) {
       let m = i;
       for (let j = i + 1; j < n; j++) {
@@ -39,7 +39,7 @@ export function framesFor(alg, input) {
       if (m !== i) { [a[i], a[m]] = [a[m], a[i]]; swp++; push({ [i]: 'swap', [m]: 'swap', ...Object.fromEntries([...Array(i).keys()].map((k) => [k, 'sorted'])) }, `Swap the minimum ${a[i]} into position ${i + 1}.`, { cmp, swp }); }
       push(Object.fromEntries([...Array(i + 1).keys()].map((k) => [k, 'sorted'])), `Position ${i + 1} is final.`, { cmp, swp });
     }
-    push(sortedFrom(0), 'Sorted.', { cmp, swp });
+    push(sortedFrom(0), tr('viz_sorted', 'Sorted.'), { cmp, swp });
   } else if (alg === 'merge') {
     push({}, 'Split the list into halves until every piece has one item, then merge the pieces back in order.');
     const rec = (lo, hi) => {
@@ -53,7 +53,7 @@ export function framesFor(alg, input) {
       while (j < R.length) { a[k++] = R[j++]; swp++; push({ ...range, [k - 1]: 'swap' }, `Copy the rest: ${a[k - 1]}.`, { cmp, swp }); }
       const done = {}; for (let x = lo; x <= hi; x++) done[x] = 'sorted'; push(done, `Pieces merged into [${a.slice(lo, hi + 1).join(', ')}].`, { cmp, swp });
     };
-    rec(0, n - 1); push(sortedFrom(0), 'Sorted.', { cmp, swp });
+    rec(0, n - 1); push(sortedFrom(0), tr('viz_sorted', 'Sorted.'), { cmp, swp });
   } else if (alg === 'quick') {
     push({}, 'Pick a pivot (the last item), put smaller items on its left and bigger on its right, then repeat on each side.');
     const fin = new Set();
@@ -69,7 +69,7 @@ export function framesFor(alg, input) {
       [a[i], a[hi]] = [a[hi], a[i]]; swp++; fin.add(i); push(mk({}), `Put the pivot ${p} in its final place, position ${i + 1}.`, { cmp, swp });
       rec(lo, i - 1); rec(i + 1, hi);
     };
-    rec(0, n - 1); push(sortedFrom(0), 'Sorted.', { cmp, swp });
+    rec(0, n - 1); push(sortedFrom(0), tr('viz_sorted', 'Sorted.'), { cmp, swp });
   } else if (alg === 'binary_search' || alg === 'linear_search') {
     return null;
   }
@@ -96,10 +96,14 @@ export function searchFrames(alg, input, target) {
   push(Object.fromEntries(a.map((_, k) => [k, 'dim'])), `${target} is not in the list. It took ${cmp} comparisons.`); return F;
 }
 
-const NAMES = { bubble: 'Bubble sort', insertion: 'Insertion sort', selection: 'Selection sort', merge: 'Merge sort', quick: 'Quick sort', binary_search: 'Binary search', linear_search: 'Linear search' };
-
+let STR = null;
+const tr = (k, dflt) => String((STR && STR[k]) || dflt);
+const NAMES = () => ({ bubble: tr('viz_algo_bubble', 'Bubble sort'), insertion: tr('viz_algo_insertion', 'Insertion sort'), selection: tr('viz_algo_selection', 'Selection sort'), merge: tr('viz_algo_merge', 'Merge sort'), quick: tr('viz_algo_quick', 'Quick sort'), binary_search: tr('viz_algo_binary', 'Binary search'), linear_search: tr('viz_algo_linear', 'Linear search') });
 export function mount(el, d, ctx) {
-  const alg = d.algorithm in NAMES ? d.algorithm : 'bubble';
+  STR = (ctx && ctx.strings && ctx.strings()) || null;
+
+  const NAMESM = NAMES();
+  const alg = d.algorithm in NAMESM ? d.algorithm : 'bubble';
   const isSearch = alg.endsWith('_search');
   let arr = (d.array || [5, 2, 9, 1, 7, 3]).map(Number).slice(0, 14);
   if (alg === 'binary_search') arr.sort((x, y) => x - y);
@@ -119,16 +123,16 @@ export function mount(el, d, ctx) {
     prog.max = frames.length - 1; prog.value = i;
   };
   const stop = () => { clearInterval(timer); timer = null; playB.textContent = 'Play'; };
-  const play = () => { if (i >= frames.length - 1) i = 0; playB.textContent = 'Pause'; timer = setInterval(() => { if (i >= frames.length - 1) { stop(); return; } i++; draw(); }, 1100 - speed * 95); draw(); };
+  const play = () => { if (i >= frames.length - 1) i = 0; playB.textContent = tr('viz_pause', 'Pause'); timer = setInterval(() => { if (i >= frames.length - 1) { stop(); return; } i++; draw(); }, 1100 - speed * 95); draw(); };
   const go = (n) => { stop(); i = Math.max(0, Math.min(frames.length - 1, n)); draw(); ctx.changed(); };
   prog.oninput = () => go(Number(prog.value));
-  const sp = h('input', { type: 'range', min: 1, max: 10, value: speed, 'aria-label': 'Speed', oninput: () => { speed = Number(sp.value); if (timer) { stop(); play(); } } });
-  const tIn = h('input', { type: 'number', value: target, class: 'vz-num', 'aria-label': 'Value to find', onchange: () => { target = Number(tIn.value); i = 0; stop(); build(); draw(); ctx.changed(); } });
-  const newB = btn('New list', () => { stop(); const len = arr.length; arr = Array.from({ length: len }, () => 1 + Math.floor(Math.random() * 40)); if (alg === 'binary_search') arr.sort((x, y) => x - y); if (isSearch) target = arr[Math.floor(Math.random() * arr.length)]; tIn.value = target; i = 0; build(); draw(); ctx.changed(); });
+  const sp = h('input', { type: 'range', min: 1, max: 10, value: speed, 'aria-label': tr('viz_speed', 'Speed'), oninput: () => { speed = Number(sp.value); if (timer) { stop(); play(); } } });
+  const tIn = h('input', { type: 'number', value: target, class: 'vz-num', 'aria-label': tr('viz_value_to_find', 'Value to find'), onchange: () => { target = Number(tIn.value); i = 0; stop(); build(); draw(); ctx.changed(); } });
+  const newB = btn(tr('viz_new_list', 'New list'), () => { stop(); const len = arr.length; arr = Array.from({ length: len }, () => 1 + Math.floor(Math.random() * 40)); if (alg === 'binary_search') arr.sort((x, y) => x - y); if (isSearch) target = arr[Math.floor(Math.random() * arr.length)]; tIn.value = target; i = 0; build(); draw(); ctx.changed(); });
   const root = h('div', { class: 'vz vz-algo' },
-    h('div', { class: 'vz-title' }, NAMES[alg]), bars, note, stat,
-    h('div', { class: 'vz-bar' }, btn('Back', () => go(i - 1)), playB, btn('Next', () => go(i + 1)), btn('Reset', () => go(0)), newB, isSearch ? h('label', { class: 'vz-inl' }, 'Find ', tIn) : null),
-    h('div', { class: 'vz-bar' }, h('label', { class: 'vz-inl' }, 'Step ', prog), h('label', { class: 'vz-inl' }, 'Speed ', sp)));
+    h('div', { class: 'vz-title' }, NAMESM[alg]), bars, note, stat,
+    h('div', { class: 'vz-bar' }, btn('Back', () => go(i - 1)), playB, btn('Next', () => go(i + 1)), btn(tr('viz_reset', 'Reset'), () => go(0)), newB, isSearch ? h('label', { class: 'vz-inl' }, 'Find ', tIn) : null),
+    h('div', { class: 'vz-bar' }, h('label', { class: 'vz-inl' }, tr('viz_step', 'Step') + ' ', prog), h('label', { class: 'vz-inl' }, tr('viz_speed', 'Speed') + ' ', sp)));
   el.append(root); draw();
   return {
     get: () => ({ arr, target, i }),

@@ -1,5 +1,7 @@
 import { h, gcd, fmt, COL } from './core.js';
 export function mount(el, d, ctx) {
+  const tr = (k, dflt) => String((ctx && ctx.strings && ctx.strings()[k]) || dflt);
+
   const mode = ['bar', 'pie'].includes(d.mode) ? d.mode : 'bar';
   const fr = (d.fractions && d.fractions.length ? d.fractions : [[1, 2], [2, 3]]).slice(0, 2).map(([n, dd]) => ({ n: Number(n), d: Math.max(1, Math.min(12, Number(dd))) }));
   const view = h('div', { class: 'vz-fracs' }); const note = h('div', { class: 'vz-note' });
@@ -13,11 +15,11 @@ export function mount(el, d, ctx) {
       const dI = h('input', { type: 'range', min: 1, max: 12, value: f.d, oninput: () => { moved = true; f.d = Number(dI.value); f.n = Math.min(f.n, f.d); draw(); ctx.changed(); } });
       return h('div', { class: 'vz-fcard' }, h('div', { class: 'vz-frac' }, h('span', {}, f.n), h('hr'), h('span', {}, f.d)), mode === 'pie' ? pie(f, COL[idx]) : bar(f, COL[idx]),
         d.detail === true ? h('div', { class: 'vz-sub' }, `= ${fmt(f.n / f.d, 3)}${g > 1 && f.n > 0 ? `   simplest form ${f.n / g}/${f.d / g}` : ''}`) : null,
-        h('label', { class: 'vz-inl' }, 'Parts shaded ', nI), h('label', { class: 'vz-inl' }, 'Equal parts ', dI));
+        h('label', { class: 'vz-inl' }, tr('viz_parts_shaded', 'Parts shaded '), nI), h('label', { class: 'vz-inl' }, tr('viz_equal_parts', 'Equal parts '), dI));
     }));
     if (!moved && typeof d.note === 'string' && d.note.trim()) { note.textContent = d.note.slice(0, 160); return; }
     if (fr.length === 2) { const a = fr[0].n / fr[0].d, b = fr[1].n / fr[1].d; note.textContent = Math.abs(a - b) < 1e-9 ? `${fr[0].n}/${fr[0].d} and ${fr[1].n}/${fr[1].d} are equal (both ${fmt(a, 3)}).` : `${fr[0].n}/${fr[0].d} ${a > b ? '>' : '<'} ${fr[1].n}/${fr[1].d}  (${fmt(a, 3)} vs ${fmt(b, 3)})`; } else note.textContent = '';
   };
-  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || 'Fractions'), view, note)); draw();
+  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || tr('viz_frac_title', 'Fractions')), view, note)); draw();
   return { get: () => fr.map((f) => [f.n, f.d]), set: (s) => { if (Array.isArray(s) && s.length === fr.length) { s.forEach(([n, dd], i) => { fr[i].n = n; fr[i].d = dd; }); draw(); } }, summary: () => ({}) };
 }

@@ -1,6 +1,8 @@
 import { h, btn } from './core.js';
 const cell = (v, cls = '') => h('div', { class: 'vz-cell ' + cls }, String(v));
 export function mount(el, d, ctx) {
+  const tr = (k, dflt) => String((ctx && ctx.strings && ctx.strings()[k]) || dflt);
+
   const kind = ['stack', 'queue', 'bst', 'heap', 'list'].includes(d.structure) ? d.structure : 'stack';
   let items = (d.items || [5, 3, 8]).map(Number).filter((x) => Number.isFinite(x)).slice(0, 12);
   const view = h('div', { class: 'vz-struct' }); const note = h('div', { class: 'vz-note' }); const inp = h('input', { type: 'number', class: 'vz-num', value: String(d.next ?? 7), style: 'width:70px' });
@@ -20,16 +22,16 @@ export function mount(el, d, ctx) {
     if (kind === 'stack') view.replaceChildren(h('div', { class: 'vz-stack' }, ...items.map((v, i) => cell(v, i === items.length - 1 ? 'top' : '')).reverse()), h('div', { class: 'vz-sub' }, items.length ? 'top is highlighted' : 'empty'));
     else if (kind === 'queue') view.replaceChildren(h('div', { class: 'vz-queue' }, h('span', { class: 'vz-ptr' }, 'front'), ...items.map((v) => cell(v)), h('span', { class: 'vz-ptr' }, 'back')));
     else if (kind === 'list') view.replaceChildren(h('div', { class: 'vz-queue' }, h('span', { class: 'vz-ptr' }, 'head'), ...items.flatMap((v, i) => [cell(v), h('span', { class: 'vz-arrow' }, '\u2192')]), h('span', { class: 'vz-ptr' }, 'null')));
-    else if (kind === 'bst') { const { nodes, edges } = layout(tree()); view.replaceChildren(treeSvg(nodes, edges), order.length ? h('div', { class: 'vz-sub' }, 'Visited: ' + order.join(', ')) : ''); }
-    else view.replaceChildren(heapTree(), h('div', { class: 'vz-sub' }, 'As array: [' + items.join(', ') + ']  (parent is always smaller than its children)'));
+    else if (kind === 'bst') { const { nodes, edges } = layout(tree()); view.replaceChildren(treeSvg(nodes, edges), order.length ? h('div', { class: 'vz-sub' }, tr('viz_visited', 'Visited: ') + order.join(', ')) : ''); }
+    else view.replaceChildren(heapTree(), h('div', { class: 'vz-sub' }, tr('viz_as_array', 'As array: [') + items.join(', ') + ']  (parent is always smaller than its children)'));
   };
   const say = (t) => { note.textContent = t; };
   const v = () => Number(inp.value);
   const act = {
     push: () => { if (items.length < 12) { items.push(v()); say(`push(${v()}) puts it on top.`); } },
-    pop: () => { if (items.length) { const x = items.pop(); say(`pop() removed ${x}, the most recent item (last in, first out).`); } else say('Stack is empty.'); },
+    pop: () => { if (items.length) { const x = items.pop(); say(`pop() removed ${x}, the most recent item (last in, first out).`); } else say(tr('viz_stack_empty', 'Stack is empty.')); },
     enq: () => { if (items.length < 12) { items.push(v()); say(`enqueue(${v()}) adds at the back.`); } },
-    deq: () => { if (items.length) { const x = items.shift(); say(`dequeue() removed ${x}, the oldest item (first in, first out).`); } else say('Queue is empty.'); },
+    deq: () => { if (items.length) { const x = items.shift(); say(`dequeue() removed ${x}, the oldest item (first in, first out).`); } else say(tr('viz_queue_empty', 'Queue is empty.')); },
     app: () => { if (items.length < 12) { items.push(v()); say(`Appended ${v()} at the tail.`); } },
     pre: () => { items.unshift(v()); items = items.slice(0, 12); say(`Prepended ${v()}: new head, old head becomes next.`); },
     rem: () => { const i = items.indexOf(v()); if (i >= 0) { items.splice(i, 1); say(`Removed ${v()}: its neighbours now link to each other.`); } else say(`${v()} is not in the list.`); },
@@ -38,10 +40,10 @@ export function mount(el, d, ctx) {
     hpop: () => { if (items.length) { const m = items[0]; const last = items.pop(); if (items.length) { items[0] = last; siftDown(items, 0); } say(`Removed the minimum ${m}; the last item moved to the root and sank down.`); } },
   };
   const run = (k) => () => { hl = []; order = []; act[k](); draw(); ctx.changed(); };
-  const trav = (k) => () => { const t = tree(); const out = []; const go = (n) => { if (!n) return; if (k === 'pre') out.push(n.v); go(n.l); if (k === 'in') out.push(n.v); go(n.r); if (k === 'post') out.push(n.v); }; go(t); order = out; let i = 0; const step = () => { hl = out.slice(0, i + 1); draw(); if (++i < out.length) setTimeout(step, 450); }; if (out.length) step(); say({ pre: 'Pre-order: node, left, right.', in: 'In-order: left, node, right. On a BST this gives sorted order.', post: 'Post-order: left, right, node.' }[k]); };
-  const set = { stack: [['Push', 'push'], ['Pop', 'pop']], queue: [['Enqueue', 'enq'], ['Dequeue', 'deq']], list: [['Append', 'app'], ['Prepend', 'pre'], ['Remove value', 'rem']], bst: [['Insert', 'badd']], heap: [['Insert', 'hadd'], ['Extract min', 'hpop']] }[kind];
+  const trav = (k) => () => { const t = tree(); const out = []; const go = (n) => { if (!n) return; if (k === 'pre') out.push(n.v); go(n.l); if (k === 'in') out.push(n.v); go(n.r); if (k === 'post') out.push(n.v); }; go(t); order = out; let i = 0; const step = () => { hl = out.slice(0, i + 1); draw(); if (++i < out.length) setTimeout(step, 450); }; if (out.length) step(); say({ pre: tr('viz_preorder_note', 'Pre-order: node, left, right.'), in: tr('viz_inorder_note', 'In-order: left, node, right. On a BST this gives sorted order.'), post: tr('viz_postorder_note', 'Post-order: left, right, node.') }[k]); };
+  const set = { stack: [['Push', 'push'], ['Pop', 'pop']], queue: [[tr('viz_enqueue', 'Enqueue'), 'enq'], [tr('viz_dequeue', 'Dequeue'), 'deq']], list: [[tr('viz_append', 'Append'), 'app'], [tr('viz_prepend', 'Prepend'), 'pre'], [tr('viz_remove_value', 'Remove value'), 'rem']], bst: [[tr('viz_insert', 'Insert'), 'badd']], heap: [[tr('viz_insert', 'Insert'), 'hadd'], [tr('viz_extract_min', 'Extract min'), 'hpop']] }[kind];
   const bar = h('div', { class: 'vz-bar' }, inp, ...set.map(([l, k]) => btn(l, run(k), 'vz-b')));
-  if (kind === 'bst') bar.append(btn('Pre-order', trav('pre'), 'vz-b'), btn('In-order', trav('in'), 'vz-b'), btn('Post-order', trav('post'), 'vz-b'));
-  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || { stack: 'Stack', queue: 'Queue', list: 'Linked list', bst: 'Binary search tree', heap: 'Min-heap' }[kind]), view, note, bar)); draw(); say(d.prompt || 'Try the operations.');
+  if (kind === 'bst') bar.append(btn(tr('viz_preorder', 'Pre-order'), trav('pre'), 'vz-b'), btn(tr('viz_inorder', 'In-order'), trav('in'), 'vz-b'), btn(tr('viz_postorder', 'Post-order'), trav('post'), 'vz-b'));
+  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || { stack: tr('viz_struct_stack', 'Stack'), queue: tr('viz_struct_queue', 'Queue'), list: tr('viz_struct_list', 'Linked list'), bst: tr('viz_struct_bst', 'Binary search tree'), heap: tr('viz_struct_heap', 'Min-heap') }[kind]), view, note, bar)); draw(); say(d.prompt || tr('viz_try_ops', 'Try the operations.'));
   return { get: () => items, set: (s) => { if (Array.isArray(s)) { items = s.map(Number); draw(); } }, summary: () => ({ size: items.length }) };
 }

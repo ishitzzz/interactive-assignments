@@ -1,5 +1,7 @@
 import { h, fmt, COL } from './core.js';
 export function mount(el, d, ctx) {
+  const tr = (k, dflt) => String((ctx && ctx.strings && ctx.strings()[k]) || dflt);
+
   let pts = (d.points || [[1, 2], [2, 4.2], [3, 5.8], [4, 8.1], [5, 9.9], [6, 12.2]]).map(([x, y]) => [Number(x), Number(y)]).slice(0, 40);
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const yGround = /\b(height|altitude|elevation|vertical position|position above|displacement)\b/i.test(String(d.ylabel || '')); const x0 = d.xmin ?? Math.floor(Math.min(...xs, 0)), x1 = d.xmax ?? Math.ceil(Math.max(...xs) * 1.2), y0 = d.ymin ?? (yGround ? Math.max(0, Math.floor(Math.min(...ys))) : Math.floor(Math.min(...ys, 0))), y1 = d.ymax ?? Math.ceil(Math.max(...ys) * 1.2);
@@ -13,13 +15,13 @@ export function mount(el, d, ctx) {
     svg.append(h('text', { x: (L + W) / 2, y: H - 4, 'font-size': 12, fill: '#2a2f45', 'text-anchor': 'middle' }, d.xlabel || 'x'));
     const f = fit(); if (f) svg.append(h('line', { x1: X(x0), y1: Y(f.a + f.b * x0), x2: X(x1), y2: Y(f.a + f.b * x1), stroke: COL[1], 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }));
     pts.forEach((p, i) => svg.append(h('circle', { cx: X(p[0]), cy: Y(p[1]), r: 7.5, fill: COL[0], 'fill-opacity': .85, stroke: '#fff', 'stroke-width': 2, 'data-i': i, style: 'cursor:grab' })));
-    info.replaceChildren(h('div', {}, f ? `Line of best fit: y = ${fmt(f.a)} ${f.b < 0 ? '-' : '+'} ${fmt(Math.abs(f.b))}x` : 'Need at least 2 points'), h('div', {}, f ? `Correlation r = ${fmt(f.r, 3)}   (r\u00b2 = ${fmt(f.r * f.r, 3)})` : ''), h('div', { class: 'vz-sub' }, `${pts.length} points. Click empty space to add a point, drag to move, double-click a point to remove it.`));
+    info.replaceChildren(h('div', {}, f ? `Line of best fit: y = ${fmt(f.a)} ${f.b < 0 ? '-' : '+'} ${fmt(Math.abs(f.b))}x` : tr('viz_need_points', 'Need at least 2 points')), h('div', {}, f ? `Correlation r = ${fmt(f.r, 3)}   (r\u00b2 = ${fmt(f.r * f.r, 3)})` : ''), h('div', { class: 'vz-sub' }, `${pts.length} points. Click empty space to add a point, drag to move, double-click a point to remove it.`));
   };
   const pos = (e) => { const r = svg.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; const sx = (t.clientX - r.left) / r.width * W, sy = (t.clientY - r.top) / r.height * H; return [x0 + (sx - L) / (W - L - 10) * (x1 - x0), y0 + (H - B - sy) / (H - B - 10) * (y1 - y0)]; };
   svg.addEventListener('mousedown', (e) => { const c = e.target.closest('circle[data-i]'); if (c) { drag = Number(c.dataset.i); e.preventDefault(); } else { const [x, y] = pos(e); if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && pts.length < 40) { pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]); draw(); ctx.changed(); } } });
   svg.addEventListener('dblclick', (e) => { const c = e.target.closest('circle[data-i]'); if (c && pts.length > 2) { pts.splice(Number(c.dataset.i), 1); draw(); ctx.changed(); } });
   svg.addEventListener('mousemove', (e) => { if (drag < 0) return; const [x, y] = pos(e); pts[drag] = [Math.max(x0, Math.min(x1, Math.round(x * 10) / 10)), Math.max(y0, Math.min(y1, Math.round(y * 10) / 10))]; draw(); });
   window.addEventListener('mouseup', () => { if (drag >= 0) { drag = -1; ctx.changed(); } });
-  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || 'Scatter plot'), svg, info, h('div', { class: 'vz-note' }, d.prompt || 'Move a point far from the line and watch r change.'))); draw();
+  el.append(h('div', { class: 'vz' }, h('div', { class: 'vz-title' }, d.title || tr('viz_scatter_title', 'Scatter plot')), svg, info, h('div', { class: 'vz-note' }, d.prompt || tr('viz_scatter_note', 'Move a point far from the line and watch r change.')))); draw();
   return { get: () => pts, set: (s) => { if (Array.isArray(s) && drag < 0) { pts = s; draw(); } }, summary: () => ({}) };
 }
