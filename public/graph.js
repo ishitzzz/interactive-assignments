@@ -25,7 +25,7 @@ export function mountGraph(el, b, init, onChange) {
     ctl.append(row);
   });
   function draw() {
-    const W = cv.width, H = cv.height, L = 52, R = 14, T = 12, Bt = 42;
+    const W = cv.width, H = cv.height, L = 64, R = 16, T = 30, Bt = 58;
     const floor = floorOf(b);
     let ymin = b.ymin, ymax = b.ymax, top = -Infinity, bot = Infinity;
     fns.forEach((f) => { for (let k = 0; k <= 200; k++) { const y = f({ x: b.xmin + (b.xmax - b.xmin) * k / 200, ...vals }); if (Number.isFinite(y)) { top = Math.max(top, y); bot = Math.min(bot, y); } } });
@@ -33,16 +33,17 @@ export function mountGraph(el, b, init, onChange) {
     if (floor !== null && ymin < floor) ymin = floor;
     const X = (x) => L + (x - b.xmin) / (b.xmax - b.xmin) * (W - L - R), Y = (y) => H - Bt - (y - ymin) / (ymax - ymin) * (H - T - Bt);
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    ctx.font = '13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#667'; ctx.strokeStyle = '#e6e8ee'; ctx.lineWidth = 1;
+    ctx.font = '18px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#556'; ctx.strokeStyle = '#e6e8ee'; ctx.lineWidth = 1;
     const tx = nice(b.xmax - b.xmin), ty = nice(ymax - ymin);
-    for (let x = Math.ceil(b.xmin / tx) * tx; x <= b.xmax + 1e-9; x += tx) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - Bt); ctx.stroke(); ctx.fillText(fmt(x), X(x), H - Bt + 16); }
+    for (let x = Math.ceil(b.xmin / tx) * tx; x <= b.xmax + 1e-9; x += tx) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - Bt); ctx.stroke(); ctx.fillText(fmt(x), X(x), H - Bt + 24); }
     ctx.textAlign = 'right';
-    for (let y = Math.ceil(ymin / ty) * ty; y <= ymax + 1e-9; y += ty) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fmt(y), L - 6, Y(y) + 4); }
+    for (let y = Math.ceil(ymin / ty) * ty; y <= ymax + 1e-9; y += ty) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke(); ctx.fillText(fmt(y), L - 8, Y(y) + 6); }
     ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 1.6;
     if (b.xmin <= 0 && b.xmax >= 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - Bt); ctx.stroke(); }
     if (ymin <= 0 && ymax >= 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
-    ctx.fillStyle = '#1f2a44'; ctx.textAlign = 'center'; ctx.fillText(plainText(b.xlabel) || 'x', (L + W - R) / 2, H - 8);
-    ctx.save(); ctx.translate(14, (T + H - Bt) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(plainText(b.ylabel) || 'y', 0, 0); ctx.restore();
+    ctx.font = '20px system-ui,sans-serif'; ctx.fillStyle = '#1f2a44';
+    ctx.textAlign = 'left'; ctx.fillText(plainText(b.ylabel) || 'y', 4, 22);
+    ctx.textAlign = 'center'; ctx.fillText(plainText(b.xlabel) || 'x', (L + W - R) / 2, H - 10);
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, W - L - R, H - T - Bt); ctx.clip();
     fns.forEach((f, i) => {
       ctx.strokeStyle = colOf(b, i); ctx.lineWidth = 2.6; ctx.beginPath(); let pen = false, prev = null;
@@ -69,7 +70,7 @@ export function mountGraph(el, b, init, onChange) {
       ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(X(mx), H - Bt); ctx.lineTo(X(mx), Number.isFinite(my) ? Y(my) : T); ctx.stroke(); ctx.setLineDash([]);
       if (Number.isFinite(my)) { ctx.beginPath(); ctx.arc(X(mx), Y(my), 5.5, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
-      if (m.label) { ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c; lbl(String(m.label), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), (Number.isFinite(my) ? Y(my) : T + 14) - 10, ctx.textAlign); }
+      if (m.label) { ctx.font = '600 18px system-ui,sans-serif'; ctx.textAlign = X(mx) > W * 0.7 ? 'right' : 'left'; ctx.fillStyle = c; lbl(String(m.label), X(mx) + (X(mx) > W * 0.7 ? -9 : 9), (Number.isFinite(my) ? Y(my) : T + 14) - 10, ctx.textAlign); }
       ctx.restore();
     });
     b.params.forEach((p, pi) => {

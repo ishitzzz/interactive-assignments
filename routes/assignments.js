@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from '../lib/db.js';
 import { generateLesson, pickLanguage, generateBank, buildSim, wrapSim, editSim, improveBlock, lessonLanguage, fitsLanguage } from '../lib/generate.js';
-import { fixSummaryLanguage } from '../lib/lang.js';
+import { fixSummaryLanguage, stringsFor } from '../lib/lang.js';
 import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
 import { canCheck, checkSim } from '../lib/simcheck.js';
@@ -50,7 +50,7 @@ export default async function (req, res, u, p) {
       if (b.type === 'graph' || b.type === 'viz') return { ...base, title: b.title, caption: b.caption || b.explore_prompt || '' };
       return { ...base, heading: b.heading || b.title || '', body: b.body || b.text || '' };
     });
-    return json(res, 200, { id: a.id, title: l.title, summary: fixSummaryLanguage(l.summary || '', lang), lang, level: a.level || '', topics: l.concepts.map((c) => c.name), blocks });
+    return json(res, 200, { id: a.id, title: l.title, summary: fixSummaryLanguage(l.summary || '', lang), lang, strings: stringsFor(lang), level: a.level || '', topics: l.concepts.map((c) => c.name), blocks });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/jobs$/))) {
     if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });

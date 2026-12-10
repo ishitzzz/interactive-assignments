@@ -7,6 +7,8 @@ export function plainText(input) {
   s = s.replace(/\\mathrm\s*\{([^{}]*)\}/g, '$1');
   s = s.replace(/\\\(|\\\)|\\\[|\\\]/g, '');
   s = s.replace(/\$\$?/g, '');
+  s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (m, a, b) => (/[+\-*/ ]/.test(a + b) ? '(' + a + ')/(' + b + ')' : a + '/' + b));
+  s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, (m, a) => '\u221a(' + a + ')');
   s = s.replace(/\\([A-Za-z]+)/g, (m, w) => GREEK[w] || SYM[w] || w);
   s = s.replace(/\^\{?([0-9ni])\}?/g, (m, c) => SUP[c] || c);
   s = s.replace(/[{}]/g, '');
