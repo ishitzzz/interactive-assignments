@@ -1,0 +1,14 @@
+const p=require('puppeteer-core'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:390,height:1100,deviceScaleFactor:2});
+ pg.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,160)));
+ await pg.goto('http://localhost:3450/_viztest.html',{waitUntil:'networkidle2'}); await sleep(1500);
+ const m=await pg.evaluate(()=>{ const cv=document.querySelector('.gcv'); const r=cv.getBoundingClientRect(); const scale=r.width/cv.width;
+   return {attrW:cv.width, cssW:Math.round(r.width), scale:+scale.toFixed(4), ticks:+ (24*scale).toFixed(1), axis:+(28*scale).toFixed(1), marker:+(24*scale).toFixed(1)}; });
+ console.log('graph type', JSON.stringify(m));
+ await pg.screenshot({path:'/tmp/shots/graph312-before.png'});
+ const moved=await pg.evaluate(async()=>{ const cv=document.querySelector('.gcv'); const inp=document.querySelector('.gctl input[type=range]'); const grab=()=>cv.toDataURL().slice(-600);
+   const a=grab(); inp.value='75'; inp.dispatchEvent(new Event('input',{bubbles:true})); await new Promise(r=>setTimeout(r,500)); return {changed:a!==grab(), v:inp.value}; });
+ console.log('slider', JSON.stringify(moved));
+ await pg.screenshot({path:'/tmp/shots/graph312-after.png'});
+ await b.close();})();
