@@ -104,7 +104,10 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||!d.ia||!S)return;
   if(me&&RID&&localStorage.getItem('ia-room-'+AID)===RID){ const p=enter(); if(movedToGroup) setTimeout(()=>dlg({title:'You are in a group now',text:'Your teacher put you in a group, so we moved you to your group room. Your earlier solo answers still count in the teacher results.'}),600); return p; }
   const joining=!!RID; document.title=A.title+' | AssignLoop';
   const G=(A.strings||{});
-  { const loc=()=>{ document.querySelectorAll('[data-s]').forEach(el=>{ const v=(S.strings||{})[el.dataset.s]; if(v) el.textContent=v; }); }; loc(); setTimeout(loc,300); }
+  { // A translation miss is inert, never fatal: the lesson object may not exist yet
+    // when this runs, so read it defensively and retry once the data lands.
+    const loc=()=>{ const tbl=((typeof S!=='undefined'&&S&&S.strings)||{}); document.querySelectorAll('[data-s]').forEach(el=>{ const v=tbl[el.dataset.s]; if(v) el.textContent=v; }); };
+    loc(); let n=0; const t=setInterval(()=>{ loc(); if(++n>20) clearInterval(t); },250); }
   { const L=(k,d)=>String((A.strings||{})[k]||d); const set=(el,txt)=>{ if(el) el.textContent=txt; };
     set($('wbt'),L('whiteboard','Whiteboard')); set($('inv'),L('invite_friend','Invite a friend'));
     set($('tl'),L('lesson_tab','Lesson')); set($('tb'),L('shared_board','Shared board'));
