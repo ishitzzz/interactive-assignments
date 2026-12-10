@@ -1,0 +1,13 @@
+const p=require('puppeteer-core'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:430,height:1100,deviceScaleFactor:2});
+ pg.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,140)));
+ await pg.goto('http://localhost:3450/_viztest.html',{waitUntil:'networkidle2'}); await sleep(1200);
+ const m=await pg.evaluate(()=>['h1','h2'].map((id)=>{ const host=document.getElementById(id); const s=host.querySelector('svg'); const r=s.getBoundingClientRect(); const scale=r.width/320;
+   const texts=[...s.querySelectorAll('text')].map(t=>{const rr=t.getBoundingClientRect(); return {t:t.textContent.trim(), outTop:Math.round(r.top-rr.top), outBottom:Math.round(rr.bottom-r.bottom), outLeft:Math.round(r.left-rr.left), outRight:Math.round(rr.right-r.right)};});
+   const lines=[...s.querySelectorAll('line')].map(l=>({y1:+l.getAttribute('y1'), y2:+l.getAttribute('y2')}));
+   const legend=(host.parentElement.querySelector('.vz-lg')||{}).textContent||'NO LEGEND';
+   return {id, w:Math.round(r.width), h:Math.round(r.height), texts, lines, legend};}));
+ console.log(JSON.stringify(m,null,1));
+ await pg.screenshot({path:'/tmp/shots/renderer-proof.png', fullPage:true});
+ await b.close();})();
