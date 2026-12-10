@@ -58,7 +58,10 @@ export function mount(host, data, ctx) {
       for (const wd of parts) { const nx = cur ? cur + ' ' + wd : wd; if (wide(nx, fs) > usable && cur) { lines.push(cur); cur = wd; } else cur = nx; }
       if (cur) lines.push(cur);
       const w0 = Math.max(...lines.map((l) => wide(l, fs)));
-      return { lines, fs, w: w0 * 1.08, h: lines.length * (fs + 2), x: px(it.x) - (w0 * 1.08) / 2, y: py(it.y) - fs };
+      const w1 = w0 * 1.08, h1 = lines.length * (fs + 2);
+      const x0 = clamp(px(it.x) - w1 / 2, pad, Math.max(pad, W - pad - w1));
+      const y0 = clamp(py(it.y) - fs, pad, Math.max(pad, H - pad - h1));
+      return { lines, fs, w: w1, h: h1, x: x0, y: y0 };
     });
     const obs = [];
     items.forEach((it) => {

@@ -64,8 +64,17 @@ export function mountGraph(el, b, init, onChange) {
       if (hit(yy)) { yy = y; n = 0; while (hit(yy) && n++ < 8) yy += 16; }
       placed.push({ x0, x1: x0 + w, y0: yy - 12, y1: yy + 3 }); ctx.fillText(txt, x, yy);
     };
+    const peakX = (si) => { let bx = b.xmin, by = -Infinity; for (let k = 0; k <= 400; k++) { const x = b.xmin + (b.xmax - b.xmin) * k / 400; const y = fns[si]({ x, ...vals }); if (Number.isFinite(y) && y > by) { by = y; bx = x; } } return bx; };
+    const rootX = (si) => { let last = null; for (let k = 1; k <= 400; k++) { const x = b.xmin + (b.xmax - b.xmin) * k / 400; const y = fns[si]({ x, ...vals }); const x0 = b.xmin + (b.xmax - b.xmin) * (k - 1) / 400; const y0 = fns[si]({ x: x0, ...vals }); if (Number.isFinite(y) && Number.isFinite(y0) && y0 !== y && (y0 > 0) !== (y > 0)) last = x0 + (x - x0) * (Math.abs(y0) / Math.abs(y0 - y)); } return last; };
     (b.markers || []).forEach((m) => {
-      const si = Math.min(Math.max(0, m.series | 0), fns.length - 1), mx = Number(m.x); if (!(mx >= b.xmin && mx <= b.xmax)) return;
+      const si = Math.min(Math.max(0, m.series | 0), fns.length - 1);
+      const lab0 = String(m.label || '');
+      const wantsPeak = m.feature === 'peak' || /peak|highest|maximum|top of|उच्चतम|ऊँचा|शिखर|सबसे ऊँचा/i.test(lab0);
+      const wantsRoot = m.feature === 'landing' || /landing|range|hits the ground|ज़मीन|परास/i.test(lab0);
+      let mx = Number(m.x);
+      if (wantsPeak) mx = peakX(si);
+      else if (wantsRoot) { const r = rootX(si); if (r !== null) mx = r; }
+      if (!Number.isFinite(mx) || !(mx >= b.xmin && mx <= b.xmax)) return;
       const my0 = fns[si]({ x: mx, ...vals }), my = floor !== null && Number.isFinite(my0) && my0 < floor ? floor : my0, c = m.color || colOf(b, si);
       ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(X(mx), H - Bt); ctx.lineTo(X(mx), Number.isFinite(my) ? Y(my) : T); ctx.stroke(); ctx.setLineDash([]);
