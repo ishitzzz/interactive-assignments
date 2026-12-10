@@ -114,11 +114,19 @@ export function mount(host, data, ctx) {
           t.textContent = l; g.append(t); return t;
         });
         const usable = W - 2 * pad;
-        for (let g3 = 0; g3 < 4; g3++) {
-          const len = Math.max(...ts.map((t) => t.getComputedTextLength()));
-          if (len <= usable || L.fs <= 9) { const cx0 = clamp(L.x + L.w / 2, pad + len / 2, W - pad - len / 2); ts.forEach((t) => t.setAttribute('x', cx0)); break; }
-          L.fs = L.fs - 1;
-          ts.forEach((t) => t.setAttribute('font-size', L.fs));
+        const len0 = Math.max(...ts.map((t) => t.getComputedTextLength()));
+        if (len0 > usable && L.fs > 9) { L.fs = Math.max(9, L.fs - Math.ceil((len0 - usable) / 6)); ts.forEach((t) => t.setAttribute('font-size', L.fs)); }
+        const sb = svg.getBoundingClientRect();
+        const scale = sb.width ? sb.width / W : 1;
+        for (let pass = 0; pass < 2; pass++) {
+          const rects = ts.map((t) => t.getBoundingClientRect());
+          const left = Math.min(...rects.map((r) => r.left)) - sb.left;
+          const right = Math.max(...rects.map((r) => r.right)) - sb.left;
+          let dx = 0;
+          if (left / scale < pad) dx = pad - left / scale;
+          else if (right / scale > W - pad) dx = (W - pad) - right / scale;
+          if (!dx) break;
+          ts.forEach((t) => t.setAttribute('x', Number(t.getAttribute('x')) + dx));
         }
         ys.push(L.y + L.h + 2);
       }
