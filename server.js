@@ -11,6 +11,7 @@ import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog, gateway } from './lib/llm.js';
 import { seedDemo } from './lib/seed.js';
 import { ensureShowcase } from './lib/showcase.js';
+import { buildInfo, buildLine, injectBuild } from './lib/build.js';
 import * as persist from './lib/persist.js';
 import * as neon from './lib/neon.js';
 import { clientIp, overLimit } from './lib/limits.js';
@@ -50,10 +51,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(dbOk ? 200 : 503, { 'content-type': 'application/json' });
       if (neon.enabled && (u.searchParams.get('db') === '1' || Date.now() - neon.status().pingAt > 3600000)) await neon.ping();
       const ns = neon.status();
-      return res.end(JSON.stringify({ ok: dbOk, warming, uptimeSec: Math.round(process.uptime()), persist: persist.status(), neon: neon.enabled ? { ok: ns.pingOk !== false && ns.failures === 0 ? true : ns.pingOk === true && Date.now() - ns.lastErrorAt > 600000, pingOk: ns.pingOk, pingMs: ns.pingMs, pingAgeSec: ns.pingAt ? Math.round((Date.now() - ns.pingAt) / 1000) : null, syncAgeSec: ns.lastOkAt ? Math.round((Date.now() - ns.lastOkAt) / 1000) : null, rows: ns.rows, failures: ns.failures, lastError: ns.lastError } : { enabled: false }, tokens: { ...tokens.stats, enforcing: tokens.enforcing() } }));
+      return res.end(JSON.stringify({ ok: dbOk, build: buildInfo(), warming, uptimeSec: Math.round(process.uptime()), persist: persist.status(), neon: neon.enabled ? { ok: ns.pingOk !== false && ns.failures === 0 ? true : ns.pingOk === true && Date.now() - ns.lastErrorAt > 600000, pingOk: ns.pingOk, pingMs: ns.pingMs, pingAgeSec: ns.pingAt ? Math.round((Date.now() - ns.pingAt) / 1000) : null, syncAgeSec: ns.lastOkAt ? Math.round((Date.now() - ns.lastOkAt) / 1000) : null, rows: ns.rows, failures: ns.failures, lastError: ns.lastError } : { enabled: false }, tokens: { ...tokens.stats, enforcing: tokens.enforcing() } }));
     }
     if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     const adminOk = () => process.env.IA_ADMIN_TOKEN && req.headers['x-admin'] === process.env.IA_ADMIN_TOKEN;
+    if (p === '/api/build') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify(buildInfo())); }
     if (p === '/api/llm-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, llmLog.slice(-50)); }
     if (p === '/api/dedupe-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); try { const lines = readFileSync(join(process.env.IA_DATA_DIR || 'data', 'dedupe.jsonl'), 'utf8').trim().split('\n').filter(Boolean).slice(-200).map((l) => { try { return JSON.parse(l); } catch { return { raw: l }; } }); return json(res, 200, { count: lines.length, rows: lines }); } catch { return json(res, 200, { count: 0, rows: [] }); } }
     if (p === '/api/neon-parity') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await neon.parity()) || { enabled: false }); }
@@ -65,7 +67,9 @@ const server = http.createServer(async (req, res) => {
     const fp = normalize(join(PUB, file));
     if (!fp.startsWith(PUB) || !existsSync(fp)) { if (p.length > 1 && p.endsWith('/') && !p.startsWith('/api/')) { res.writeHead(301, { Location: p.replace(/\/+$/, '') + (u.search || '') }); return res.end(); } res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(readFileSync(join(PUB, '404.html'))); }
     res.writeHead(200, { 'Content-Type': MIME[extname(fp)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(readFileSync(fp));
+    const body = readFileSync(fp);
+    if (extname(fp) === '.html') return res.end(injectBuild(body.toString('utf8')));
+    res.end(body);
   } catch (e) {
     console.error(e);
     (console.error('[500]', e.message), json(res, 500, { error: 'Something went wrong. Please try again.' }));
@@ -73,7 +77,7 @@ const server = http.createServer(async (req, res) => {
 });
 process.on('unhandledRejection', (e) => console.error(JSON.stringify({ level: 'error', msg: 'unhandledRejection kept alive', error: String((e && e.message) || e).slice(0, 300) })));
 process.on('uncaughtException', (e) => console.error(JSON.stringify({ level: 'error', msg: 'uncaughtException kept alive', error: String((e && e.message) || e).slice(0, 300) })));
-server.listen(PORT, () => console.log('interactive-assignments on', PORT));
+server.listen(PORT, () => console.log('interactive-assignments on', PORT, '|', buildLine()));
 async function boot() {
   let restoreOk = true;
   let fromNeon = false;

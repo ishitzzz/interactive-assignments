@@ -2,6 +2,7 @@ import { h, btn } from './core.js';
 const cell = (v, cls = '') => h('div', { class: 'vz-cell ' + cls }, String(v));
 export function mount(el, d, ctx) {
   const tr = (k, dflt) => String((ctx && ctx.strings && ctx.strings()[k]) || dflt);
+  const T = (k, dflt, vars) => { let x = tr(k, dflt); for (const a in (vars || {})) x = x.split('{' + a + '}').join(String(vars[a])); return x; };
   const _n = (x) => String(x || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   const _sim = (a, b) => { const A = new Set(_n(a).split(' ').filter(Boolean)), B = new Set(_n(b).split(' ').filter(Boolean)); if (!A.size || !B.size) return 0; let hit = 0; for (const w of A) if (B.has(w)) hit++; return hit / Math.min(A.size, B.size); };
   const hint = (d, tab) => (d.prompt ? d.prompt : (d.caption && _sim(d.caption, tab) >= 0.5 ? '' : tab));
@@ -26,21 +27,21 @@ export function mount(el, d, ctx) {
     else if (kind === 'queue') view.replaceChildren(h('div', { class: 'vz-queue' }, h('span', { class: 'vz-ptr' }, tr('viz_front', 'front')), ...items.map((v) => cell(v)), h('span', { class: 'vz-ptr' }, tr('viz_back_ptr', 'back'))));
     else if (kind === 'list') view.replaceChildren(h('div', { class: 'vz-queue' }, h('span', { class: 'vz-ptr' }, tr('viz_head', 'head')), ...items.flatMap((v, i) => [cell(v), h('span', { class: 'vz-arrow' }, '\u2192')]), h('span', { class: 'vz-ptr' }, tr('viz_null', 'null'))));
     else if (kind === 'bst') { const { nodes, edges } = layout(tree()); view.replaceChildren(treeSvg(nodes, edges), order.length ? h('div', { class: 'vz-sub' }, tr('viz_visited', 'Visited: ') + order.join(', ')) : ''); }
-    else view.replaceChildren(heapTree(), h('div', { class: 'vz-sub' }, tr('viz_as_array', 'As array: [') + items.join(', ') + ']  (parent is always smaller than its children)'));
+    else view.replaceChildren(heapTree(), h('div', { class: 'vz-sub' }, tr('viz_as_array', 'As array: [') + items.join(', ') + ']  ' + tr('viz_as_array_parent', '(parent is always smaller than its children)')));
   };
   const say = (t) => { note.textContent = t; };
   const v = () => Number(inp.value);
   const act = {
-    push: () => { if (items.length < 12) { items.push(v()); say(`push(${v()}) puts it on top.`); } },
-    pop: () => { if (items.length) { const x = items.pop(); say(`pop() removed ${x}, the most recent item (last in, first out).`); } else say(tr('viz_stack_empty', 'Stack is empty.')); },
-    enq: () => { if (items.length < 12) { items.push(v()); say(`enqueue(${v()}) adds at the back.`); } },
-    deq: () => { if (items.length) { const x = items.shift(); say(`dequeue() removed ${x}, the oldest item (first in, first out).`); } else say(tr('viz_queue_empty', 'Queue is empty.')); },
-    app: () => { if (items.length < 12) { items.push(v()); say(`Appended ${v()} at the tail.`); } },
-    pre: () => { items.unshift(v()); items = items.slice(0, 12); say(`Prepended ${v()}: new head, old head becomes next.`); },
-    rem: () => { const i = items.indexOf(v()); if (i >= 0) { items.splice(i, 1); say(`Removed ${v()}: its neighbours now link to each other.`); } else say(`${v()} is not in the list.`); },
-    badd: () => { if (items.length < 12 && !items.includes(v())) { items.push(v()); say(`Inserted ${v()}: go left if smaller, right if larger, until a free spot.`); } },
-    hadd: () => { if (items.length < 12) { items.push(v()); siftUp(items, items.length - 1); say(`Inserted ${v()} at the end then moved it up while smaller than its parent.`); } },
-    hpop: () => { if (items.length) { const m = items[0]; const last = items.pop(); if (items.length) { items[0] = last; siftDown(items, 0); } say(`Removed the minimum ${m}; the last item moved to the root and sank down.`); } },
+    push: () => { if (items.length < 12) { items.push(v()); say(T('viz_stk_push', 'push({v}) puts it on top.', { v: v() })); } },
+    pop: () => { if (items.length) { const x = items.pop(); say(T('viz_stk_pop', 'pop() removed {v}, the most recent item (last in, first out).', { v: x })); } else say(tr('viz_stack_empty', 'Stack is empty.')); },
+    enq: () => { if (items.length < 12) { items.push(v()); say(T('viz_stk_enq', 'enqueue({v}) adds at the back.', { v: v() })); } },
+    deq: () => { if (items.length) { const x = items.shift(); say(T('viz_stk_deq', 'dequeue() removed {v}, the oldest item (first in, first out).', { v: x })); } else say(tr('viz_queue_empty', 'Queue is empty.')); },
+    app: () => { if (items.length < 12) { items.push(v()); say(T('viz_stk_app', 'Appended {v} at the tail.', { v: v() })); } },
+    pre: () => { items.unshift(v()); items = items.slice(0, 12); say(T('viz_stk_pre', 'Prepended {v}: new head, old head becomes next.', { v: v() })); },
+    rem: () => { const i = items.indexOf(v()); if (i >= 0) { items.splice(i, 1); say(T('viz_stk_rem', 'Removed {v}: its neighbours now link to each other.', { v: v() })); } else say(T('viz_stk_notin', '{v} is not in the list.', { v: v() })); },
+    badd: () => { if (items.length < 12 && !items.includes(v())) { items.push(v()); say(T('viz_stk_badd', 'Inserted {v}: go left if smaller, right if larger, until a free spot.', { v: v() })); } },
+    hadd: () => { if (items.length < 12) { items.push(v()); siftUp(items, items.length - 1); say(T('viz_stk_hadd', 'Inserted {v} at the end then moved it up while smaller than its parent.', { v: v() })); } },
+    hpop: () => { if (items.length) { const m = items[0]; const last = items.pop(); if (items.length) { items[0] = last; siftDown(items, 0); } say(T('viz_stk_hpop', 'Removed the minimum {v}; the last item moved to the root and sank down.', { v: m })); } },
   };
   const run = (k) => () => { hl = []; order = []; act[k](); draw(); ctx.changed(); };
   const trav = (k) => () => { const t = tree(); const out = []; const go = (n) => { if (!n) return; if (k === 'pre') out.push(n.v); go(n.l); if (k === 'in') out.push(n.v); go(n.r); if (k === 'post') out.push(n.v); }; go(t); order = out; let i = 0; const step = () => { hl = out.slice(0, i + 1); draw(); if (++i < out.length) setTimeout(step, 450); }; if (out.length) step(); say({ pre: tr('viz_preorder_note', 'Pre-order: node, left, right.'), in: tr('viz_inorder_note', 'In-order: left, node, right. On a BST this gives sorted order.'), post: tr('viz_postorder_note', 'Post-order: left, right, node.') }[k]); };
