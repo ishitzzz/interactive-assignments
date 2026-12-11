@@ -14,6 +14,20 @@
       // generator wrote as separate lines stays separate lines on the page.
       // Whitespace-only nodes are the layout's own newlines between tags. Turning those into <br>
       // adds breaks nobody wrote and extra grid items, which stacks a two-column page into one.
+      // A dollar sign in front of a digit is money, not maths. "$100 and Bob has $100" otherwise
+      // pairs into one maths span and the page reads "Alice has 100andBobhas100". Each currency
+      // dollar gets its own text node, so no opening dollar can find a closing one in the same node.
+      if (x.nodeValue && /\$(?=\d)/.test(x.nodeValue) && x.parentNode) {
+        var bits = x.nodeValue.split(/(\$)(?=\d)/);
+        var f2 = document.createDocumentFragment();
+        for (var b2 = 0; b2 < bits.length; b2++) {
+          if (!bits[b2]) continue;
+          if (bits[b2] === '$') { var sp2 = document.createElement('span'); sp2.className = 'nomath'; sp2.textContent = '$'; f2.appendChild(sp2); }
+          else f2.appendChild(document.createTextNode(bits[b2]));
+        }
+        x.parentNode.replaceChild(f2, x);
+        continue;
+      }
       if (x.nodeValue && x.nodeValue.trim() && x.nodeValue.indexOf('\n') >= 0) {
         var parts = x.nodeValue.split('\n'), frag = document.createDocumentFragment();
         for (var k = 0; k < parts.length; k++) {
@@ -36,7 +50,7 @@
           { left: '$', right: '$', display: false }
         ],
         throwOnError: false,
-        ignoredClasses: ['katex']
+        ignoredClasses: ['katex', 'nomath']
       });
     } catch (e) {}
   }
