@@ -1,4 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ia-build" data-build="__BUILD__" data-sha="__SHA__" data-at="__AT__"><title>Assignment</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/vendor/katex/katex.min.css"><script defer src="/vendor/katex/katex.min.js"></script><script defer src="/vendor/katex/auto-render.min.js"></script><script defer src="/mathx.js"></script><style>body.grp #cva,body.grp #cvv{display:none}</style></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ia-build" data-build="__BUILD__" data-sha="__SHA__" data-at="__AT__"><title>Assignment</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/vendor/katex/katex.min.css"><script defer src="/vendor/katex/katex.min.js"></script><script defer src="/vendor/katex/auto-render.min.js"></script><script defer src="/mathx.js"></script><style>body.grp #cva,body.grp #cvv{display:none}
+/* A reteach card is longer than a phone screen, and the Skip/Check bar is hidden on it, so its
+   Continue button is the only way forward. Sticking it to the bottom of the viewport while the card
+   is on screen means the student always has a visible next step without scrolling to find one. */
+section.reteach .nxt{position:sticky;bottom:74px;z-index:5;background:#fff;border:1px solid var(--line,#e3e6ee);border-radius:12px;padding:10px 12px;margin:14px 0 6px;box-shadow:0 2px 10px rgba(20,26,40,.10)}
+section.reteach .nxt button{width:100%}
+</style></head>
 <body>
 <div class="room" id="room" style="display:none"><div><span class="rl">Assign<span style="color:var(--acc)">Loop</span></span>
 <span id="me"></span><span id="mem"></span>
