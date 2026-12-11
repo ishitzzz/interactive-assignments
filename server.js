@@ -71,7 +71,7 @@ const server = http.createServer(async (req, res) => {
       // The front page's teacher link carries the demo key in the markup, but an install can set
       // DEMO_TEACHER_KEY to its own value, and then the link in the file is a key that is not the
       // one this server accepts. Serve the link with the key this process actually uses.
-      const html = injectBuild(body.toString('utf8')).replaceAll('/t/demo0001?key=demo-teacher-key', '/t/demo0001?key=' + encodeURIComponent(DEMO.key));
+      const html = injectBuild(body.toString('utf8')).replaceAll('/t/demo0001?key=demo-teacher-key', '/t/demo0001?key=' + encodeURIComponent(readKey(getA(DEMO.id) || { teacher_key: DEMO.key })));
       return res.end(html);
     }
     res.end(body);

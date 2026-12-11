@@ -1,7 +1,7 @@
 // A sim may only be reused for a request identical to the one that produced it. Every assertion
 // here changes exactly one field and expects a different key.
 const assert = (await import('node:assert')).default;
-const { simCacheKey, SIM_KEY_FIELDS } = await import('../lib/simkey.js');
+const { simCacheKey, SIM_KEY_FIELDS } = await import('../lib/simcachekey.js');
 let n = 0; const ok = (name, fn) => { try { fn(); n++; console.log('PASS', name); } catch (e) { console.log('FAIL', name, '-', e.message); process.exitCode = 1; } };
 
 const base = { topic: 'Projectile motion', level: 'Class 11', board: 'CBSE', language: 'English', notes: 'one worked example', source: '' };

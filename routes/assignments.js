@@ -17,13 +17,13 @@ import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, 
 import { groupView } from '../lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
-import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log, authRead } from '../lib/shared.js';
 
 export default async function (req, res, u, p) {
   let m;
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/key-review$/))) {
     if (req.method === 'GET') {
-      if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+      if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
       const l = JSON.parse(getA(m[1]).lesson || '{"blocks":[]}');
       const qs = questionsOf(l);
       return json(res, 200, { checked: qs.filter((q) => q.keycheck).length, total: qs.length, disputed: qs.filter((q) => q.keycheck === 'disputed').map((q) => ({ id: q.id, stem: q.stem, options: q.options.map((o) => ({ text: o.text, correct: o.correct === true })), alt: q.keyalt })), simdisputed: qs.filter((q) => q.simcheck === 'disagrees').map((q) => ({ id: q.id, stem: q.stem, note: q.simcheckNote || '' })) });
@@ -38,7 +38,7 @@ export default async function (req, res, u, p) {
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/preview$/))) {
     const a = getA(m[1]); if (!a || !a.lesson) return json(res, 404, { error: 'no such lesson' });
-    if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
     const l = JSON.parse(a.lesson);
     const lang = lessonLanguage(l);
     const names = Object.fromEntries(l.concepts.map((c) => [c.id, c.name]));
@@ -53,7 +53,7 @@ export default async function (req, res, u, p) {
     return json(res, 200, { id: a.id, title: l.title, summary: fixSummaryLanguage(l.summary || '', lang), lang, strings: stringsFor(lang), level: a.level || '', topics: l.concepts.map((c) => c.name), blocks });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/jobs$/))) {
-    if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
     return json(res, 200, db.prepare('SELECT stage, status, attempts, error, updated FROM jobs WHERE aid=?').all(m[1]));
   }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/retry$/))) {

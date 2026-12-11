@@ -17,13 +17,13 @@ import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, 
 import { groupView } from '../lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
-import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, authRead, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
 
 export default async function (req, res, u, p) {
   let m;
   if ((m = p.match(/^\/api\/resources\/(\w+)\/(\w+)$/))) return json(res, 200, getRes(m[1], m[2]));
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/lesson$/))) {
-    const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
+    const r = authRead(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
     const l = JSON.parse(r.lesson); let d2 = false; l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') { x.id = 'b' + (k + 1); d2 = true; } }); if (d2) db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
     let topicFlag = '', topicChipLabel = ''; try { const d = topicDrift(l, l.title || r.title || r.topic); if (d.drift) { topicFlag = d.message; topicChipLabel = topicChip(l); } } catch {}
     return json(res, 200, { title: l.title || r.title || r.topic, level: l.level, concepts: l.concepts, blocks: l.blocks, topic_flag: topicFlag, topic_chip: topicChipLabel });
@@ -64,7 +64,7 @@ export default async function (req, res, u, p) {
     return json(res, 200, { ok: true });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/sims$/))) {
-    if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
     const out = db.prepare('SELECT sim_id, html, verified, rounds, vnote FROM sims WHERE aid=?').all(m[1]).map((x) => ({
       sim_id: x.sim_id, verified: x.verified, rounds: x.rounds, vnote: x.vnote, title: JSON.parse(getA(m[1]).lesson).blocks.find((b) => b.id === x.sim_id)?.title,
       versions: db.prepare('SELECT v, note, ts, (html = ?) AS published FROM sim_versions WHERE aid=? AND sim_id=? ORDER BY v').all(x.html, m[1], x.sim_id),
@@ -72,7 +72,7 @@ export default async function (req, res, u, p) {
     return json(res, 200, out);
   }
   if ((m = p.match(/^\/api\/simver\/(\w+)\/(\w+)\/(\d+)$/))) {
-    if (!authA(req, m[1], u.searchParams.get('key'))) { res.writeHead(403); return res.end('wrong key'); }
+    if (!authRead(req, m[1], u.searchParams.get('key'))) { res.writeHead(403); return res.end('wrong key'); }
     const v = db.prepare('SELECT html FROM sim_versions WHERE aid=? AND sim_id=? AND v=?').get(m[1], m[2], Number(m[3]));
     if (!v) { res.writeHead(404); return res.end('no version'); }
     if (u.searchParams.get('raw')) return json(res, 200, { html: v.html });
@@ -103,7 +103,7 @@ export default async function (req, res, u, p) {
     return json(res, 200, { v, problems });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/resources$/))) {
-    if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
     if (req.method === 'POST') {
       const b = await body(req); const cur = db.prepare('SELECT data FROM resources WHERE aid=? AND qid=?').get(m[1], b.qid);
       if (!cur) return json(res, 404, { error: 'no such question' });
