@@ -1,0 +1,24 @@
+// The fade ladder must fade: worked example first, then the same problem with the last step
+// blanked, then more blanks, then the clean item, with the rule prompt on the worked step.
+import { buildLadder, ladderText } from '../lib/ladder.js';
+let pass = 0, fail = 0;
+const ok = (c, n, x) => { if (c) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n + (x ? ' | ' + x : '')); } };
+const q = { stem: 'For the line y = 3x - 4, what are the gradient and the y-intercept?', explanation: 'Compare with y = mx + c. Here m = 3 and c = -4. So the gradient is 3 and the y-intercept is -4.' };
+const L = buildLadder(q);
+const kinds = L.map((s) => s.kind);
+ok(kinds[0] === 'worked', 'starts with a worked example', kinds.join(','));
+ok(kinds[kinds.length - 1] === 'clean', 'ends with the clean item', kinds.join(','));
+ok(kinds.includes('blank-last'), 'has the last step blanked');
+ok(kinds.includes('blanks'), 'has more blanks');
+ok(/\d/.test(L[0].text) && !/____/.test(L[0].text), 'the worked example keeps every number', L[0].text);
+ok(/____/.test(L[1].text), 'the second step blanks a number', L[1].text);
+const count = (s) => (s.match(/____/g) || []).length;
+ok(count(L[2].text) > count(L[1].text), 'the third step blanks more than the second', count(L[1].text) + ' -> ' + count(L[2].text));
+ok(/rule/i.test(L[0].rule || ''), 'the worked step asks which rule it used');
+ok(!/____/.test(L[kinds.length - 1].text), 'the clean item has nothing filled in');
+const text = ladderText(q);
+ok(/Worked example:/.test(text) && /Your turn:/.test(text), 'the card labels every step');
+ok(text.indexOf('Worked example:') < text.indexOf('Your turn:'), 'the card runs in fade order');
+ok(ladderText({ stem: 'What is 1/2 + 1/4?', explanation: 'Find a common denominator.' }).includes('common denominator'), 'a one-sentence explanation still yields a ladder');
+console.log(pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

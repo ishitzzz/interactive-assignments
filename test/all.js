@@ -11,6 +11,7 @@ const aid = seed.match(/ID (\w+)/)[1];
 const srv = spawn('node', ['server.js'], { env, stdio: 'inherit' });
 await new Promise((r) => setTimeout(r, 1500));
 execFileSync('node', ['test/options.js'], { stdio: 'inherit' });
+execFileSync('node', ['test/ladder.mjs'], { stdio: 'inherit', timeout: 60000 });
 let topicFail = 0;
 try { execFileSync('node', ['test/topic.mjs'], { stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
 try { execFileSync('node', ['test/topic-http.mjs'], { env, stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
