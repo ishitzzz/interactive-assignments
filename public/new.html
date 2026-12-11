@@ -58,7 +58,11 @@ $('f').onsubmit=async e=>{
       $('st').style.display='none'; $('out').style.display='block';
       const o=location.origin;
       const settled=allSettled(s);
-      $('out').innerHTML=`<b>${settled?'Ready.':'Lesson ready - still finishing the rest.'}</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><button type="button" class="btn" id="cpl">Copy link</button> <a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a> <button type="button" class="btn ghost" id="again">Make another</button></p>${settled?'':'<p class="mute">The lesson is readable now. The simulation and the questions are still being written, and this page updates as they land.</p>'+stagesHtml(s)}`;
+      // A build can settle with a stage failed. Saying "Ready." and nothing else hides that, so the
+      // page names the failed steps and repeats their reasons even after the build has stopped.
+      const failedStages=(s.stages||[]).filter(x=>x.status==='failed');
+      const head=failedStages.length?'Ready, but some steps failed.':(settled?'Ready.':'Lesson ready - still finishing the rest.');
+      $('out').innerHTML=`<b>${head}</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><button type="button" class="btn" id="cpl">Copy link</button> <a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a> <button type="button" class="btn ghost" id="again">Make another</button></p>${settled&&!failedStages.length?'':`<p class="mute">${failedStages.length?'The lesson is readable now. These steps did not finish, and the reason each one gives is below.':''}${!settled&&!failedStages.length?'The lesson is readable now. The simulation and the questions are still being written, and this page updates as they land.':''}</p>`+stagesHtml(s)}`;
       $('cpl').onclick=async()=>{ try{ await navigator.clipboard.writeText(o+'/a/'+id); $('cpl').textContent='Copied'; }catch(e){ prompt('Copy this link',o+'/a/'+id); } };
       $('again').onclick=()=>{ $('f').reset(); $('go').disabled=false; $('go').textContent='Create assignment'; $('out').style.display='none'; $('topic').focus(); window.scrollTo({top:0,behavior:'smooth'}); };
       if(!settled && Date.now()-t0<420000){ setTimeout(poll,2500); }
