@@ -29,7 +29,8 @@ import routeCollab from './routes/collab.js';
 import routeRoom from './routes/room.js';
 import routeStudent from './routes/student.js';
 import routeEditor from './routes/editor.js';
-const routes = [routeAuth, routeAssignments, routeCollab, routeRoom, routeStudent, routeEditor];
+import routeAdmin from './routes/admin.js';
+const routes = [routeAuth, routeAssignments, routeCollab, routeRoom, routeStudent, routeEditor, routeAdmin];
 
 let warming = true;
 const WARM_PAGE = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=3><title>Waking up</title><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0;color:#21242c"><p>AssignLoop is waking up. This page reloads by itself in a few seconds.</p>';
