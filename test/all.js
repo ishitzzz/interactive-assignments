@@ -12,7 +12,9 @@ const srv = spawn('node', ['server.js'], { env, stdio: 'inherit' });
 await new Promise((r) => setTimeout(r, 1500));
 execFileSync('node', ['test/options.js'], { stdio: 'inherit' });
 execFileSync('node', ['test/ladder.mjs'], { stdio: 'inherit', timeout: 60000 });
-// Sufficiency is deterministic and needs no model call: it must stay green offline.
+// The budget and the sufficiency metric are deterministic and need no model call: both must stay
+// green offline.
+execFileSync('node', ['test/budget.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/sufficiency.mjs'], { stdio: 'inherit', timeout: 60000 });
 let topicFail = 0;
 try { execFileSync('node', ['test/topic.mjs'], { stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
