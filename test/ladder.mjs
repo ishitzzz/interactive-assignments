@@ -14,6 +14,15 @@ ok(/\d/.test(L[0].text) && !/____/.test(L[0].text), 'the worked example keeps ev
 ok(/____/.test(L[1].text), 'the second step blanks a number', L[1].text);
 const count = (s) => (s.match(/____/g) || []).length;
 ok(count(L[2].text) > count(L[1].text), 'the third step blanks more than the second', count(L[1].text) + ' -> ' + count(L[2].text));
+// A blanked step must keep its inputs: a rung that blanks the operands is an empty problem.
+const frac = { stem: 'What is the sum of 1/2 + 1/4?', explanation: 'To add 1/2 and 1/4, find the common denominator, which is 4. Convert 1/2 to 2/4. Then add 2/4 + 1/4 = 3/4.' };
+const F = buildLadder(frac);
+const rung2 = F.find((x) => x.kind === 'blank-last');
+const rung3 = F.find((x) => x.kind === 'blanks');
+ok(rung2 && /2\/4 \+ 1\/4 = ____/.test(rung2.text), 'the operands stay visible when the result is blanked', rung2 && rung2.text);
+ok(rung2 && count(rung2.text) === 1, 'the first faded rung blanks exactly one quantity', rung2 && String(count(rung2.text)));
+ok(rung3 && /2\/4 \+ 1\/4 = ____/.test(rung3.text), 'the second faded rung still keeps the operands', rung3 && rung3.text);
+ok(rung3 && count(rung3.text) === 2, 'the second faded rung blanks two quantities, one per step', rung3 && String(count(rung3.text)));
 ok(/rule/i.test(L[0].rule || ''), 'the worked step asks which rule it used');
 ok(!/____/.test(L[kinds.length - 1].text), 'the clean item has nothing filled in');
 const text = ladderText(q);
