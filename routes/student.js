@@ -17,7 +17,7 @@ import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, 
 import { groupView } from '../lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
-import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log, authRead } from '../lib/shared.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log, authRead, readKey } from '../lib/shared.js';
 
 export default async function (req, res, u, p) {
   let m;
@@ -105,6 +105,10 @@ export default async function (req, res, u, p) {
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/results$/))) {
     const r = authRead(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
+    // The owner gets the read-only address of this lesson, so a teacher link can be handed to
+    // someone who is not signed in. Without it the only teacher link is the owner's own page, which
+    // tells anyone else "this link is not valid".
+    const readUrl = '/t/' + m[1] + '?key=' + readKey(r);
     const ev = db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(m[1]);
     const sims = db.prepare('SELECT sim_id, model FROM sims WHERE aid=?').all(m[1]);
     const races = [];
@@ -123,7 +127,7 @@ export default async function (req, res, u, p) {
     for (const x of roomRows) { try { const st = JSON.parse(x.state); roomStates.push(st); have.add(x.id); } catch {} }
     const out = summarize(JSON.parse(r.lesson), ev, roomStates);
     for (const x of out.rooms) x.replay = have.has(x.room);
-    return json(res, 200, { ...out, topic: r.topic, level: r.level, sims, races });
+    return json(res, 200, { ...out, topic: r.topic, level: r.level, sims, races, read_url: readUrl });
   }
   return false;
 }

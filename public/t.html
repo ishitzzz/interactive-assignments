@@ -81,5 +81,8 @@ async function load(){
   if(h===window._last) return; window._last=h; const y=scrollY; document.getElementById('m').innerHTML=h; scrollTo(0,y); wireCp();
 }
 document.getElementById('m').addEventListener('click',async e=>{ const a=e.target.closest('[data-delstu]'); if(!a) return; e.preventDefault(); const names=String(a.dataset.delstu).split(','); if(!confirm('Remove '+names.join(' and ')+', their answers and their solo sessions from these results? This cannot be undone.')) return; for(const name of names){ const r=await fetch(`/api/assignments/${AID}/student-delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,name})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error){alert(j.error||'Could not remove them. Try again.');return;} } load(); });
-load(); checkUnverifiedSims(); setInterval(()=>{ if(!document.hidden) load(); },6000);
+// The owner's teacher page is not a link anyone else can open: /t/<id> alone says "not valid" to
+// them. So the page prints its own read-only address, taken from the results payload.
+async function showReadLink(){ try{ const d=await (await fetch(`/api/assignments/${AID}/results${KQ}`)).json(); if(!d||!d.read_url) return; const box=document.createElement('div'); box.className='sans'; box.style.cssText='margin:0 0 14px;font-size:13px;color:#626569'; const u=location.origin+d.read_url; box.innerHTML='<b style="color:#21242c;font-weight:600">Read-only teacher link</b> <a href="'+u+'">'+u+'</a><div style="margin-top:4px">Anyone with this link can see the results and the sim check, and cannot change anything.</div>'; const main=document.querySelector('main')||document.body; main.insertBefore(box, main.firstChild); }catch(e){} }
+load(); checkUnverifiedSims(); showReadLink(); setInterval(()=>{ if(!document.hidden) load(); },6000);
 </script></body></html>
