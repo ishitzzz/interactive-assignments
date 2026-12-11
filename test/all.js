@@ -53,6 +53,9 @@ if (skipWhy) {
   try { execFileSync('node', ['test/t-panel.mjs'], { env: { ...env, PN_PORT: '3495', PN_SHOT: '/tmp/shots/panel-phone-menu.png', PN_SHOT_RESULTS: '/tmp/shots/panel-demo-results.png' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
   // A failed generation keeps its dashboard row and shows the provider's own words; the editor's
   // "Make it better" stays inert until there is something to act on.
+  // The demo teacher link on the front page must work on a running install, not only after a fresh
+  // seed, so the demo row's key is repaired at boot.
+  try { execFileSync('node', ['test/t-demokey.mjs'], { env: { ...env, DK_PORT: '3491' }, stdio: 'inherit', timeout: 100000 }); } catch { code = 1; }
   // Token accounting: prompt and completion kept apart per call, including the usage from a 200
   // that returned no text, so the usage log can answer what a call actually cost.
   try { execFileSync('node', ['test/t-usage-tokens.mjs'], { env: { ...env }, stdio: 'inherit', timeout: 60000 }); } catch { code = 1; }

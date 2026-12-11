@@ -9,7 +9,7 @@ import { findResources } from './lib/resources.js';
 import { verifyKeys, review, questionsOf } from './lib/keycheck.js';
 import { canCheck, checkSim } from './lib/simcheck.js';
 import { llmLog, gateway } from './lib/llm.js';
-import { seedDemo } from './lib/seed.js';
+import { seedDemo, DEMO } from './lib/seed.js';
 import { ensureShowcase } from './lib/showcase.js';
 import { buildInfo, buildLine, injectBuild } from './lib/build.js';
 import * as persist from './lib/persist.js';
@@ -84,6 +84,17 @@ async function boot() {
   try { if (!fromNeon && await persist.restore()) console.log('[persist] restored snapshot'); } catch (e) { restoreOk = false; persist.block(); console.error(JSON.stringify({ level: 'error', msg: 'persist restore failed, saving disabled so the stored copy is not overwritten', error: e.message })); }
   if (restoreOk) {
     try { const ran = migrate(db); if (ran.length) console.log('[migrate]', JSON.stringify(ran)); } catch (e) { console.error('[migrate]', e.message); }
+    // A running install restores its database from the snapshot, so the demo row can still carry a
+    // key generated before DEMO_TEACHER_KEY existed, and the front page's "See the teacher view"
+    // link then lands on "This teacher link is not valid". Repair that one row on every boot, so
+    // the documented key is true on a running install and not only on a fresh seed.
+    try {
+      const before = db.prepare('SELECT teacher_key FROM assignments WHERE id=?').get(DEMO.id);
+      if (before && before.teacher_key !== DEMO.key) {
+        db.prepare('UPDATE assignments SET teacher_key=? WHERE id=?').run(DEMO.key, DEMO.id);
+        console.log('[demo] teacher key repaired for ' + DEMO.id);
+      }
+    } catch (e) { console.error('[demo] key repair failed: ' + e.message); }
     // A reviewed correction list, applied only when it exists in the deploy. Every entry is matched
     // exactly (lesson, question, the option the key is on, the option it belongs on); anything that
     // does not match is skipped and logged, never forced. This is the only path that moves a key.
