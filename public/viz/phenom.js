@@ -34,8 +34,12 @@ function processItems(data) {
 export function mount(host, data, ctx) {
   const W = 320, H = 210, pad = 8;
   const items = Array.isArray(data.items) && data.items.length ? data.items : processItems(data);
-  const svg = el('svg', { width: '100%', height: 'auto', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': data.caption || data.title || 'diagram' });
+  // height="auto" is not a valid SVG length attribute and every browser logs an error for it, which
+  // a console-error check reads as a broken page. The viewBox keeps the aspect ratio; the height
+  // belongs in CSS.
+  const svg = el('svg', { width: '100%', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': data.caption || data.title || 'diagram' });
   svg.style.display = 'block';
+  svg.style.height = 'auto';
   const g = el('g', {});
   svg.append(g);
   const wrap = document.createElement('div');
