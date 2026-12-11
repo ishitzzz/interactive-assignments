@@ -17,6 +17,7 @@ a{color:inherit}
 .ghostb{display:inline-block;border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:11px 20px;border-radius:12px;font-size:15px;font-weight:600}
 .ghostb:hover{border-color:var(--mut)}
 .hd .sm{padding:8px 15px;font-size:14px}
+.hd .menu{display:none;margin-left:4px;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:600 14px Lato,sans-serif;color:var(--ink);cursor:pointer}
 .wrap{max-width:1120px;margin:auto;padding:0 22px}
 .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:64px 0 44px}
 .kick{color:var(--amber);font-weight:700;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:14px}
@@ -59,14 +60,18 @@ a{color:inherit}
 .band{padding:28px}
 .end h2{font-size:30px}
 .hd nav{display:none}
+.hd nav.open{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:64px;background:#fff;border-bottom:1px solid var(--line);padding:8px 22px 14px;gap:2px;z-index:30}
+.hd nav.open a{padding:11px 0;font-size:16px}
+.hd .menu{display:inline-flex}
 .hd .btn{display:none}
 }
 </style></head><body>
 <header class="hd"><div class="in">
 <a class="wm" href="/">Assign<b>Loop</b></a>
-<nav><a href="#how">How it works</a><a href="#together">Together</a><a href="#teachers">For teachers</a></nav>
+<nav id="hnav"><a href="#how">How it works</a><a href="#together">Together</a><a href="#teachers">For teachers</a></nav>
 <a class="ghostb sm" style="padding:8px 15px;font-size:14px" href="/login">Log in</a>
 <a class="btn sm" href="/signup">Sign up free</a>
+<button class="menu" type="button" aria-expanded="false" aria-controls="hnav">Menu</button>
 </div></header>
 
 <main class="wrap">
@@ -75,7 +80,7 @@ a{color:inherit}
 <div class="kick">For teachers and tutors</div>
 <h1>Assignments that <em>teach back.</em></h1>
 <p>Describe a topic. Get one link with live graphs, simulations and questions that adapt to each student. Students share the link and learn side by side, in pairs or in groups you set.</p>
-<div class="cta"><a class="btn" href="/signup">Make an assignment</a><a class="ghostb" href="/a/demo0001">Try the demo</a></div>
+<div class="cta"><a class="btn" href="/signup">Make an assignment</a><a class="ghostb" href="/a/demo0001">Try the demo</a><a class="ghostb" href="/t/demo0001?key=demo-teacher-key">See the teacher view</a></div>
 </div>
 <div class="ph"><img src="/assets/land-group-table.jpg" alt="Four students in school uniform working together around one laptop"></div>
 </section>
@@ -123,7 +128,7 @@ a{color:inherit}
 <section class="end">
 <h2>Ready when your next class is.</h2>
 <p>Free for teachers and students. No card needed.</p>
-<div class="cta" style="justify-content:center"><a class="btn" href="/signup">Sign up free</a><a class="ghostb" href="/a/demo0001">Try the demo</a></div>
+<div class="cta" style="justify-content:center"><a class="btn" href="/signup">Sign up free</a><a class="ghostb" href="/a/demo0001">Try the demo</a><a class="ghostb" href="/t/demo0001?key=demo-teacher-key">See the teacher view</a></div>
 </section>
 </main>
 
@@ -132,6 +137,8 @@ a{color:inherit}
 <span><a href="/gallery" style="text-decoration:none">Explore assignments</a></span>
 </div></footer>
 <script>
+// On a phone the section links are hidden, so they need a visible way to open: the Menu button.
+document.addEventListener('click',function(e){var b=e.target.closest('.hd .menu'); if(!b) return; var n=document.querySelector('.hd nav'); if(!n) return; var open=n.classList.toggle('open'); b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=open?'Close':'Menu';});
 setTimeout(async()=>{ if(!/[?&]build=1/.test(location.search)) return; if(document.querySelector('.ia-build')) return;
  const m=document.querySelector('meta[name="ia-build"]'); const g=k=>m?(m.dataset[k]||''):'';
  const boot=Math.random().toString(36).slice(2,8);
