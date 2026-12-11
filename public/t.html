@@ -29,11 +29,12 @@ async function checkUnverifiedSims(){
     box.style.cssText='margin:0 0 14px;font-size:13px;color:#626569';
     box.innerHTML='<b style="color:#21242c;font-weight:600">Simulation</b> '+list.map(s=>words(s.verdict)).join(' · ')+
       '<div style="margin-top:4px">The check runs in this browser: the sim loads, draws, declares its axes, answers its controls and fits the student frame. It is not a test of every path a student might take.</div>';
-    // The box lives beside <main>, not inside it: the results render replaces main's innerHTML,
-    // and a box inside it disappeared on the second paint, so a teacher could not see the verdict.
+    // The results render replaces main's innerHTML, which removed this box on the second paint.
+    // Keep one element and put it back at the top of main after every render (keepSimBox).
     const old=document.getElementById('simstate'); if(old) old.remove();
+    window._simBox=box;
     const main=document.querySelector('main')||document.body;
-    (main.parentNode||document.body).insertBefore(box, main);
+    main.insertBefore(box, main.firstChild);
     if(READONLY) return;
     let pending=0;
     for(const s of list){
@@ -49,6 +50,8 @@ async function checkUnverifiedSims(){
     if(pending && !window._recheckedSim){ window._recheckedSim=1; setTimeout(checkUnverifiedSims, 9000); }
   }catch(e){}
 }
+// Put the sim line back at the top of main after a render replaced its contents.
+function keepSimBox(){ const b=window._simBox; if(!b) return; const m=document.getElementById('m'); if(!m) return; if(b.parentNode!==m||m.firstChild!==b) m.insertBefore(b, m.firstChild); }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',skipped:'skip',not_reached:'-'};
 function wireCp(){ const b=document.getElementById('cplink'); if(!b) return; b.onclick=async()=>{ const u=location.origin+'/a/'+AID; try{ await navigator.clipboard.writeText(u); b.textContent='Copied'; setTimeout(()=>{b.textContent='Copy student link';},1500); }catch(e){ prompt('Copy this link',u); } }; }
@@ -59,7 +62,7 @@ async function load(){
   let h=`<p class="sans mute" style="margin:0">Results</p><h1>${esc(d.title)}</h1>
   <p class="sans mute" style="margin:0 0 10px"><b style="color:var(--ink)">${d.total_students}</b> student${d.total_students==1?'':'s'} joined, <b style="color:var(--ink)">${d.completed}</b> finished.</p>
   <div class="sans" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px"><button type="button" class="btn sm" id="cplink">Copy student link</button><a class="btn ghost sm" href="/a/${AID}">Open student page</a><a class="btn ghost sm" href="/pv/${AID}${KEY?'?key='+encodeURIComponent(KEY):''}" target="_blank" rel="noopener">Preview as a student</a>${READONLY?"":`<a class="btn ghost sm" href="/ed/${AID}${KQ}">Edit assignment</a><a class="btn ghost sm" href="/g/${AID}${KQ}">Groups</a>`}<a class="btn ghost sm" href="/e/${AID}${KQ}">Simulation and resources</a></div>`;
-  if(!d.total_students){ h+=`<div class="card sans" style="text-align:center;padding:28px 20px"><b style="font-size:18px">No students yet</b><p class="mute" style="margin:8px auto 14px;max-width:440px">Send your students the student link. Their answers, stuck points and time will show here as they work.</p><p style="margin:0"><code>${esc(location.origin)}/a/${AID}</code></p></div>`; if(h!==window._last){ window._last=h; document.getElementById('m').innerHTML=h; } wireCp(); return; }
+  if(!d.total_students){ h+=`<div class="card sans" style="text-align:center;padding:28px 20px"><b style="font-size:18px">No students yet</b><p class="mute" style="margin:8px auto 14px;max-width:440px">Send your students the student link. Their answers, stuck points and time will show here as they work.</p><p style="margin:0"><code>${esc(location.origin)}/a/${AID}</code></p></div>`; if(h!==window._last){ window._last=h; document.getElementById('m').innerHTML=h; keepSimBox(); } wireCp(); return; }
   const pc=x=>x.first_try_rate==null?'no data yet':Math.round(x.first_try_rate*100)+'% right first try';
   const who=g=>{ const names=g.names||[], rm=g.rooms, head=(names.length?names.join(', '):'nobody')+', '+rm+' attempt'+(rm===1?'':'s'); return g.answers?head+', '+g.first+' of '+g.answers+' answer'+(g.answers===1?'':'s')+' right first try ('+Math.round(g.first/g.answers*100)+'%)':head+', no answers yet'; };
   { const col=v=>v==null?'#f1f2f8':v>=0.7?'#c9f0de':v<0.4?'#fbd3d1':'#fdeec8'; const ink=v=>v==null?'#9aa1b8':v>=0.7?'#0b7a52':v<0.4?'#b4232f':'#8a5a0a';
@@ -86,7 +89,7 @@ async function load(){
     h+=q.options.map(o=>`<div class="row"><span style="width:40%">${esc(o.text)}${o.correct?' <b style="color:var(--ok)">(correct)</b>':`<br><span class="mute" style="font-size:12.5px">${esc(o.misconception)}</span>`}</span><div class="pbar"><i style="width:${o.picks/tot*100}%;background:${o.correct?'#12b76a':'#f04438'}"></i></div><span>${o.picks}</span></div>`).join('')+'</div>';
   });
   if((d.bonus||[]).length) h+=`<div class="card sans"><b>Bonus and extra-practice questions</b><div class="mute" style="font-size:13px;margin:4px 0 8px">Shown to students who needed more practice or a harder question. Not part of Q1 to Q${qs.length}.</div>${d.bonus.map(x=>`<div class="row"><span style="width:70%">${esc(x.stem)}</span><span>${x.right} of ${x.answers} right</span></div>`).join('')}</div>`;
-  if(h===window._last) return; window._last=h; const y=scrollY; document.getElementById('m').innerHTML=h; scrollTo(0,y); wireCp();
+  if(h===window._last) return; window._last=h; const y=scrollY; document.getElementById('m').innerHTML=h; keepSimBox(); scrollTo(0,y); wireCp();
 }
 document.getElementById('m').addEventListener('click',async e=>{ const a=e.target.closest('[data-delstu]'); if(!a) return; e.preventDefault(); const names=String(a.dataset.delstu).split(','); if(!confirm('Remove '+names.join(' and ')+', their answers and their solo sessions from these results? This cannot be undone.')) return; for(const name of names){ const r=await fetch(`/api/assignments/${AID}/student-delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,name})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error){alert(j.error||'Could not remove them. Try again.');return;} } load(); });
 // The owner's teacher page is not a link anyone else can open: /t/<id> alone says "not valid" to

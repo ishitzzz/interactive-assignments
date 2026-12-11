@@ -37,8 +37,14 @@ const doc = d1.window.document;
 const box = doc.getElementById('simstate');
 ok(!!box, 'a passing verdict shows a sim line on the teacher page');
 ok(box && /checked and passed/.test(box.textContent), 'the line says checked and passed', box && box.textContent.slice(0, 80));
-ok(box && !doc.querySelector('main').contains(box), 'the sim line lives outside <main>, so the results render cannot wipe it', box && box.parentNode.tagName);
+ok(box && box.parentNode === doc.querySelector('main') && doc.querySelector('main').firstChild === box, 'the sim line sits at the top of <main>', box && box.parentNode && box.parentNode.tagName);
 ok(/No students yet/.test(doc.querySelector('main').textContent), 'the results still rendered under it');
+// A second render replaces main's contents; the line must come back, at the top, exactly once.
+await d1.window.load();
+await sleep(200);
+const again = doc.getElementById('simstate');
+ok(again && again === box && doc.querySelector('main').firstChild === again, 'the sim line survives a second render, once', again ? again.parentNode.tagName : 'gone');
+ok(doc.querySelectorAll('#simstate').length === 1, 'only one sim line after two renders');
 ok(doc.querySelectorAll('iframe').length === 0, 'a passing sim starts no check frame');
 
 const d2 = await run([{ sim_id: 'sim1', verdict: null }]);
