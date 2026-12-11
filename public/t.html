@@ -16,10 +16,23 @@ const READONLY=String(KEY||'').startsWith('ro-');
 // the check page runs our driver in a hidden frame and posts the verdict back. A read-only visitor
 // cannot do this, because recording a verdict needs the teacher key.
 async function checkUnverifiedSims(){
-  if(READONLY) return;
   try{
     const sims=await (await fetch(`/api/assignments/${AID}/sims${KQ}`)).json();
-    for(const s of (Array.isArray(sims)?sims:[])){
+    const list=Array.isArray(sims)?sims:[];
+    if(!list.length) return;
+    // Every sim's state in words, so "not checked yet" is visible instead of a mystery. A check
+    // that could not run says so; it does not blame the simulation.
+    const words=(v)=>v==='pass'?'checked and passed':v==='fail'?'checked and failed':v==='unknown'?'check could not run in this browser':'not checked yet';
+    const box=document.createElement('div');
+    box.id='simstate';
+    box.className='sans';
+    box.style.cssText='margin:0 0 14px;font-size:13px;color:#626569';
+    box.innerHTML='<b style="color:#21242c;font-weight:600">Simulation</b> '+list.map(s=>words(s.verdict)).join(' · ')+
+      '<div style="margin-top:4px">The check runs in this browser: the sim loads, draws, declares its axes, answers its controls and fits the student frame. It is not a test of every path a student might take.</div>';
+    const main=document.querySelector('main')||document.body;
+    main.insertBefore(box, main.firstChild);
+    if(READONLY) return;
+    for(const s of list){
       if(s.verdict==='pass') continue;
       const f=document.createElement('iframe');
       f.style.cssText='position:fixed;left:-10000px;top:0;width:420px;height:700px;border:0';
