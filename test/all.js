@@ -15,6 +15,8 @@ execFileSync('node', ['test/ladder.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The budget and the sufficiency metric are deterministic and need no model call: both must stay
 // green offline.
 execFileSync('node', ['test/budget.mjs'], { stdio: 'inherit', timeout: 60000 });
+// Declared-line domains are pure arithmetic: the code owns where a straight-line curve ends.
+execFileSync('node', ['test/linechart.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/sufficiency.mjs'], { stdio: 'inherit', timeout: 60000 });
 let topicFail = 0;
 try { execFileSync('node', ['test/topic.mjs'], { stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
