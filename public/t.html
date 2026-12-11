@@ -29,16 +29,24 @@ async function checkUnverifiedSims(){
     box.style.cssText='margin:0 0 14px;font-size:13px;color:#626569';
     box.innerHTML='<b style="color:#21242c;font-weight:600">Simulation</b> '+list.map(s=>words(s.verdict)).join(' · ')+
       '<div style="margin-top:4px">The check runs in this browser: the sim loads, draws, declares its axes, answers its controls and fits the student frame. It is not a test of every path a student might take.</div>';
+    // The box lives beside <main>, not inside it: the results render replaces main's innerHTML,
+    // and a box inside it disappeared on the second paint, so a teacher could not see the verdict.
+    const old=document.getElementById('simstate'); if(old) old.remove();
     const main=document.querySelector('main')||document.body;
-    main.insertBefore(box, main.firstChild);
+    (main.parentNode||document.body).insertBefore(box, main);
     if(READONLY) return;
+    let pending=0;
     for(const s of list){
       if(s.verdict==='pass') continue;
+      pending++;
       const f=document.createElement('iframe');
       f.style.cssText='position:fixed;left:-10000px;top:0;width:420px;height:700px;border:0';
       f.src=`/api/assignments/${AID}/sim/${s.sim_id}/checkpage${KQ}`;
       document.body.appendChild(f);
     }
+    // Once the check posts its verdict, show it without making the teacher reload. One retry only:
+    // a check that cannot run says so and must not be re-fired every few seconds.
+    if(pending && !window._recheckedSim){ window._recheckedSim=1; setTimeout(checkUnverifiedSims, 9000); }
   }catch(e){}
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
