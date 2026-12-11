@@ -41,14 +41,14 @@ export default async function (req, res, u, p) {
   if (p === '/api/my/assignments') {
     const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
     const arch = u.searchParams.get('archived') === '1' ? 1 : 0;
-    const rows = db.prepare("SELECT id,topic,level,board,status,created_at,lesson,archived FROM assignments WHERE owner_id=? AND status!='cancelled' AND archived=? ORDER BY created_at DESC").all(me.id, arch);
+    const rows = db.prepare("SELECT id,topic,level,board,status,created_at,lesson,archived,error,error_detail FROM assignments WHERE owner_id=? AND status!='cancelled' AND archived=? ORDER BY created_at DESC").all(me.id, arch);
     return json(res, 200, rows.map((r) => {
       let st = { n: 0, c: 0 }; let L = null; if (r.lesson) { try { st = statsFor(r); } catch {} try { L = JSON.parse(r.lesson); } catch {} }
       const la = db.prepare("SELECT MAX(ts) t FROM events WHERE aid=? AND student NOT IN ('Teacher','Helper')").get(r.id);
       // One deterministic check per row, no model call: does the lesson still
       // teach what its title says? A mismatch gets a chip, the lesson still serves.
       let topicFlag = '', topicChipLabel = ''; if (L) { try { const d = topicDrift(L, L.title || r.topic); if (d.drift) { topicFlag = d.message; topicChipLabel = topicChip(L); } } catch {} }
-      return { last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel };
+      return { last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
     }));
   }
   return false;

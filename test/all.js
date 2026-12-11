@@ -51,6 +51,10 @@ if (skipWhy) {
   // A reteach card has to be passable on a phone: the test walks two wrong tries and fails unless
   // the card's Continue is actually on screen.
   try { execFileSync('node', ['test/t-panel.mjs'], { env: { ...env, PN_PORT: '3495', PN_SHOT: '/tmp/shots/panel-phone-menu.png', PN_SHOT_RESULTS: '/tmp/shots/panel-demo-results.png' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
+  // A failed generation keeps its dashboard row and shows the provider's own words; the editor's
+  // "Make it better" stays inert until there is something to act on.
+  try { execFileSync('node', ['test/t-panel2.mjs'], { env: { ...env, P2_PORT: '3494' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
+  try { execFileSync('node', ['test/t-panel3.mjs'], { env: { ...env, P3_PORT: '3493' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
   try { execFileSync('node', ['test/t-simgate.mjs'], { env: { ...env, SG_PORT: '3498', SG_SHOT: '/tmp/shots/simgate-phone.png' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
   try { execFileSync('node', ['test/t-reteach.mjs'], { env: { ...env, RT_PORT: '3496', RT_SHOT: '/tmp/shots/reteach-phone.png' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
   if (simFail) code = 1;
