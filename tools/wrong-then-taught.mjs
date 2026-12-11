@@ -77,24 +77,30 @@ export function drivePath(lesson, log = () => {}) {
 
 // After the path: can the student now do the same item type, and one harder item of the same
 // concept? The model sees only the reteach card, which is what the student sees.
-export async function judgePath(lesson, path, log = () => {}) {
+export async function judgePath(lesson, path, log = () => {}, opts = {}) {
   if (path.error) return { error: path.error };
   const conceptName = ((lesson.concepts || []).find((c) => c.id === path.concept) || {}).name || '';
-  const card = (path.reteach[0] && [path.reteach[0].title, path.reteach[0].body].filter(Boolean).join('\n\n')) || (path.remedial && [path.remedial.title, path.remedial.body].filter(Boolean).join('\n\n')) || '';
+  const shipped = (path.reteach[0] && [path.reteach[0].title, path.reteach[0].body].filter(Boolean).join('\n\n')) || (path.remedial && [path.remedial.title, path.remedial.body].filter(Boolean).join('\n\n')) || '';
+  const block = (lesson.blocks || []).find((b) => (b.bid || b.id) === path.qid) || {};
+  const conceptBody = ((lesson.concepts || []).find((c) => c.id === path.concept) || {}).reteach;
+  const plain = [path.picked && path.picked[0] ? 'Your answer went with: ' + path.picked[0].text : '', (conceptBody && conceptBody.body) || '', block.explanation ? 'Why it works: ' + block.explanation : ''].filter(Boolean).join('\n\n');
+  const card = (opts.card === 'plain' ? plain : shipped);
   if (!card) return { concept: path.concept, verdict: 'fail', reason: 'the app showed no reteach text after two wrong tries', same: null, harder: null };
-  const held = await heldOut(lesson, 6);
+  const held = opts.held || await heldOut(lesson, 12);
   // Baseline: the same items with no lesson and no card at all. Anything the model answers cold is
   // not evidence that the path taught it, so it is dropped before scoring. Without this a pass on a
   // familiar topic means "the model already knew", which is not the question.
+  // The baseline is measured once and reused: run twice it flips items (temperature 0.2), and two
+  // cards then get scored on different item sets, which is not a comparison.
   const coldOk = [];
-  for (const q of held) {
+  for (const q of (opts.coldOk ? [] : held)) {
     const j = await ask('You are a student answering an exam question on your own. Use only what you already know. Answer in JSON {"answer": <option number>}.', 'QUESTION: ' + q.stem + '\n' + q.options.map((o, i) => i + ') ' + o.text).join('\n'));
     const pick = Number.isInteger(Number(j.answer)) ? Number(j.answer) : null;
     q.coldOk = pick === q.correct;
     if (q.coldOk) coldOk.push(q.stem);
   }
-  const usable = held.filter((q) => !q.coldOk);
-  log('baseline: answered cold ' + coldOk.length + ' of ' + held.length + ', so ' + usable.length + ' item(s) can measure teaching');
+  const usable = opts.usable || held.filter((q) => !q.coldOk);
+  log('baseline: answered cold ' + (opts.coldOk ? opts.coldOk.length : coldOk.length) + ' of ' + held.length + ', so ' + usable.length + ' item(s) can measure teaching');
   if (!usable.length) return { concept: conceptName || path.concept, verdict: 'unmeasured', reason: 'the model answered all ' + held.length + ' held-out items with no lesson at all, so this set cannot show whether the path taught anything', baseline: { cold: coldOk.length, of: held.length }, same: null, harder: null };
   const tagged = usable.filter((q) => conceptName && String(q.concept || '').toLowerCase().includes(String(conceptName).toLowerCase().slice(0, 6)));
   const harder = (tagged.length ? tagged : usable).slice(0, 2);
