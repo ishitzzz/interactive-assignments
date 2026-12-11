@@ -64,6 +64,65 @@ try {
     ok(sim.hasSkip === true && sim.skipEnabled === true, 'a skip is offered and enabled', String(sim.hasSkip) + '/' + String(sim.skipEnabled));
     ok(sim.skipInView === true, 'the skip is on screen at 390x844', String(sim.skipInView));
     await pg.screenshot({ path: process.env.SG_SHOT || '/downloads/simgate-phone.png' });
+
+    // The bar floats over the page, so the controls the line tells the student to move must be able
+    // to come out from under it. Measure the real sliders inside the simulation frame, scroll to the
+    // end of the block, and fail if any of them is still behind the bar or off the screen.
+    let fr = null;
+    for (let k = 0; k < 30 && !fr; k++) {
+      fr = pg.frames().find((f) => /\/api\/sim\//.test(f.url()) && f !== pg.mainFrame()) || null;
+      if (!fr) await wait(500);
+    }
+    const boxes = async () => {
+      if (!fr) return { sliders: [], iframe: null, bar: null };
+      const sl = await fr.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll('input[type=range],input[type=number],button')) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) out.push({ tag: el.tagName.toLowerCase(), top: r.top, bottom: r.bottom, h: r.height });
+        }
+        return out;
+      });
+      const pgm = await pg.evaluate(() => {
+        const f = document.querySelector('iframe.sim'), b = document.querySelector('.nxt.simnxt');
+        const rf = f ? f.getBoundingClientRect() : null, rb = b ? b.getBoundingClientRect() : null;
+        return { iframe: rf && { top: rf.top, bottom: rf.bottom, left: rf.left, height: rf.height }, bar: rb && { top: rb.top, bottom: rb.bottom, height: rb.height }, vh: window.innerHeight };
+      });
+      return { sliders: sl.map((x) => ({ ...x, absTop: pgm.iframe ? pgm.iframe.top + x.top : null, absBottom: pgm.iframe ? pgm.iframe.top + x.bottom : null })), ...pgm };
+    };
+    const first = await boxes();
+    ok(first.sliders.length > 0, 'the simulation frame exposes real controls to measure', JSON.stringify(first.sliders.slice(0, 3)));
+    // Walk the block through every scroll position and record, per control, whether some position
+    // leaves it fully on screen and clear of the floating bar. A control the student can never reach
+    // is the dead end this test exists to catch.
+    const n = first.sliders.length;
+    const reachable = new Array(n).fill(false);
+    let shotAt = null;
+    const maxScroll = await pg.evaluate(() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
+    for (let y = 0; y <= maxScroll; y += 60) {
+      await pg.evaluate((yy) => window.scrollTo(0, yy), y);
+      await wait(120);
+      const b = await boxes();
+      if (!b.bar) continue;
+      let allClear = b.sliders.length === n;
+      b.sliders.forEach((x, i) => {
+        const clear = x.absTop >= 0 && x.absBottom <= b.bar.top - 2 && x.absBottom <= b.vh;
+        if (clear) reachable[i] = true; else allClear = false;
+      });
+      if (allClear && shotAt === null) shotAt = y;
+    }
+    const missed = reachable.map((r, i) => (r ? null : first.sliders[i])).filter(Boolean);
+    ok(missed.length === 0, 'every control in the simulation can be scrolled clear of the bar', JSON.stringify({ n, missed }));
+    // Slack under the bar, so a simulation whose last control sits at the very bottom of the card can
+    // still be scrolled clear of it rather than ending up permanently behind it.
+    const slack = await pg.evaluate(() => {
+      const sec = document.querySelector('section.simsec'), b = document.querySelector('.nxt.simnxt');
+      return { pad: sec ? parseFloat(getComputedStyle(sec).paddingBottom) : -1, barH: b ? b.getBoundingClientRect().height : 0 };
+    });
+    ok(slack.pad >= slack.barH, 'the block reserves at least the bar height below the bar', JSON.stringify(slack));
+    await pg.evaluate((yy) => window.scrollTo(0, yy), shotAt == null ? maxScroll : shotAt);
+    await wait(400);
+    await pg.screenshot({ path: process.env.SG_SHOT2 || '/downloads/simgate-phone-scrolled.png' });
     const clicked = await pg.evaluate(() => {
       const s = document.querySelector('.nxt.simnxt .simskip');
       if (!s || s.disabled) return 'no skip';
