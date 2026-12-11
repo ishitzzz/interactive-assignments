@@ -29,5 +29,10 @@ const text = ladderText(q);
 ok(/Worked example:/.test(text) && /Your turn:/.test(text), 'the card labels every step');
 ok(text.indexOf('Worked example:') < text.indexOf('Your turn:'), 'the card runs in fade order');
 ok(ladderText({ stem: 'What is 1/2 + 1/4?', explanation: 'Find a common denominator.' }).includes('common denominator'), 'a one-sentence explanation still yields a ladder');
+// A step that states no result has nothing to fade: it must not blank an input instead.
+const km = { stem: 'When should you include the X in the group?', explanation: "Don't-care terms are used strategically to form larger groups of 1s, which results in simpler Boolean expressions. They are not mandatory to cover and should only be included if they contribute to minimization." };
+const K = buildLadder(km);
+ok(K.every((s) => !/____s/.test(s.text)), 'a label like 1s is never blanked', JSON.stringify(K.map((s) => s.text)));
+ok(K.map((s) => s.kind).join(',') === 'worked,clean', 'no stated result gives a two-rung ladder, not a broken four-rung one', K.map((s) => s.kind).join(','));
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
