@@ -60,6 +60,12 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/dedupe-log') { if (!adminOk()) return json(res, 403, { error: 'no' }); try { const lines = readFileSync(join(process.env.IA_DATA_DIR || 'data', 'dedupe.jsonl'), 'utf8').trim().split('\n').filter(Boolean).slice(-200).map((l) => { try { return JSON.parse(l); } catch { return { raw: l }; } }); return json(res, 200, { count: lines.length, rows: lines }); } catch { return json(res, 200, { count: 0, rows: [] }); } }
     if (p === '/api/neon-parity') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await neon.parity()) || { enabled: false }); }
     if (p === '/api/llm-stats') { if (!adminOk()) return json(res, 403, { error: 'no' }); return json(res, 200, (await gateway()).stats(Number(new URL(req.url, 'http://x').searchParams.get('s') || 3600) * 1000)); }
+    // A read-only key must not open the editor at all: the write routes already refuse it, but a page
+    // that opens and then fails every action reads as broken. Say so on the page instead.
+    if (/^\/ed\/\w+$/.test(p) && String(u.searchParams.get('key') || '').startsWith('ro-')) {
+      res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end('<!doctype html><meta charset="utf-8"><title>Read only</title><body style="font:16px/1.5 system-ui;padding:48px;color:#21242c"><h1 style="font-size:20px">This link is read only</h1><p>It opens the results and the lesson, and cannot change them. The teacher who owns this assignment has the editing link.</p></body>');
+    }
     // pages
     const pages = { '/': 'landing.html', '/alt': 'alt.html', '/login': 'auth.html', '/signup': 'auth.html', '/dashboard': 'dashboard.html', '/new': 'new.html', '/gallery': 'gallery.html' };
     let file = pages[p] || (p.match(/^\/e\/\w+$/) ? 'e.html' : p.match(/^\/ed\/\w+$/) ? 'ed.html' : p.match(/^\/g\/\w+$/) ? 'g.html' : p.match(/^\/a\/\w+$/) ? 'a.html' : p.match(/^\/t\/\w+$/) ? 't.html' : p.match(/^\/pv\/\w+$/) ? 'pv.html' : p.slice(1));

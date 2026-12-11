@@ -54,9 +54,12 @@ text visible as soon as it exists, images and the sim landing into their slots w
    folding, no fuzzy match; never-given differs from given-empty. Done: `lib/simkey.js`,
    `test/t-simkey.mjs` (13). Still to do: the store itself, and a cached sim may only be served when
    its check came back as run, never while pending.
-3. **Prefetch.** Start the sim, the images and the annotations when a topic is typed, debounced, in the
-   background, so the teacher's time on the form is spent building. A prefetch is speculative for the
-   exact topic as typed and is discarded the moment any input changes.
+3. **Prefetch: OFF by default, and off until he says otherwise.** He told us not to generate anything
+   ahead of the request, and "build in parts" allows showing parts as they arrive, not spending
+   requests while a teacher is still typing. Nothing in a deployed build may spend a request before
+   Build is pressed. What stays: parallelism after the button, and each part shown the moment it is
+   ready. Any timing number must be measured with no warm cache and no hidden head start, with early
+   text and all-parts-ready reported separately.
 4. **Stream.** Show the lesson text as soon as it exists and fill the sim, image and annotation slots as
    they land, rather than holding a spinner until every stage finishes.
 5. **Then the sim prompt cut, with the gate first.** SIM_SYSTEM (lib/generate.js:611) is 5,682 chars,
