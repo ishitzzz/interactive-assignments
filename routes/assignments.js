@@ -84,7 +84,7 @@ export default async function (req, res, u, p) {
     if (!a.topic) return json(res, 409, { error: 'There is no topic stored for this assignment.' });
     if (overLimit('gen|all', Number(process.env.IA_GEN_DAILY) || 40, 86400000)) return json(res, 429, { error: 'The free daily limit for new assignments is used up. Try again tomorrow.' });
     if (db.prepare("SELECT count(*) n FROM assignments WHERE owner_id=? AND status='generating'").get(me.id).n >= 2) return json(res, 429, { error: 'Two assignments are already being built. Wait for one to finish.' });
-    db.prepare("UPDATE assignments SET status='generating', error=NULL, progress='Starting', lesson=NULL WHERE id=?").run(m[1]);
+    db.prepare("UPDATE assignments SET status='generating', error=NULL, progress='Starting', lesson=NULL, gen_started_at=? WHERE id=?").run(Date.now(), m[1]);
     for (const t of ['jobs', 'sims', 'resources']) db.prepare(`DELETE FROM ${t} WHERE aid=?`).run(m[1]);
     runGeneration(m[1], { topic: a.topic || '', level: a.level || '', board: a.board || '', language: a.language || '' });
     return json(res, 200, { ok: true, id: m[1] });
@@ -109,6 +109,7 @@ export default async function (req, res, u, p) {
     const id = newId(4), key = newId(8);
     db.prepare("INSERT INTO assignments(id,teacher_key,topic,level,board,language,status,created_at,progress,owner_id) VALUES(?,?,?,?,?,?,'generating',?,?,?)")
       .run(id, key, (b.topic || '').trim() || String(b.source).trim().slice(0, 60), b.level.trim(), (b.board || '').trim(), pickLanguage(b.language, b.topic, b.level, b.notes, String(b.source || '').slice(0, 500)), Date.now(), 'Starting', me.id);
+    db.prepare('UPDATE assignments SET gen_started_at=? WHERE id=?').run(Date.now(), id);
     runGeneration(id, { source: String(b.source || '').slice(0, 20000), topic: (b.topic || '').trim(), level: b.level.trim(), board: b.board, language: pickLanguage(b.language, b.topic, b.level, b.notes, String(b.source || '').slice(0, 500)), notes: b.notes });
     return json(res, 200, { id, teacher_key: key });
   }

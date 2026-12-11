@@ -27,7 +27,13 @@ export default async function (req, res, u, p) {
   if ((m = p.match(/^\/api\/challenge\/(\w+)$/))) { const lb = leaderboard(m[1]); if (!lb) return json(res, 404, { error: 'no such challenge' }); const a = getA(lb.aid); return json(res, 200, { ...lb, title: a?.topic || '' }); }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/status$/))) {
     const r = getA(m[1]); if (!r) return json(res, 404, { error: 'not found' });
-    if (r.status === 'generating' && Date.now() - Number(r.created_at || 0) > 8 * 60000) { const why = 'This build ran past 8 minutes and stopped. Nothing you typed is lost, and Retry on the assignment will run it again.'; db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run(why, m[1]); return json(res, 200, { status: 'failed', progress: r.progress, error: why }); }
+    // Measured from when THIS build started, not when the assignment was first created: a retry on
+    // an old assignment would otherwise be failed on its first status poll while it was working.
+    // A stage that is still running and still reporting keeps the row alive, so the message and the
+    // row cannot disagree: only a build with nothing running behind it is failed at eight minutes.
+    const runningNow = db.prepare("SELECT max(updated) u FROM jobs WHERE aid=? AND status='running'").get(m[1]);
+    const stageAlive = !!(runningNow && runningNow.u && Date.now() - Number(runningNow.u) < 120000);
+    if (r.status === 'generating' && !stageAlive && Date.now() - Number(r.gen_started_at || r.created_at || 0) > 8 * 60000) { const why = 'This build ran past 8 minutes and stopped. Nothing you typed is lost, and Retry on the assignment will run it again.'; db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run(why, m[1]); return json(res, 200, { status: 'failed', progress: r.progress, error: why }); }
     return json(res, 200, { status: r.status, progress: r.progress, error: r.error });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)$/)) && req.method === 'GET') {
