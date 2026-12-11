@@ -44,10 +44,10 @@ export default async function (req, res, u, p) {
   if ((m = p.match(/^\/api\/sim\/(\w+)\/(\w+)$/))) {
     const s = db.prepare('SELECT html, verdict, verdict_hash FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]);
     if (!s) { res.writeHead(404); return res.end('no sim'); }
-    // The gate: a sim is served only when a check came back as a pass for exactly these bytes. Off by
-    // default until every sim has a path to a verdict, because a sim built before the check existed
-    // has no verdict and would go blank for students. IA_SIM_GATE=1 turns it on.
-    if (process.env.IA_SIM_GATE === '1') {
+    // The gate: a sim is served only when a check came back as a pass for exactly these bytes. This
+    // is the serve path, not an option: a sim with no verdict, an unknown one, or a failed one is
+    // never handed to a student, whatever its HTML says.
+    {
       const { simHash } = await import('../lib/simverdict.js');
       if (s.verdict !== 'pass' || s.verdict_hash !== simHash(s.html)) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });

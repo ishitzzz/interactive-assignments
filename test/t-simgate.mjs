@@ -10,7 +10,7 @@ const dir = mkdtempSync(join(tmpdir(), 'ia-gate-'));
 const dbFile = join(dir, 'ia.sqlite');
 process.env.IA_DB = dbFile;
 const port = 3400 + Math.floor(Math.random() * 500);
-const srv = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(port), IA_DB: dbFile, IA_SEED: '0', IA_SIM_GATE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+const srv = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(port), IA_DB: dbFile, IA_SEED: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let boot = ''; srv.stdout.on('data', (d) => { boot += d; }); srv.stderr.on('data', (d) => { boot += d; });
 const B = 'http://127.0.0.1:' + port;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,7 +18,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
   let up = false;
   for (let i = 0; i < 80 && !up; i++) { try { up = (await fetch(B + '/api/build')).ok; } catch { await sleep(250); } }
-  ok(up, 'the server booted with the gate on', boot.slice(-300));
+  ok(up, 'the server booted', boot.slice(-300));
 
   const { db } = await import('../lib/db.js');
   const { simHash } = await import('../lib/simverdict.js');
@@ -43,6 +43,14 @@ try {
   db.prepare("UPDATE sims SET verdict='fail', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
   const failed = await body();
   ok(/Interactive part unavailable/.test(failed), 'a failing verdict is not served');
+
+  // The verdict is what decides a rebuild: a sim that passed must not count as needing one.
+  const { simsNeedingBuild } = await import('../lib/shared.js');
+  const lesson = { blocks: [{ type: 'sim', id: 's1' }] };
+  db.prepare("UPDATE sims SET verdict='pass', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
+  ok(simsNeedingBuild('g1', lesson).length === 0, 'a sim that passed does not count as needing a build');
+  db.prepare("UPDATE sims SET verdict='fail' WHERE aid=? AND sim_id=?").run('g1', 's1');
+  ok(simsNeedingBuild('g1', lesson).length === 1, 'a sim that failed does count as needing one');
 
   // A check that could not run in the teacher's browser is not a pass and not a served sim.
   db.prepare("UPDATE sims SET verdict='unknown', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
