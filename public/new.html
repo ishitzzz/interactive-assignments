@@ -21,6 +21,24 @@ const $=id=>document.getElementById(id);
 const tab=t=>{ $('paneT').hidden=t!=='T'; $('paneP').hidden=t!=='P'; $('tabT').classList.toggle('on',t==='T'); $('tabP').classList.toggle('on',t==='P'); if(t==='T') $('source').value=''; };
 $('tabT').onclick=()=>tab('T'); $('tabP').onclick=()=>tab('P');
 $('file').onchange=async()=>{const f=$('file').files[0]; if(f) $('source').value=(await f.text()).slice(0,20000); tab('P');};
+// What the build is doing, stage by stage. A minute of work is fine to watch; the same minute
+// behind a spinner is what makes it look like nothing is happening.
+const STAGE_ROWS=[['lesson','Lesson text'],['bank','Questions'],['sims','Simulation'],['keys','Answer key check'],['resources','Reading links']];
+const stagesHtml=s=>{
+  const by={}; (s.stages||[]).forEach(x=>{by[x.stage]=x;});
+  const mark=st=>st==='done'?'done':st==='running'?'working now':st==='failed'?'failed':st==='cancelled'?'stopped':'waiting';
+  let h='<div style="margin-top:10px;text-align:left"><b>Build</b>';
+  for(const [k,label] of STAGE_ROWS){
+    if(k==='lesson'){ h+='<div style="margin:4px 0">'+label+': '+(s.has_lesson?'done':mark((by.lesson||{}).status||'running'))+'</div>'; continue; }
+    const x=by[k]; if(!x) continue;
+    const err=x.error?' <span class="mute">'+String(x.error).replace(/[<>&]/g,'').slice(0,110)+'</span>':'';
+    h+='<div style="margin:4px 0">'+label+': '+mark(x.status)+(x.attempts>1?' (attempt '+x.attempts+')':'')+err+'</div>';
+  }
+  if(s.llm&&s.llm.model) h+='<div class="mute" style="margin-top:6px">Model answering: '+String(s.llm.model).replace(/[<>&]/g,'')+'</div>';
+  if(s.sims&&s.sims.length) h+='<div class="mute" style="margin-top:6px">Simulation check: '+s.sims.map(x=>String(x.verdict||'not checked yet')).join(', ')+'</div>';
+  return h+'</div>';
+};
+const allSettled=s=>{ const st=(s.stages||[]).map(x=>x.status); return st.length>0 && st.every(x=>x==='done'||x==='failed'||x==='cancelled'); };
 $('f').onsubmit=async e=>{
   e.preventDefault(); const bad=m=>{$('st').style.display='block';$('st').innerHTML='<b>'+m+'</b>';$('st').scrollIntoView({behavior:'smooth',block:'center'});}; if(!$('topic').value.trim()&&!$('source').value.trim()){bad('Add a topic or paste your own assignment text.');return;} if(!$('level').value.trim()){bad('Add a level, for example College year 1 or Class 9.');$('level').focus();return;} $('go').disabled=true;
   $('st').style.display='block'; $('st').textContent='Starting...'; $('st').scrollIntoView({behavior:'smooth',block:'center'});
@@ -39,13 +57,15 @@ $('f').onsubmit=async e=>{
     if(s.status==='ready'){
       $('st').style.display='none'; $('out').style.display='block';
       const o=location.origin;
-      $('out').innerHTML=`<b>Ready.</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><button type="button" class="btn" id="cpl">Copy link</button> <a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a> <button type="button" class="btn ghost" id="again">Make another</button></p>`;
+      const settled=allSettled(s);
+      $('out').innerHTML=`<b>${settled?'Ready.':'Lesson ready - still finishing the rest.'}</b><p>Student link (share this):<br><a href="/a/${id}">${o}/a/${id}</a></p><p><button type="button" class="btn" id="cpl">Copy link</button> <a class="btn" href="/t/${id}">Open results</a> <a class="btn ghost" href="/dashboard">Dashboard</a> <button type="button" class="btn ghost" id="again">Make another</button></p>${settled?'':'<p class="mute">The lesson is readable now. The simulation and the questions are still being written, and this page updates as they land.</p>'+stagesHtml(s)}`;
       $('cpl').onclick=async()=>{ try{ await navigator.clipboard.writeText(o+'/a/'+id); $('cpl').textContent='Copied'; }catch(e){ prompt('Copy this link',o+'/a/'+id); } };
       $('again').onclick=()=>{ $('f').reset(); $('go').disabled=false; $('go').textContent='Create assignment'; $('out').style.display='none'; $('topic').focus(); window.scrollTo({top:0,behavior:'smooth'}); };
+      if(!settled && Date.now()-t0<420000){ setTimeout(poll,2500); }
       return;
     }
     if(s.status==='failed'){ fail(s.error||'This build did not finish. Your inputs are saved, and Retry on the assignment will run it again.'); return; }
-    $('st').innerHTML=`${s.progress||'Working'}... <span class="mute">${Math.round((Date.now()-t0)/1000)}s</span> <button type="button" id="cn" class="ghost sm" style="margin-left:10px">Cancel</button>`;
+    $('st').innerHTML=`<b>${s.progress||'Working'}...</b> <span class="mute">${Math.round((Date.now()-t0)/1000)}s</span> <button type="button" id="cn" class="ghost sm" style="margin-left:10px">Cancel</button>`+stagesHtml(s);
     $('cn').onclick=()=>{ stopped=true; fetch(`/api/assignments/${id}/cancel`,{method:'POST'}).catch(()=>{}); $('st').innerHTML='<b>Cancelled.</b> The build has been stopped on the server. Your inputs are kept, so you can press the button again.'; $('go').disabled=false; };
     setTimeout(poll,2000);
   };

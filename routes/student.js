@@ -35,7 +35,18 @@ export default async function (req, res, u, p) {
     const runningNow = db.prepare("SELECT max(updated) u FROM jobs WHERE aid=? AND status='running'").get(m[1]);
     const stageAlive = !!(runningNow && runningNow.u && Date.now() - Number(runningNow.u) < 120000);
     if (r.status === 'generating' && !stageAlive && Date.now() - Number(r.gen_started_at || r.created_at || 0) > 8 * 60000) { const why = 'This build ran past 8 minutes and stopped. Nothing you typed is lost, and Retry on the assignment will run it again.'; db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run(why, m[1]); return json(res, 200, { status: 'failed', progress: r.progress, error: why }); }
-    return json(res, 200, { status: r.status, progress: r.progress, error: r.error });
+    // What the build is doing, stage by stage, and which model is answering right now. The page shows
+    // this instead of a spinner: a minute is fine to watch, a minute behind a spinner is not.
+    const stages = db.prepare('SELECT stage, status, attempts, error, updated FROM jobs WHERE aid=?').all(m[1]);
+    const sims = db.prepare('SELECT sim_id, verdict FROM sims WHERE aid=?').all(m[1]);
+    const last = llmLog.length ? llmLog[llmLog.length - 1] : null;
+    // Only say a model is answering now if a call finished in the last 90 seconds.
+    const fresh = last && Date.now() - Number(last.at || 0) < 90000 ? last : null;
+    return json(res, 200, {
+      status: r.status, progress: r.progress, error: r.error,
+      has_lesson: !!r.lesson, stages, sims,
+      llm: fresh ? { model: fresh.model, ok: !!fresh.ok, ms: fresh.ms || 0, at: fresh.at || null } : null,
+    });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)$/)) && req.method === 'GET') {
     const r = getA(m[1]); if (!r || r.status !== 'ready') return json(res, 404, { error: 'not ready' });
