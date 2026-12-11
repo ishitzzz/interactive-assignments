@@ -26,7 +26,7 @@ export default async function (req, res, u, p) {
       if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
       const l = JSON.parse(getA(m[1]).lesson || '{"blocks":[]}');
       const qs = questionsOf(l);
-      return json(res, 200, { checked: qs.filter((q) => q.keycheck).length, total: qs.length, disputed: qs.filter((q) => q.keycheck === 'disputed').map((q) => ({ id: q.id, stem: q.stem, options: q.options.map((o) => ({ text: o.text, correct: o.correct === true })), alt: q.keyalt })) });
+      return json(res, 200, { checked: qs.filter((q) => q.keycheck).length, total: qs.length, disputed: qs.filter((q) => q.keycheck === 'disputed').map((q) => ({ id: q.id, stem: q.stem, options: q.options.map((o) => ({ text: o.text, correct: o.correct === true })), alt: q.keyalt })), simdisputed: qs.filter((q) => q.simcheck === 'disagrees').map((q) => ({ id: q.id, stem: q.stem, note: q.simcheckNote || '' })) });
     }
     const b = await body(req);
     if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });

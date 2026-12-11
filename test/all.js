@@ -19,6 +19,8 @@ execFileSync('node', ['test/budget.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/linechart.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/strikes.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/sufficiency.mjs'], { stdio: 'inherit', timeout: 60000 });
+// The sim-versus-key check decides checkability without a browser, so it stays green offline too.
+execFileSync('node', ['test/simkey.mjs'], { stdio: 'inherit', timeout: 60000 });
 let topicFail = 0;
 try { execFileSync('node', ['test/topic.mjs'], { stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
 try { execFileSync('node', ['test/topic-http.mjs'], { env, stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
