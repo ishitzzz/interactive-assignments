@@ -97,4 +97,36 @@ ok('retry-after is read from the header, then the body, then a default', () => {
   assert.equal(b.retryAfterMs(null, 'nonsense'), 60000);
 });
 
+
+ok('a daily request cap parks the provider before the wall', () => {
+  const capDir = '/tmp/ia-budget-cap';
+  rmSync(capDir, { recursive: true, force: true });
+  mkdirSync(capDir, { recursive: true });
+  const before = process.env.IA_DATA_DIR, beforeCap = process.env.IA_DAILY_REQUEST_CAP;
+  process.env.IA_DATA_DIR = capDir;
+  process.env.IA_DAILY_REQUEST_CAP = '10';
+  try {
+    assert.equal(b.check('openrouter', 'a', {}, noon).ok, true);
+    for (let i = 0; i < 8; i++) b.spend('openrouter', i % 2 ? 'a' : 'b', {}, noon);
+    assert.equal(b.dailyUsed('openrouter', noon), 8);
+    const g = b.check('openrouter', 'a', {}, noon);
+    assert.equal(g.ok, false);
+    assert.match(g.why, /daily cap/);
+    assert.match(g.why, /8 of 10/);
+  } finally {
+    process.env.IA_DATA_DIR = before;
+    if (beforeCap === undefined) delete process.env.IA_DAILY_REQUEST_CAP; else process.env.IA_DAILY_REQUEST_CAP = beforeCap;
+  }
+});
+
+ok('with no cap configured nothing is parked for the cap', () => {
+  const beforeCap = process.env.IA_DAILY_REQUEST_CAP;
+  delete process.env.IA_DAILY_REQUEST_CAP;
+  try {
+    assert.equal(b.check('openrouter', 'a', {}, noon).ok, true);
+  } finally {
+    if (beforeCap !== undefined) process.env.IA_DAILY_REQUEST_CAP = beforeCap;
+  }
+});
+
 console.log(n + ' passed, 0 failed');
