@@ -67,7 +67,13 @@ const server = http.createServer(async (req, res) => {
     if (!fp.startsWith(PUB) || !existsSync(fp)) { if (p.length > 1 && p.endsWith('/') && !p.startsWith('/api/')) { res.writeHead(301, { Location: p.replace(/\/+$/, '') + (u.search || '') }); return res.end(); } res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(readFileSync(join(PUB, '404.html'))); }
     res.writeHead(200, { 'Content-Type': MIME[extname(fp)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     const body = readFileSync(fp);
-    if (extname(fp) === '.html') return res.end(injectBuild(body.toString('utf8')));
+    if (extname(fp) === '.html') {
+      // The front page's teacher link carries the demo key in the markup, but an install can set
+      // DEMO_TEACHER_KEY to its own value, and then the link in the file is a key that is not the
+      // one this server accepts. Serve the link with the key this process actually uses.
+      const html = injectBuild(body.toString('utf8')).replaceAll('/t/demo0001?key=demo-teacher-key', '/t/demo0001?key=' + encodeURIComponent(DEMO.key));
+      return res.end(html);
+    }
     res.end(body);
   } catch (e) {
     console.error(e);

@@ -5,6 +5,9 @@ import { rmSync, openSync } from 'node:fs';
 // "This teacher link is not valid". The repair has to happen at boot, not only at first seed.
 setTimeout(() => { console.log('WATCHDOG'); process.exit(1); }, 100000);
 const DB = '/tmp/ia-demokey.sqlite', PORT = process.env.DK_PORT || '3491';
+// An install may set its own demo key. The front page's teacher link must carry the key this
+// server actually accepts, not the literal in the html file.
+process.env.DEMO_TEACHER_KEY = 'custom-demo-key-for-test';
 process.env.IA_DB = DB;
 const B = `http://127.0.0.1:${PORT}`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -21,8 +24,8 @@ try {
   rmSync(DB, { force: true });
   let srv = boot(true);
   await wait(4500);
-  const first = await fetch(`${B}/t/demo0001?key=demo-teacher-key`);
-  ok(first.status === 200, 'a fresh seed answers the documented demo key', String(first.status));
+  const first = await fetch(`${B}/t/demo0001?key=custom-demo-key-for-test`);
+  ok(first.status === 200, 'a fresh seed answers the configured demo key', String(first.status));
   srv.kill();
   await wait(1200);
 
@@ -36,13 +39,17 @@ try {
   srv = boot(false);
   await wait(4500);
   const after = db.prepare("SELECT teacher_key FROM assignments WHERE id='demo0001'").get();
-  ok(after && after.teacher_key === 'demo-teacher-key', 'boot repairs the demo key on a running install', JSON.stringify(after));
+  ok(after && after.teacher_key === 'custom-demo-key-for-test', 'boot repairs the demo key on a running install', JSON.stringify(after));
   // The page's own script contains the words "not valid", so the honest check is the API the page
   // calls: if that answers, the teacher view renders.
-  const api = await fetch(`${B}/api/assignments/demo0001/results?key=demo-teacher-key`);
-  ok(api.status === 200, 'the documented demo teacher link gets results after the repair', String(api.status));
+  const api = await fetch(`${B}/api/assignments/demo0001/results?key=custom-demo-key-for-test`);
+  ok(api.status === 200, 'the demo teacher link gets results after the repair', String(api.status));
   const page = await fetch(`${B}/t/demo0001?key=demo-teacher-key`);
   ok(page.status === 200, 'the results page itself loads', String(page.status));
+  const landing = await (await fetch(`${B}/`)).text();
+  ok(landing.includes('/t/demo0001?key=custom-demo-key-for-test'), 'the front page link carries the key this server accepts', (landing.match(/\/t\/demo0001\?key=[^"']+/) || [''])[0]);
+  const custom = await fetch(`${B}/api/assignments/demo0001/results?key=custom-demo-key-for-test`);
+  ok(custom.status === 200, 'the configured demo key opens results', String(custom.status));
   const old = await fetch(`${B}/api/assignments/demo0001/results?key=stale-random-key`);
   ok(old.status !== 200, 'the old key no longer opens the teacher view', String(old.status));
   srv.kill();

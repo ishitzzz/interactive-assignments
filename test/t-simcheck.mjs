@@ -3,7 +3,9 @@ import { checkSim, canCheck } from '../lib/simcheck.js';
 process.env.IA_SIMCHECK_MS = process.env.IA_SIMCHECK_MS || '4000';
 let pass = 0, fail = 0;
 const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + x)); };
-const good = '<!doctype html><html><body><input type=range id=a min=0 max=10 value=2><p id=o></p><script>const a=document.getElementById("a");function u(){document.getElementById("o").textContent="v"+a.value;if(window.report)report(a.value)}a.addEventListener("input",u);u()</script></body></html>';
+// The response has to be something a student can see that is not the slider's own number in a
+// label: an echo is exactly what the rule refuses. This one says what the setting does.
+const good = '<!doctype html><html><body><input type=range id=a min=0 max=10 value=2><p id=o></p><script>const a=document.getElementById("a");function u(){document.getElementById("o").textContent=Number(a.value)>=5?"the water boils":"the water is calm";if(window.report)report(a.value)}a.addEventListener("input",u);u()</script></body></html>';
 const loop = '<!doctype html><html><body><script>while(true){}</script></body></html>';
 const bad = '<!doctype html><html><body><script>throw new Error("boom")</script></body></html>';
 ok('canCheck true with jsdom', canCheck());
