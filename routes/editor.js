@@ -67,8 +67,8 @@ export default async function (req, res, u, p) {
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/sims$/))) {
     if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
-    const out = db.prepare('SELECT sim_id, html, verified, rounds, vnote FROM sims WHERE aid=?').all(m[1]).map((x) => ({
-      sim_id: x.sim_id, verified: x.verified, rounds: x.rounds, vnote: x.vnote, title: JSON.parse(getA(m[1]).lesson).blocks.find((b) => b.id === x.sim_id)?.title,
+    const out = db.prepare('SELECT sim_id, html, verified, rounds, vnote, verdict, verdict_at FROM sims WHERE aid=?').all(m[1]).map((x) => ({
+      sim_id: x.sim_id, verified: x.verified, rounds: x.rounds, vnote: x.vnote, verdict: x.verdict, verdict_at: x.verdict_at, title: JSON.parse(getA(m[1]).lesson).blocks.find((b) => b.id === x.sim_id)?.title,
       versions: db.prepare('SELECT v, note, ts, (html = ?) AS published FROM sim_versions WHERE aid=? AND sim_id=? ORDER BY v').all(x.html, m[1], x.sim_id),
     }));
     return json(res, 200, out);

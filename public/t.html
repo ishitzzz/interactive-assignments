@@ -11,6 +11,23 @@
 const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key'), KQ=KEY?'?key='+encodeURIComponent(KEY):'';
 // A read-only link cannot edit anything, so it does not offer the buttons that would.
 const READONLY=String(KEY||'').startsWith('ro-');
+
+// A sim with no passing verdict is checked here, in this browser, when the teacher opens the page:
+// the check page runs our driver in a hidden frame and posts the verdict back. A read-only visitor
+// cannot do this, because recording a verdict needs the teacher key.
+async function checkUnverifiedSims(){
+  if(READONLY) return;
+  try{
+    const sims=await (await fetch(`/api/assignments/${AID}/sims${KQ}`)).json();
+    for(const s of (Array.isArray(sims)?sims:[])){
+      if(s.verdict==='pass') continue;
+      const f=document.createElement('iframe');
+      f.style.cssText='position:fixed;left:-10000px;top:0;width:420px;height:700px;border:0';
+      f.src=`/api/assignments/${AID}/sim/${s.sim_id}/checkpage${KQ}`;
+      document.body.appendChild(f);
+    }
+  }catch(e){}
+}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',skipped:'skip',not_reached:'-'};
 function wireCp(){ const b=document.getElementById('cplink'); if(!b) return; b.onclick=async()=>{ const u=location.origin+'/a/'+AID; try{ await navigator.clipboard.writeText(u); b.textContent='Copied'; setTimeout(()=>{b.textContent='Copy student link';},1500); }catch(e){ prompt('Copy this link',u); } }; }
@@ -51,5 +68,5 @@ async function load(){
   if(h===window._last) return; window._last=h; const y=scrollY; document.getElementById('m').innerHTML=h; scrollTo(0,y); wireCp();
 }
 document.getElementById('m').addEventListener('click',async e=>{ const a=e.target.closest('[data-delstu]'); if(!a) return; e.preventDefault(); const names=String(a.dataset.delstu).split(','); if(!confirm('Remove '+names.join(' and ')+', their answers and their solo sessions from these results? This cannot be undone.')) return; for(const name of names){ const r=await fetch(`/api/assignments/${AID}/student-delete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,name})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error){alert(j.error||'Could not remove them. Try again.');return;} } load(); });
-load(); setInterval(()=>{ if(!document.hidden) load(); },6000);
+load(); checkUnverifiedSims(); setInterval(()=>{ if(!document.hidden) load(); },6000);
 </script></body></html>
