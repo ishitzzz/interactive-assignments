@@ -12,7 +12,7 @@ import { clientIp, overLimit } from '../lib/limits.js';
 import { summarize } from '../lib/results.js';
 import * as tokens from '../lib/token.js';
 import { migrate, SCHEMA_V } from '../lib/migrate.js';
-import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck } from '../lib/room.js';
+import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, createRoom, createGroupRoom, onlineNames, getRoom, viewOf, subscribe, join as joinRoom, act as roomAct, ephemeral, broadcast, persistRoom, dropMember, pruneGhostMembers, helperAnswer, helperSetOn, helperHuman, helperStep, startHelperWatch, looksStuck, asksForSim, helperMakeSim } from '../lib/room.js';
 import { groupView } from '../lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
@@ -69,6 +69,9 @@ export default async function (req, res, u, p) {
         st.helperCalls = (st.helperCalls || 0) + 1;
         if (st.helperCalls > 40 || overLimit('helper|ip|' + clientIp(req), 200, 3600000)) { json(res, 200, { ok: true }); const r3 = { id: newId(4), from: 'Helper', text: 'I have answered a lot of questions in this lesson. Try the hint on the question, or ask your teacher.', ts: Date.now(), bot: true }; st.chat.push(r3); persistRoom(st); ephemeral(st, 'chat', r3); return; }
         json(res, 200, { ok: true });
+        // A request for a simulation builds one through the same check as everything else, instead of
+        // answering with prose about simulations. The reply says what it made in one line.
+        if (asksForSim(hm[1])) { helperMakeSim(st, who, String(b.bid || st.seq[st.idx] || '').slice(0, 40), hm[1], log).catch((e) => console.warn('[helper sim route]', e.message)); return; }
         helperAnswer(st, who, String(b.bid || st.seq[st.idx] || '').slice(0, 40), hm[1] || 'Help me with this lesson.').then((t) => { const r2 = { id: newId(4), from: 'Helper', text: t, ts: Date.now(), bot: true }; st.chat.push(r2); if (st.chat.length > 200) st.chat.shift(); persistRoom(st); ephemeral(st, 'chat', r2); }).catch(() => { const r2 = { id: newId(4), from: 'Helper', text: 'I could not answer just now. Try again in a moment.', ts: Date.now(), bot: true }; st.chat.push(r2); ephemeral(st, 'chat', r2); });
         return;
       }
