@@ -53,6 +53,9 @@ if (skipWhy) {
   try { execFileSync('node', ['test/t-panel.mjs'], { env: { ...env, PN_PORT: '3495', PN_SHOT: '/tmp/shots/panel-phone-menu.png', PN_SHOT_RESULTS: '/tmp/shots/panel-demo-results.png' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
   // A failed generation keeps its dashboard row and shows the provider's own words; the editor's
   // "Make it better" stays inert until there is something to act on.
+  // Token accounting: prompt and completion kept apart per call, including the usage from a 200
+  // that returned no text, so the usage log can answer what a call actually cost.
+  try { execFileSync('node', ['test/t-usage-tokens.mjs'], { env: { ...env }, stdio: 'inherit', timeout: 60000 }); } catch { code = 1; }
   try { execFileSync('node', ['test/t-panel2.mjs'], { env: { ...env, P2_PORT: '3494' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
   try { execFileSync('node', ['test/t-panel3.mjs'], { env: { ...env, P3_PORT: '3493' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
   try { execFileSync('node', ['test/t-simgate.mjs'], { env: { ...env, SG_PORT: '3498', SG_SHOT: '/tmp/shots/simgate-phone.png' }, stdio: 'inherit', timeout: 120000 }); } catch { code = 1; }
