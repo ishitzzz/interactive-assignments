@@ -22,7 +22,7 @@ import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, 
 import { groupView } from './lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from './lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from './lib/auth.js';
-import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from './lib/shared.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, readKey, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from './lib/shared.js';
 import routeAuth from './routes/auth.js';
 import routeAssignments from './routes/assignments.js';
 import routeCollab from './routes/collab.js';

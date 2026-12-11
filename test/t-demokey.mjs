@@ -47,7 +47,16 @@ try {
   const page = await fetch(`${B}/t/demo0001?key=demo-teacher-key`);
   ok(page.status === 200, 'the results page itself loads', String(page.status));
   const landing = await (await fetch(`${B}/`)).text();
-  ok(landing.includes('/t/demo0001?key=custom-demo-key-for-test'), 'the front page link carries the key this server accepts', (landing.match(/\/t\/demo0001\?key=[^"']+/) || [''])[0]);
+  const link = (landing.match(/\/t\/demo0001\?key=[^"'&]+/) || [''])[0];
+  const published = decodeURIComponent((link.split('key=')[1] || ''));
+  ok(published.startsWith('ro-'), 'the front page link carries a read-only key, not the write key', published);
+  ok(published !== 'custom-demo-key-for-test', 'the write key never appears in page html', published);
+  const roResults = await fetch(`${B}/api/assignments/demo0001/results?key=${encodeURIComponent(published)}`);
+  ok(roResults.status === 200, 'the published read-only key opens results', String(roResults.status));
+  const roLesson = await fetch(`${B}/api/assignments/demo0001/lesson?key=${encodeURIComponent(published)}`);
+  ok(roLesson.status === 200, 'the published read-only key reads the lesson', String(roLesson.status));
+  const roWrite = await fetch(`${B}/api/assignments/demo0001/block/b4/improve?key=${encodeURIComponent(published)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: published, instruction: 'x' }) });
+  ok(roWrite.status === 403, 'the published read-only key is refused on a write', String(roWrite.status));
   const custom = await fetch(`${B}/api/assignments/demo0001/results?key=custom-demo-key-for-test`);
   ok(custom.status === 200, 'the configured demo key opens results', String(custom.status));
   const old = await fetch(`${B}/api/assignments/demo0001/results?key=stale-random-key`);

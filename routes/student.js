@@ -16,7 +16,7 @@ import { flushRooms, attachChallenge, makeChallenge, getChallenge, leaderboard, 
 import { groupView } from '../lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
-import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
+import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log, authRead } from '../lib/shared.js';
 
 export default async function (req, res, u, p) {
   let m;
@@ -87,7 +87,7 @@ export default async function (req, res, u, p) {
     return json(res, 200, { ok: true, removed: n });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/results$/))) {
-    const r = authA(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
+    const r = authRead(req, m[1], u.searchParams.get('key')); if (!r) return json(res, 403, { error: 'wrong key' });
     const ev = db.prepare('SELECT * FROM events WHERE aid=? ORDER BY id').all(m[1]);
     const sims = db.prepare('SELECT sim_id, model FROM sims WHERE aid=?').all(m[1]);
     const races = [];
