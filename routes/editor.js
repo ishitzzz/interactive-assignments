@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { issueNonce, readVerdict, consumeNonce, simHash } from '../lib/simverdict.js';
+import { checkPageHtml } from '../lib/simcheck-page.js';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from '../lib/db.js';
 import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
@@ -75,13 +76,24 @@ export default async function (req, res, u, p) {
   // The sim check runs in the teacher's browser; this is where its verdict comes back. The nonce
   // endpoint hands the page one per sim, and a verdict is only stored when it is about the bytes
   // the server is holding (lib/simverdict.js).
+  // The page a teacher's browser loads to check a sim. It carries our shims and our driver, embeds
+  // the sim in a hidden frame, and posts the verdict to the route below.
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/sim\/(\w+)\/checkpage$/)) && req.method === 'GET') {
+    if (!authA(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    const s2 = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]); if (!s2) return json(res, 404, { error: 'no sim' });
+    const nonce = issueNonce(m[1], m[2]);
+    const postTo = '/api/assignments/' + m[1] + '/sim/' + m[2] + '/verdict?key=' + encodeURIComponent(String(u.searchParams.get('key') || ''));
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(checkPageHtml({ simHtml: s2.html, hash: simHash(s2.html), nonce, postTo }));
+  }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/sim\/(\w+)\/nonce$/)) && req.method === 'POST') {
     const b = await body(req); if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
     const s2 = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]); if (!s2) return json(res, 404, { error: 'no sim' });
     return json(res, 200, { nonce: issueNonce(m[1], m[2]), hash: simHash(s2.html) });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/sim\/(\w+)\/verdict$/)) && req.method === 'POST') {
-    const b = await body(req); if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+    // The page carries the key in its post URL, so read it from there as well as from the body.
+    const b = await body(req); if (!authA(req, m[1], b.key || u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
     const s2 = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]); if (!s2) return json(res, 404, { error: 'no sim' });
     const v = readVerdict(b, s2.html, m[1], m[2]);
     if (!v.ok) { console.warn('[simverdict] refused:', m[1], m[2], v.why); return json(res, 400, { error: v.why }); }

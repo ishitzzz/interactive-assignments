@@ -23,6 +23,7 @@ execFileSync('node', ['test/t-simkey.mjs'], { stdio: 'inherit', timeout: 60000 }
 execFileSync('node', ['test/t-simedit.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-retryclock.mjs'], { stdio: 'inherit', timeout: 120000 });
 execFileSync('node', ['test/t-simverdict.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-clientcheck.mjs'], { stdio: 'inherit', timeout: 180000 });
 execFileSync('node', ['test/sufficiency.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The sim-versus-key check decides checkability without a browser, so it stays green offline too.
 execFileSync('node', ['test/simkey.mjs'], { stdio: 'inherit', timeout: 60000 });
