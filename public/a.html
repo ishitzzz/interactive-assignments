@@ -214,7 +214,7 @@ let dlgCur=null; function dlg(o){ if(dlgCur){ const old=dlgCur; dlgCur=null; old
 let seenMem=null; function toast(t){ const d=document.createElement('div'); d.className='sans'; d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2600); }
 const els=new Map(); let hintT={}, graphs={}, shownIdx=-1;
 function render(){
-  $('head').innerHTML=`<h2>${esc(S.title)}</h2><p class="mute">${esc(S.summary)}</p>`;
+  $('head').innerHTML=`<h2>${esc(S.title)}</h2><p class="mute">${esc(S.summary)}</p>`+(A.noSimNote?`<p class="mute sans" style="font-size:13px">${esc(A.noSimNote)}</p>`:'');
   if(!WATCH){ const on=new Set(S.members.filter(m=>m.name!==me&&m.online).map(m=>m.name)); if(seenMem){ on.forEach(n=>{ if(!seenMem.has(n)) toast(n+' is here'); }); } seenMem=on; }
   $('mem').innerHTML=S.members.filter(m=>WATCH||m.name!==me).map(m=>`<span class="chip ${m.online?'on':''}"><i></i><b style="color:${colorOf(m.name)}">${esc(m.name)}</b></span>`).join('');
   { const people=Object.keys(S.pm||{}); const who=WATCH?people:[me,...people.filter(x=>x!==me)];
