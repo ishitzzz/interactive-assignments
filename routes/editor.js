@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { issueNonce, readVerdict, consumeNonce, simHash } from '../lib/simverdict.js';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from '../lib/db.js';
 import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock } from '../lib/generate.js';
@@ -70,6 +71,24 @@ export default async function (req, res, u, p) {
       versions: db.prepare('SELECT v, note, ts, (html = ?) AS published FROM sim_versions WHERE aid=? AND sim_id=? ORDER BY v').all(x.html, m[1], x.sim_id),
     }));
     return json(res, 200, out);
+  }
+  // The sim check runs in the teacher's browser; this is where its verdict comes back. The nonce
+  // endpoint hands the page one per sim, and a verdict is only stored when it is about the bytes
+  // the server is holding (lib/simverdict.js).
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/sim\/(\w+)\/nonce$/)) && req.method === 'POST') {
+    const b = await body(req); if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+    const s2 = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]); if (!s2) return json(res, 404, { error: 'no sim' });
+    return json(res, 200, { nonce: issueNonce(m[1], m[2]), hash: simHash(s2.html) });
+  }
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/sim\/(\w+)\/verdict$/)) && req.method === 'POST') {
+    const b = await body(req); if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+    const s2 = db.prepare('SELECT html FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]); if (!s2) return json(res, 404, { error: 'no sim' });
+    const v = readVerdict(b, s2.html, m[1], m[2]);
+    if (!v.ok) { console.warn('[simverdict] refused:', m[1], m[2], v.why); return json(res, 400, { error: v.why }); }
+    consumeNonce(m[1], m[2]);
+    db.prepare('UPDATE sims SET verdict=?, verdict_hash=?, verdict_at=? WHERE aid=? AND sim_id=?').run(v.verdict, v.hash, v.at, m[1], m[2]);
+    console.log('[simverdict]', m[1], m[2], v.verdict, v.problems.length ? v.problems.slice(0, 2).join(' | ') : 'clean');
+    return json(res, 200, { ok: true, verdict: v.verdict });
   }
   if ((m = p.match(/^\/api\/simver\/(\w+)\/(\w+)\/(\d+)$/))) {
     if (!authRead(req, m[1], u.searchParams.get('key'))) { res.writeHead(403); return res.end('wrong key'); }
