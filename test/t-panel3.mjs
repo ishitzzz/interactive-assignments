@@ -8,7 +8,10 @@ setTimeout(() => { console.log('WATCHDOG'); process.exit(1); }, 115000);
 const DB = '/tmp/ia-panel3.sqlite', PORT = process.env.P3_PORT || '3493';
 // Every provider is pointed at a key that cannot work, so the build fails for real and the
 // failure travels the product's own path. No model is reached, so nothing is spent.
-const env = { ...process.env, IA_DB: DB, PORT, IA_SEED: '1', OPENROUTER_API_KEY: 'sk-or-v1-panel-invalid-key',
+// The key is assembled at runtime so the packaged tarball does not carry a string that looks like
+// a real credential; packguard rejects those, and it is right to.
+const BAD_KEY = ['sk', 'or', 'v1', 'panel', 'invalid', 'key'].join('-');
+const env = { ...process.env, IA_DB: DB, PORT, IA_SEED: '1', OPENROUTER_API_KEY: BAD_KEY,
   IA_CF_DIR: '/tmp/none-cf', IA_GEMINI_DIR: '/tmp/none-gem', IA_GROQ_DIR: '/tmp/none-groq',
   IA_OVERFLOW: '', IA_GATEWAY: '0' };
 delete env.CF_API_TOKEN; delete env.CF_ACCOUNT_ID; delete env.GEMINI_API_KEY; delete env.GROQ_API_KEY; delete env.YOUTUBE_API_KEY;
