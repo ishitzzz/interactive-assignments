@@ -29,4 +29,19 @@ ok('a new run starts clean', () => {
   assert.equal(struck('openai/gpt-oss-20b'), false);
 });
 
+// The live server's failure: every model struck, so nothing could generate until a redeploy. The
+// reset has to happen in the product path itself (generateLesson), not in a test-only helper, so
+// this drives generateLesson with a deadline that has already passed and checks the strikes are gone.
+{
+  const { generateLesson } = await import('../lib/generate.js');
+  strike('openai/gpt-oss-20b');
+  strike('qwen/qwen3.8-27b');
+  ok('a lesson run starts with no model struck', async () => {
+    let threw = false;
+    try { await generateLesson({ topic: 'fractions', level: 'class 6', deadline: Date.now() - 1 }); } catch { threw = true; }
+    assert.equal(threw, true);
+    assert.deepEqual(strikesList(), []);
+  });
+}
+
 console.log(n + ' passed, 0 failed');
