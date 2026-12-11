@@ -38,6 +38,16 @@ ok('a used nonce cannot be replayed', () => {
   const nonce = issueNonce('a1', 's1'); consumeNonce('a1', 's1');
   assert.equal(readVerdict({ hash: simHash(html), nonce, problems: [] }, html, 'a1', 's1').ok, false);
 });
+ok('a check that could not run is unknown, not a failed sim', () => {
+  const nonce = issueNonce('a1', 's1');
+  const v = readVerdict({ hash: simHash(html), nonce, problems: ['the check could not run in this browser'], couldNotRun: true }, html, 'a1', 's1');
+  assert.equal(v.ok, true); assert.equal(v.verdict, 'unknown');
+});
+ok('a check that could not run is never recorded as a pass', () => {
+  const nonce = issueNonce('a1', 's1');
+  const v = readVerdict({ hash: simHash(html), nonce, problems: [], couldNotRun: true }, html, 'a1', 's1');
+  assert.equal(v.verdict, 'unknown');
+});
 ok('a verdict with no problem list is refused', () => {
   const nonce = issueNonce('a1', 's1');
   assert.equal(readVerdict({ hash: simHash(html), nonce }, html, 'a1', 's1').ok, false);

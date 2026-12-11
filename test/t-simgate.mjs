@@ -43,6 +43,10 @@ try {
   db.prepare("UPDATE sims SET verdict='fail', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
   const failed = await body();
   ok(/Interactive part unavailable/.test(failed), 'a failing verdict is not served');
+
+  // A check that could not run in the teacher's browser is not a pass and not a served sim.
+  db.prepare("UPDATE sims SET verdict='unknown', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
+  ok(/Interactive part unavailable/.test(await body()), 'an unknown verdict is not served');
 } catch (e) {
   ok(false, 'the run completed without an error', e.message);
 }

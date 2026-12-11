@@ -117,7 +117,9 @@ export default async function (req, res, u, p) {
     const nextV = () => (db.prepare('SELECT max(v) m FROM sim_versions WHERE aid=? AND sim_id=?').get(m[1], m[2]).m || 0) + 1;
     if (m[3] === 'publish') {
       const v = db.prepare('SELECT html FROM sim_versions WHERE aid=? AND sim_id=? AND v=?').get(m[1], m[2], Number(b.v)); if (!v) return json(res, 404, { error: 'no version' });
-      db.prepare('UPDATE sims SET html=? WHERE aid=? AND sim_id=?').run(v.html, m[1], m[2]);
+      // A new version is new bytes: the old verdict was about the old bytes, so it goes. The teacher
+      // page re-runs the check for a sim with no verdict, which is the same path as a first check.
+      db.prepare('UPDATE sims SET html=?, verdict=NULL, verdict_hash=NULL, verdict_at=NULL WHERE aid=? AND sim_id=?').run(v.html, m[1], m[2]);
       return json(res, 200, { ok: true });
     }
     let html, note, problems = [];
