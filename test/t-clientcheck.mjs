@@ -82,7 +82,18 @@ try {
   ok(!!c.row, 'a verdict came back for the too-tall sim', JSON.stringify(c.errs).slice(0, 300));
   ok(c.row && c.row.verdict === 'fail', 'a sim taller than the frame fails in the browser', c.row && c.row.verdict);
 
+  const throwsOnLoad = good.replace('<script>', '<script>throw new Error("boom on load");');
+  const lateOnly = good.replace("draw();report('speed',5);", "document.addEventListener('DOMContentLoaded', () => { draw(); report('speed',5); });");
+  db.prepare('INSERT INTO sims(aid,sim_id,html) VALUES(?,?,?)').run('cc1', 'sthrow', throwsOnLoad);
+  db.prepare('INSERT INTO sims(aid,sim_id,html) VALUES(?,?,?)').run('cc1', 'slate', lateOnly);
+  const d = await check('sthrow');
+  ok(d.row && d.row.verdict === 'fail', 'a sim that throws on load fails in the browser', d.row && d.row.verdict);
+  const e2 = await check('slate');
+  ok(e2.row && e2.row.verdict === 'fail', 'a sim that only works from DOMContentLoaded fails the late-mount phase', e2.row && e2.row.verdict);
+
   await browser.close();
+  console.log('--- server verdict lines ---');
+  for (const l of boot.split('\n')) if (l.includes('simverdict')) console.log(l.slice(0, 400));
 } catch (e) {
   ok(false, 'the run completed without an error', e.message);
 }
