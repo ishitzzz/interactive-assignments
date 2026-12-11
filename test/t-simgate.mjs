@@ -86,15 +86,31 @@ try {
       const pgm = await pg.evaluate(() => {
         const f = document.querySelector('iframe.sim'), b = document.querySelector('.nxt.simnxt');
         const rf = f ? f.getBoundingClientRect() : null, rb = b ? b.getBoundingClientRect() : null;
-        return { iframe: rf && { top: rf.top, bottom: rf.bottom, left: rf.left, height: rf.height }, bar: rb && { top: rb.top, bottom: rb.bottom, height: rb.height }, vh: window.innerHeight };
+        const k = f ? parseFloat(f.style.zoom) || 1 : 1;
+        return { iframe: rf && { top: rf.top, bottom: rf.bottom, left: rf.left, height: rf.height, k }, bar: rb && { top: rb.top, bottom: rb.bottom, height: rb.height }, vh: window.innerHeight, scrollY: window.scrollY };
       });
-      return { sliders: sl.map((x) => ({ ...x, absTop: pgm.iframe ? pgm.iframe.top + x.top : null, absBottom: pgm.iframe ? pgm.iframe.top + x.bottom : null })), ...pgm };
+      const k = pgm.iframe ? pgm.iframe.k : 1;
+      return { sliders: sl.map((x) => ({ ...x, absTop: pgm.iframe ? pgm.iframe.top + x.top * k : null, absBottom: pgm.iframe ? pgm.iframe.top + x.bottom * k : null })), ...pgm };
     };
+    // The first view of the block is the page position a student lands on when the simulation
+    // becomes the current step: the block's top under the header, nothing scrolled by them.
+    await pg.evaluate(() => {
+      const sec = document.querySelector('section.simsec'), hd = document.querySelector('header');
+      const y = sec.getBoundingClientRect().top + window.scrollY - (hd ? hd.getBoundingClientRect().height : 0);
+      window.scrollTo(0, y);
+    });
+    await wait(600);
     const first = await boxes();
     ok(first.sliders.length > 0, 'the simulation frame exposes real controls to measure', JSON.stringify(first.sliders.slice(0, 3)));
     // Walk the block through every scroll position and record, per control, whether some position
     // leaves it fully on screen and clear of the floating bar. A control the student can never reach
     // is the dead end this test exists to catch.
+    // The parent complaint: on arrival the bar covered the sliders and the student had to scroll to
+    // see a control the line was telling them to move. First view, no scrolling, must be clean.
+    const barTop0 = first.bar ? first.bar.top : 0;
+    const covered0 = first.sliders.filter((x) => x.absTop < 0 || x.absBottom > barTop0 - 2);
+    ok(first.sliders.length > 0 && covered0.length === 0, 'first view with no scrolling: every slider is visible and clear of the bar', JSON.stringify({ scrollY: first.scrollY, barTop: barTop0, k: first.iframe && first.iframe.k, covered: covered0 }));
+    await pg.screenshot({ path: process.env.SG_SHOT || '/downloads/simgate-phone.png' });
     const n = first.sliders.length;
     const reachable = new Array(n).fill(false);
     let shotAt = null;
