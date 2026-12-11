@@ -23,6 +23,8 @@ execFileSync('node', ['test/sufficiency.mjs'], { stdio: 'inherit', timeout: 6000
 execFileSync('node', ['test/simkey.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The per-concept state fields are pure bookkeeping: no model, no browser, no scheduling.
 execFileSync('node', ['test/concept-state.mjs'], { stdio: 'inherit', timeout: 60000 });
+// The numeric check is pure arithmetic on text the lesson already has: no model, no key needed.
+execFileSync('node', ['test/numcheck.mjs'], { stdio: 'inherit', timeout: 60000 });
 let topicFail = 0;
 try { execFileSync('node', ['test/topic.mjs'], { stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
 try { execFileSync('node', ['test/topic-http.mjs'], { env, stdio: 'inherit', timeout: 60000 }); } catch { topicFail = 1; }
