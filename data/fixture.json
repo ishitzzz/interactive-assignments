@@ -1,1 +1,1657 @@
-{"a":{"topic":"Projectile motion: range and angle of launch","level":"Class 10","board":"CBSE","language":"English","title":null,"lesson":"{\"title\": \"Projectile Motion: Range and Launch Angle\", \"summary\": \"By the end you will be able to explain how launch angle changes the range of a projectile, and work out the range from a speed and angle.\", \"concepts\": [{\"id\": \"c1\", \"name\": \"Projectile motion and range\", \"reteach\": {\"title\": \"Range and launch angle\", \"body\": \"Think of throwing a ball at the same speed but changing the angle. If you throw it almost straight up, it goes high but lands near you. If you throw it almost horizontally, it stays low and lands quickly. Somewhere in between, it travels farthest. For the same launch speed, a 45\u00b0 angle gives the maximum horizontal range on level ground. Angles like 30\u00b0 and 60\u00b0 give the same range because they are complementary.\"}}], \"blocks\": [{\"type\": \"text\", \"concept\": \"c1\", \"heading\": \"What is projectile motion?\", \"body\": \"A projectile is any object thrown into the air that moves only under the influence of gravity (ignoring air resistance). Its motion can be separated into two independent parts: horizontal motion at constant speed, and vertical motion with constant acceleration due to gravity.\\n\\nThe horizontal distance travelled by the projectile before it lands back at the same height is called its range.\"}, {\"type\": \"graph\", \"id\": \"g1\", \"concept\": \"c1\", \"title\": \"Range vs launch angle (fixed speed)\", \"caption\": \"Move the speed slider and watch how the curve changes with angle.\", \"xlabel\": \"Launch angle \u03b8 (degrees)\", \"ylabel\": \"Range R (metres)\", \"xmin\": 0, \"xmax\": 90, \"ymin\": 0, \"ymax\": 130, \"params\": [{\"name\": \"u\", \"label\": \"Initial speed u (m/s)\", \"min\": 5, \"max\": 35, \"step\": 1, \"value\": 20}], \"series\": [{\"label\": \"Range R = u\u00b2 sin(2\u03b8) / g\", \"expr\": \"u*u*sin(2*x*pi/180)/10\"}], \"markers\": []}, {\"type\": \"sim\", \"id\": \"sim1\", \"concept\": \"c1\", \"title\": \"Launch a projectile\", \"goal\": \"See how angle changes range\", \"spec\": \"Canvas drawing a projectile launched from the origin at speed v (slider 5-30 m/s) and angle (slider 5-85 degrees), g=10. Draw the parabola path and show range in metres. Update live when sliders move.\", \"explore_prompt\": \"Move the angle slider. Which angle gives the longest range?\"}, {\"type\": \"text\", \"concept\": \"c1\", \"heading\": \"Formula for horizontal range\", \"body\": \"For a projectile launched with speed u at angle \u03b8 above the horizontal on level ground, the time of flight is T = 2u sin\u03b8 / g. The horizontal velocity is u cos\u03b8, so the range is:\\n\\nR = (u cos\u03b8) \u00d7 T = u\u00b2 sin(2\u03b8) / g\\n\\nwhere g = 10 m/s\u00b2 (a round value close to the real 9.8). The range is largest when sin(2\u03b8) is as big as it can get. Use the graph above to find which angle does that.\"}, {\"type\": \"question\", \"id\": \"q1\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"Two projectiles are launched with the same speed, one at 30\u00b0 and the other at 60\u00b0 above the horizontal. How do their horizontal ranges compare?\", \"options\": [{\"text\": \"Their ranges are equal.\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"Cannot be compared without knowing the speed.\", \"correct\": false, \"misconception\": \"Speed value is needed to compare ranges at different angles.\", \"remedial\": {\"title\": \"Comparison does not need the speed value\", \"body\": \"Since both projectiles have the same (unknown) speed u, the factor u\u00b2/g is identical for both. Only sin(2\u03b8) differs, and sin(60\u00b0) equals sin(120\u00b0), so the ranges are equal regardless of the actual speed.\"}}, {\"text\": \"The 30\u00b0 projectile has a larger range.\", \"correct\": false, \"misconception\": \"Lower angle always means longer range.\", \"remedial\": {\"title\": \"Complementary angles give equal range\", \"body\": \"The range formula contains sin(2\u03b8). Since sin(60\u00b0) = sin(120\u00b0), a 30\u00b0 launch and a 60\u00b0 launch produce the same range for the same speed. For example, a ball thrown at 20 m/s at 30\u00b0 lands about 34.6 m away, and so does one thrown at 60\u00b0.\"}}, {\"text\": \"The 60\u00b0 projectile has a larger range.\", \"correct\": false, \"misconception\": \"Higher angle always means longer range.\", \"remedial\": {\"title\": \"Complementary angles give equal range\", \"body\": \"The range depends on sin(2\u03b8), not just \u03b8. Because sin(2\u00d730\u00b0) = sin(60\u00b0) and sin(2\u00d760\u00b0) = sin(120\u00b0), and sin(60\u00b0) = sin(120\u00b0), both angles give the same range when speed is unchanged.\"}}], \"explanation\": \"Range R = u\u00b2 sin(2\u03b8) / g. For \u03b8 = 30\u00b0, sin(60\u00b0) = \u221a3/2. For \u03b8 = 60\u00b0, sin(120\u00b0) = \u221a3/2. Since u and g are the same, the ranges are equal.\", \"hint_after_seconds\": 45, \"hint\": \"Look at sin(2\u03b8). Work out 2\u00d730\u00b0 and 2\u00d760\u00b0. What do you notice?\"}, {\"type\": \"question\", \"id\": \"q2\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"A cricketer throws a ball at 20 m/s at an angle of 30\u00b0 above the horizontal. Taking g = 10 m/s\u00b2, what is the horizontal range?\", \"options\": [{\"text\": \"40 m\", \"correct\": false, \"misconception\": \"Assumed maximum range occurs at 30\u00b0 or used \u03b8 = 45\u00b0 incorrectly.\", \"remedial\": {\"title\": \"Check the angle in the formula\", \"body\": \"Put the angle into R = u\u00b2 sin(2\u03b8) / g. Here 2\u03b8 = 60\u00b0, and sin(60\u00b0) is less than 1. So the range is less than u\u00b2 / g = 40 m.\"}}, {\"text\": \"20\u221a3 m\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"10\u221a3 m\", \"correct\": false, \"misconception\": \"Used R = u\u00b2 sin\u03b8 / g instead of sin(2\u03b8).\", \"remedial\": {\"title\": \"Correct range formula\", \"body\": \"The range formula is R = u\u00b2 sin(2\u03b8) / g, not u\u00b2 sin\u03b8 / g. With u = 20 m/s and \u03b8 = 30\u00b0, you must compute sin(60\u00b0), not sin(30\u00b0).\"}}, {\"text\": \"10 m\", \"correct\": false, \"misconception\": \"Used only horizontal velocity u cos\u03b8 multiplied by 1 second.\", \"remedial\": {\"title\": \"Time of flight matters\", \"body\": \"Range = horizontal velocity \u00d7 time of flight. The time of flight is 2u sin\u03b8 / g = 2 s here, and horizontal velocity is 20 cos30\u00b0 = 10\u221a3 m/s. Multiplying gives 20\u221a3 m, not 10 m.\"}}], \"explanation\": \"R = u\u00b2 sin(2\u03b8) / g = (20)\u00b2 \u00d7 sin(60\u00b0) / 10 = 400 \u00d7 (\u221a3/2) / 10 = 20\u221a3 m.\", \"hint_after_seconds\": 45, \"hint\": \"Substitute u = 20, \u03b8 = 30\u00b0, g = 10 into R = u\u00b2 sin(2\u03b8) / g. Remember sin(60\u00b0) = \u221a3/2.\"}, {\"type\": \"question\", \"id\": \"q3\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"For a fixed launch speed, at which angle above the horizontal is the horizontal range maximum on level ground?\", \"options\": [{\"text\": \"45\u00b0\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"60\u00b0\", \"correct\": false, \"misconception\": \"Thinks a steeper launch always gives longer range.\", \"remedial\": {\"title\": \"Trade-off between height and time\", \"body\": \"A 60\u00b0 launch goes higher and stays longer, but its horizontal speed is small. The product of horizontal speed and time is maximised at 45\u00b0, not at the steepest angle.\"}}, {\"text\": \"90\u00b0\", \"correct\": false, \"misconception\": \"Believes vertical launch gives maximum horizontal distance.\", \"remedial\": {\"title\": \"Vertical launch has zero range\", \"body\": \"At 90\u00b0, the projectile goes straight up and comes straight down. Its horizontal velocity is zero, so the horizontal range is zero.\"}}, {\"text\": \"30\u00b0\", \"correct\": false, \"misconception\": \"Confuses 30\u00b0 with the angle for maximum range.\", \"remedial\": {\"title\": \"Maximum range angle\", \"body\": \"The range formula R = u\u00b2 sin(2\u03b8) / g is largest when sin(2\u03b8) = 1. This happens when 2\u03b8 = 90\u00b0, so \u03b8 = 45\u00b0. At 30\u00b0, sin(60\u00b0) is less than 1, so the range is not maximum.\"}}], \"explanation\": \"R = u\u00b2 sin(2\u03b8) / g is maximum when sin(2\u03b8) = 1, i.e., 2\u03b8 = 90\u00b0, so \u03b8 = 45\u00b0.\", \"hint_after_seconds\": 45, \"hint\": \"The range is maximum when sin(2\u03b8) is maximum. What angle makes 2\u03b8 equal to 90\u00b0?\"}, {\"type\": \"question\", \"id\": \"q4\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"A projectile is launched at 15 m/s at 45\u00b0 on level ground. If the launch speed is doubled to 30 m/s at the same angle, how does the range change?\", \"options\": [{\"text\": \"It doubles.\", \"correct\": false, \"misconception\": \"Thinks range is directly proportional to speed u.\", \"remedial\": {\"title\": \"Range depends on u squared\", \"body\": \"The formula R = u\u00b2 sin(2\u03b8) / g shows range is proportional to u\u00b2, not u. Doubling u makes u\u00b2 four times larger, so the range becomes four times the original, not two times.\"}}, {\"text\": \"It remains the same.\", \"correct\": false, \"misconception\": \"Believes angle alone determines range.\", \"remedial\": {\"title\": \"Speed affects range strongly\", \"body\": \"At the same angle, changing the speed changes the range. Since R \u221d u\u00b2, increasing speed from 15 to 30 m/s (a factor of 2) increases range by a factor of 2\u00b2 = 4.\"}}, {\"text\": \"It becomes half the original.\", \"correct\": false, \"misconception\": \"Thinks higher speed reduces range.\", \"remedial\": {\"title\": \"Higher speed means longer flight\", \"body\": \"Greater launch speed gives both greater horizontal velocity and longer time of flight, so the projectile travels farther, not less.\"}}, {\"text\": \"It becomes four times the original.\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}], \"explanation\": \"R \u221d u\u00b2 when \u03b8 is fixed. Doubling u from 15 to 30 m/s multiplies the range by (2)\u00b2 = 4.\", \"hint_after_seconds\": 45, \"hint\": \"Look at the formula R = u\u00b2 sin(2\u03b8) / g. If u doubles and \u03b8 stays the same, what happens to u\u00b2?\"}], \"model\": \"nvidia/nemotron-3.5-super-vl:free\", \"level\": \"Class 10\", \"bank\": [{\"type\": \"question\", \"id\": \"b1\", \"concept\": \"c1\", \"difficulty\": 1, \"stem\": \"A projectile is launched at 10 m/s at 45\u00b0 above the horizontal on level ground. Taking g = 10 m/s\u00b2, what is its horizontal range?\", \"options\": [{\"text\": \"20 m\", \"correct\": false, \"misconception\": \"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\", \"remedial\": {\"title\": \"Include gravity in the range formula\", \"body\": \"Range depends inversely on g: R = u\u00b2 sin(2\u03b8)/g. Omitting g gives an incorrect larger value. Example: With u = 10 m/s, \u03b8 = 45\u00b0, g = 10 m/s\u00b2, the correct range is 10 m, not 100 m.\"}}, {\"text\": \"100 m\", \"correct\": false, \"misconception\": \"The student squares the speed and treats it directly as the range in metres, ignoring both the angle factor and division by g.\", \"remedial\": {\"title\": \"Speed squared is not range\", \"body\": \"u\u00b2 has units m\u00b2/s\u00b2, not metres. The correct formula is R = u\u00b2 sin(2\u03b8)/g. Example: u = 10 m/s gives u\u00b2 = 100, but dividing by g = 10 m/s\u00b2 yields 10 m.\"}}, {\"text\": \"10 m\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"5 m\", \"correct\": false, \"misconception\": \"The student uses only the horizontal component of velocity (10 cos 45\u00b0) without accounting for the time of flight or the sine factor in the range formula.\", \"remedial\": {\"title\": \"Range formula on level ground\", \"body\": \"The horizontal range is R = u\u00b2 sin(2\u03b8)/g. At \u03b8 = 45\u00b0, sin(2\u03b8) = sin 90\u00b0 = 1, so R = u\u00b2/g. For u = 10 m/s and g = 10 m/s\u00b2, R = 100/10 = 10 m. Example: A ball thrown at 20 m/s at 45\u00b0 has range 400/10 = 40 m.\"}}], \"explanation\": \"On level ground, range R = u\u00b2 sin(2\u03b8)/g. With u = 10 m/s, \u03b8 = 45\u00b0, and g = 10 m/s\u00b2: R = (10\u00b2 \u00d7 sin 90\u00b0)/10 = (100 \u00d7 1)/10 = 10 m.\", \"hint_after_seconds\": 20, \"hint\": \"Use R = u\u00b2 sin(2\u03b8)/g. Remember that sin 90\u00b0 = 1.\"}, {\"type\": \"question\", \"id\": \"b2\", \"concept\": \"c1\", \"difficulty\": 3, \"stem\": \"A projectile is launched from level ground with speed u at angle \u03b8 above the horizontal. It lands on a platform that is at the same vertical level as the launch point. If the launch speed is increased by 50% while the angle remains unchanged, what is the ratio of the new range to the original range?\", \"options\": [{\"text\": \"2.25 : 1\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"4 : 9\", \"correct\": false, \"misconception\": \"The student inverts the ratio, putting the original range first.\", \"remedial\": {\"title\": \"Which range goes first?\", \"body\": \"The ratio asked for is new range to original range. With 1.5 times the speed, the range is (1.5)\u00b2 = 2.25 times as big, so new : original = 2.25 : 1. Writing 4 : 9 puts the original first, which is the inverse. Example: original 8 m, new 18 m, so new : original = 18 : 8 = 2.25 : 1.\"}}, {\"text\": \"1.25 : 1\", \"correct\": false, \"misconception\": \"The student increases the range by 50% of the original increase or averages the speed change incorrectly.\", \"remedial\": {\"title\": \"Apply the squared factor correctly\", \"body\": \"New speed = 1.5u. New range = (1.5u)\u00b2 sin(2\u03b8)/g = 2.25 \u00d7 [u\u00b2 sin(2\u03b8)/g] = 2.25R. The ratio is 2.25 : 1, not 1.25 : 1. Example: doubling speed quadruples range, not doubles it.\"}}, {\"text\": \"1.5 : 1\", \"correct\": false, \"misconception\": \"The student assumes range is directly proportional to launch speed, ignoring that range depends on the square of the speed.\", \"remedial\": {\"title\": \"Range scales with the square of speed\", \"body\": \"For fixed angle and level ground, R = u\u00b2 sin(2\u03b8)/g, so R is proportional to u\u00b2. Increasing u by 50% makes the new speed 1.5u, and the new range is (1.5)\u00b2 = 2.25 times the original. Example: If original range is 20 m, new range is 45 m.\"}}], \"explanation\": \"For level ground, R = u\u00b2 sin(2\u03b8)/g. With \u03b8 unchanged, R \u221d u\u00b2. New speed = 1.5u, so new range = (1.5)\u00b2 \u00d7 original range = 2.25 \u00d7 original range. Ratio = 2.25 : 1.\", \"hint_after_seconds\": 20, \"hint\": \"Range is proportional to the square of launch speed when angle and height are fixed. Compute (1.5)\u00b2.\"}]}"},"sims":[{"sim_id":"sim1","html":"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Launch a projectile</title>\n<style>\nhtml,body{margin:0;padding:0;background:#fff;color:#111;font-family:sans-serif;font-size:15px;line-height:1.4}\n#wrap{max-width:900px;margin:0 auto;padding:10px;box-sizing:border-box}\nh1{font-size:17px;margin:0 0 8px 0}\n#canvas{width:100%;height:300px;background:#eef6ff;border:1px solid #ccc;display:block;margin-bottom:10px}\n.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}\nlabel{flex:1 1 120px;font-size:14px}\ninput[type=range]{flex:2 1 200px;height:28px;cursor:pointer}\n.val{font-variant-numeric:tabular-nums;width:64px;text-align:right;min-width:64px}\n#rangeOut{font-weight:bold;color:#0b6}\ncanvas{image-rendering:pixelated}\n.note{font-size:13px;color:#444;margin-top:6px}\n</style>\n</head>\n<body>\n<div id=\"wrap\">\n<h1>Launch a projectile</h1>\n<canvas id=\"canvas\"></canvas>\n<div class=\"row\">\n<label for=\"speed\">Speed u (m/s)</label>\n<input type=\"range\" id=\"speed\" min=\"5\" max=\"30\" step=\"0.5\" value=\"20\">\n<span class=\"val\" id=\"speedVal\">20 m/s</span>\n</div>\n<div class=\"row\">\n<label for=\"angle\">Launch angle</label>\n<input type=\"range\" id=\"angle\" min=\"5\" max=\"85\" step=\"1\" value=\"60\">\n<span class=\"val\" id=\"angleVal\">60\u00b0</span>\n</div>\n<div class=\"row\">\n<label>Range</label>\n<span class=\"val\" id=\"rangeVal\">-- m</span>\n</div>\n<p class=\"note\">Your task: Move the angle slider. Which angle gives the longest range?</p>\n</div>\n<script>\n(function(){\nvar canvas=document.getElementById('canvas');\nvar ctx=canvas.getContext('2d');\nvar speedIn=document.getElementById('speed');\nvar angleIn=document.getElementById('angle');\nvar speedVal=document.getElementById('speedVal');\nvar angleVal=document.getElementById('angleVal');\nvar rangeVal=document.getElementById('rangeVal');\n\nvar g=10;\nvar v=parseFloat(speedIn.value);\nvar deg=parseFloat(angleIn.value);\n\nfunction throttle(fn,limit){\nvar last=0;\nreturn function(){\nvar now=Date.now();\nif(now-last>=limit){last=now;fn.apply(this,arguments);}\n};\n}\n\nfunction resize(){\ncanvas.width=canvas.clientWidth;\ncanvas.height=canvas.clientHeight;\ndraw();\n}\n\nfunction compute(){\nvar rad=deg*Math.PI/180;\nvar vx=v*Math.cos(rad);\nvar vy=v*Math.sin(rad);\nvar tFlight=2*vy/g;\nvar range=vx*tFlight;\nvar hmax=(vy*vy)/(2*g);\nreturn {vx:vx,vy:vy,tFlight:tFlight,range:range,hmax:hmax};\n}\n\nfunction draw(){\nvar c=compute();\nvar w=canvas.width,h=canvas.height;\nctx.clearRect(0,0,w,h);\n\n// origin bottom-left area\nvar ox=40, oy=h-40;\n\n// scale to fit range and height with margin\nvar maxRange=v*v/g;\nvar maxH=v*v/(2*g);\nvar scaleX=(w-ox-20)/maxRange;\nvar scaleY=(oy-20)/maxH;\nvar scale=Math.min(scaleX,scaleY);\n\n// axes\nctx.strokeStyle='#999'; ctx.lineWidth=1;\nctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(w-10,oy); ctx.stroke();\nctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox,20); ctx.stroke();\n\n// draw parabola\nctx.strokeStyle='#d35400'; ctx.lineWidth=2.5; ctx.lineCap='round';\nctx.beginPath();\nvar steps=200;\nfor(var i=0;i<=steps;i++){\nvar t=c.tFlight*i/steps;\nvar x=c.vx*t;\nvar y=c.vy*t-0.5*g*t*t;\nctx.lineTo(ox+x*scale, oy-y*scale);\n}\nctx.stroke();\n\n// landing point\nctx.fillStyle='#d35400';\nctx.beginPath(); ctx.arc(ox+c.range*scale, oy, 5, 0, Math.PI*2); ctx.fill();\n\n// launch marker\nctx.fillStyle='#2e7d32';\nctx.beginPath(); ctx.arc(ox,oy,5,0,Math.PI*2); ctx.fill();\n\n// labels\nctx.fillStyle='#111'; ctx.font='13px sans-serif';\nctx.fillText('0 m', ox-12, oy+18);\nctx.fillText(c.range.toFixed(1)+' m', ox+c.range*scale+6, oy+18);\n\nspeedVal.textContent=v.toFixed(1)+' m/s';\nangleVal.textContent=Math.round(deg)+'\u00b0';\nrangeVal.textContent=c.range.toFixed(1)+' m';\n}\n\nfunction onChange(){\nv=parseFloat(speedIn.value);\ndeg=parseFloat(angleIn.value);\ndraw();\nreport('Speed v', v);\nreport('Launch angle', deg);\n}\n\nvar throttled=throttle(onChange,250);\n\nspeedIn.addEventListener('input',throttled);\nangleIn.addEventListener('input',throttled);\nwindow.addEventListener('resize',resize);\n\nresize();\ndraw();\nreport('Speed v', v);\nreport('Launch angle', deg);\n})();\n</script>\n</body>\n</html>","model":"nvidia/nemotron-3.5-super-vl:free"}],"res":[{"qid":"c:c1","data":"{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"},{"qid":"q1","data":"{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"},{"qid":"q2","data":"{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"},{"qid":"q3","data":"{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"},{"qid":"q4","data":"{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"}],"ev":[{"student":"Asha","ts":1796754719874,"type":"start","block":null,"data":"{\"room\":\"a4773e\"}"},{"student":"Asha","ts":1796754719909,"type":"start","block":null,"data":"{\"room\":\"a4773e\",\"joined\":true}"},{"student":"Asha","ts":1796754719987,"type":"block_view","block":"g1","data":"{\"room\":\"a4773e\"}"},{"student":"Asha","ts":1796754720513,"type":"block_view","block":"sim1","data":"{\"room\":\"a4773e\"}"},{"student":"Asha","ts":1796754720590,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a4773e\"}"},{"student":"Asha","ts":1796754743123,"type":"start","block":null,"data":"{\"room\":\"df6fae\"}"},{"student":"Asha","ts":1796754743169,"type":"start","block":null,"data":"{\"room\":\"df6fae\",\"joined\":true}"},{"student":"Asha","ts":1796754743255,"type":"block_view","block":"g1","data":"{\"room\":\"df6fae\"}"},{"student":"Asha","ts":1796754743783,"type":"block_view","block":"sim1","data":"{\"room\":\"df6fae\"}"},{"student":"Asha","ts":1796754743871,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"df6fae\"}"},{"student":"Asha","ts":1796754795854,"type":"start","block":null,"data":"{\"room\":\"9f3da3\"}"},{"student":"Asha","ts":1796754795894,"type":"start","block":null,"data":"{\"room\":\"9f3da3\",\"joined\":true}"},{"student":"Ben","ts":1796754796206,"type":"start","block":null,"data":"{\"room\":\"9f3da3\",\"joined\":true}"},{"student":"Asha","ts":1796754796301,"type":"block_view","block":"g1","data":"{\"room\":\"9f3da3\"}"},{"student":"Asha","ts":1796754796838,"type":"block_view","block":"sim1","data":"{\"room\":\"9f3da3\"}"},{"student":"Asha","ts":1796754797049,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"},{"student":"Ben","ts":1796754797058,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"},{"student":"Asha","ts":1796754798599,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"},{"student":"Ben","ts":1796754798609,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"},{"student":"Ben","ts":1796754799606,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":27.5,\"room\":\"9f3da3\"}"},{"student":"Asha","ts":1796754799615,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":27.5,\"room\":\"9f3da3\"}"},{"student":"Ben","ts":1796754801386,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"},{"student":"Asha","ts":1796754801395,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"},{"student":"Asha","ts":1796755507762,"type":"start","block":null,"data":"{\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755507798,"type":"start","block":null,"data":"{\"room\":\"a826e6\",\"joined\":true}"},{"student":"Ben","ts":1796755508165,"type":"start","block":null,"data":"{\"room\":\"a826e6\",\"joined\":true}"},{"student":"Asha","ts":1796755508254,"type":"block_view","block":"g1","data":"{\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755508793,"type":"block_view","block":"sim1","data":"{\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755508948,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Ben","ts":1796755508953,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755509348,"type":"block_view","block":"x3","data":"{\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755509486,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Ben","ts":1796755509501,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755509892,"type":"block_view","block":"q1","data":"{\"room\":\"a826e6\"}"},{"student":"Ben","ts":1796755510049,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755510074,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755510410,"type":"answer","block":"q1","data":"{\"option\":0,\"correct\":true,\"ms\":466,\"misconception\":\"\",\"room\":\"a826e6\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"},{"student":"Asha","ts":1796755510412,"type":"adapt","block":"q1","data":"{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755510540,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Ben","ts":1796755510561,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Ben","ts":1796755512196,"type":"pcheck","block":"bank:b1","data":"{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\",\"room\":\"a826e6\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"},{"student":"Ben","ts":1796755512299,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755512310,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"},{"student":"Asha","ts":1796755522892,"type":"start","block":null,"data":"{\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755522931,"type":"start","block":null,"data":"{\"room\":\"c15371\",\"joined\":true}"},{"student":"Ben","ts":1796755523359,"type":"start","block":null,"data":"{\"room\":\"c15371\",\"joined\":true}"},{"student":"Asha","ts":1796755523441,"type":"block_view","block":"g1","data":"{\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755523972,"type":"block_view","block":"sim1","data":"{\"room\":\"c15371\"}"},{"student":"Ben","ts":1796755524131,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755524137,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755524517,"type":"block_view","block":"x3","data":"{\"room\":\"c15371\"}"},{"student":"Ben","ts":1796755524636,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755524676,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755525053,"type":"block_view","block":"q1","data":"{\"room\":\"c15371\"}"},{"student":"Ben","ts":1796755525218,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755525237,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755525575,"type":"answer","block":"q1","data":"{\"option\":0,\"correct\":true,\"ms\":465,\"misconception\":\"\",\"room\":\"c15371\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"},{"student":"Asha","ts":1796755525576,"type":"adapt","block":"q1","data":"{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"c15371\"}"},{"student":"Ben","ts":1796755525707,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755525723,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Ben","ts":1796755527351,"type":"pcheck","block":"bank:b1","data":"{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\",\"room\":\"c15371\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"},{"student":"Ben","ts":1796755527474,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755527484,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"},{"student":"Asha","ts":1796755538556,"type":"start","block":null,"data":"{\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755538594,"type":"start","block":null,"data":"{\"room\":\"acb562\",\"joined\":true}"},{"student":"Ben","ts":1796755538925,"type":"start","block":null,"data":"{\"room\":\"acb562\",\"joined\":true}"},{"student":"Asha","ts":1796755539019,"type":"block_view","block":"g1","data":"{\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755539553,"type":"block_view","block":"sim1","data":"{\"room\":\"acb562\"}"},{"student":"Ben","ts":1796755539712,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755539717,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755540129,"type":"block_view","block":"x3","data":"{\"room\":\"acb562\"}"},{"student":"Ben","ts":1796755540237,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755540275,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755540669,"type":"block_view","block":"q1","data":"{\"room\":\"acb562\"}"},{"student":"Ben","ts":1796755540826,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755540843,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755541199,"type":"answer","block":"q1","data":"{\"option\":0,\"correct\":true,\"ms\":478,\"misconception\":\"\",\"room\":\"acb562\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"},{"student":"Asha","ts":1796755541200,"type":"adapt","block":"q1","data":"{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755541396,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Ben","ts":1796755541437,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Ben","ts":1796755542979,"type":"pcheck","block":"bank:b1","data":"{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\",\"room\":\"acb562\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"},{"student":"Asha","ts":1796755543098,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Ben","ts":1796755543126,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"},{"student":"Asha","ts":1796755575439,"type":"start","block":null,"data":"{\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755575474,"type":"start","block":null,"data":"{\"room\":\"bf229c\",\"joined\":true}"},{"student":"Ben","ts":1796755575767,"type":"start","block":null,"data":"{\"room\":\"bf229c\",\"joined\":true}"},{"student":"Asha","ts":1796755575844,"type":"block_view","block":"g1","data":"{\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755576383,"type":"block_view","block":"sim1","data":"{\"room\":\"bf229c\"}"},{"student":"Ben","ts":1796755576528,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755576535,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755576919,"type":"block_view","block":"x3","data":"{\"room\":\"bf229c\"}"},{"student":"Ben","ts":1796755577036,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755577085,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755577454,"type":"block_view","block":"q1","data":"{\"room\":\"bf229c\"}"},{"student":"Ben","ts":1796755577580,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755577610,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755577979,"type":"answer","block":"q1","data":"{\"option\":0,\"correct\":true,\"ms\":488,\"misconception\":\"\",\"room\":\"bf229c\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"},{"student":"Asha","ts":1796755577980,"type":"adapt","block":"q1","data":"{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755578125,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Ben","ts":1796755578156,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Ben","ts":1796755579745,"type":"pcheck","block":"bank:b1","data":"{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\",\"room\":\"bf229c\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"},{"student":"Asha","ts":1796755579911,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Ben","ts":1796755579918,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"},{"student":"Asha","ts":1796755771992,"type":"start","block":null,"data":"{\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755772030,"type":"start","block":null,"data":"{\"room\":\"48d9b6\",\"joined\":true}"},{"student":"Ben","ts":1796755772348,"type":"start","block":null,"data":"{\"room\":\"48d9b6\",\"joined\":true}"},{"student":"Asha","ts":1796755772442,"type":"block_view","block":"g1","data":"{\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755772975,"type":"block_view","block":"sim1","data":"{\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755773124,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Ben","ts":1796755773133,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755773511,"type":"block_view","block":"x3","data":"{\"room\":\"48d9b6\"}"},{"student":"Ben","ts":1796755773628,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755773669,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755774041,"type":"block_view","block":"q1","data":"{\"room\":\"48d9b6\"}"},{"student":"Ben","ts":1796755774169,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755774205,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755774564,"type":"answer","block":"q1","data":"{\"option\":0,\"correct\":true,\"ms\":486,\"misconception\":\"\",\"room\":\"48d9b6\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"},{"student":"Asha","ts":1796755774566,"type":"adapt","block":"q1","data":"{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755774695,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Ben","ts":1796755774701,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Ben","ts":1796755776345,"type":"pcheck","block":"bank:b1","data":"{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\",\"room\":\"48d9b6\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"},{"student":"Ben","ts":1796755776513,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755776516,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"},{"student":"Asha","ts":1796755831825,"type":"start","block":null,"data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755831851,"type":"start","block":null,"data":"{\"room\":\"702725\",\"joined\":true}"},{"student":"Asha","ts":1796755831925,"type":"block_view","block":"g1","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755832408,"type":"block_view","block":"sim1","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755832483,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755832890,"type":"block_view","block":"x3","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755832942,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755833372,"type":"block_view","block":"q1","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755833437,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755833837,"type":"answer","block":"q1","data":"{\"option\":0,\"correct\":true,\"ms\":444,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"},{"student":"Asha","ts":1796755833838,"type":"adapt","block":"q1","data":"{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"702725\"}"},{"student":"Asha","ts":1796755833896,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755834352,"type":"block_view","block":"bank:b2","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755834402,"type":"sim","block":"bank:b2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755834811,"type":"answer","block":"bank:b2","data":"{\"option\":0,\"correct\":true,\"ms\":439,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.98,\"pmast\":0.98}"},{"student":"Asha","ts":1796755834879,"type":"sim","block":"bank:b2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755835325,"type":"block_view","block":"q3","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755835365,"type":"sim","block":"q3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755835787,"type":"answer","block":"q3","data":"{\"option\":0,\"correct\":true,\"ms\":448,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.98,\"pmast\":0.98}"},{"student":"Asha","ts":1796755835832,"type":"sim","block":"q3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755836303,"type":"block_view","block":"q4","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755836351,"type":"sim","block":"q4","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755836761,"type":"answer","block":"q4","data":"{\"option\":0,\"correct\":false,\"ms\":439,\"misconception\":\"Thinks range is directly proportional to speed u.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.8,\"pmast\":0.8}"},{"student":"Asha","ts":1796755836763,"type":"adapt","block":"q4","data":"{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:1\",\"bank:b1\"],\"room\":\"702725\"}"},{"student":"Asha","ts":1796755836779,"type":"remedial_read","block":"q4","data":"{\"option\":0,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755836827,"type":"sim","block":"q4","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755837265,"type":"answer","block":"q4","data":"{\"option\":1,\"correct\":false,\"ms\":943,\"misconception\":\"Believes angle alone determines range.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.6200000000000001,\"pmast\":0.6200000000000001}"},{"student":"Asha","ts":1796755837284,"type":"remedial_read","block":"q4","data":"{\"option\":1,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755837326,"type":"sim","block":"q4","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755837771,"type":"answer","block":"q4","data":"{\"option\":2,\"correct\":false,\"ms\":1449,\"misconception\":\"Thinks higher speed reduces range.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.4400000000000001,\"pmast\":0.4400000000000001}"},{"student":"Asha","ts":1796755837795,"type":"remedial_read","block":"q4","data":"{\"option\":2,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755837823,"type":"sim","block":"q4","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755838274,"type":"answer","block":"q4","data":"{\"option\":3,\"correct\":true,\"ms\":1952,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.5400000000000001,\"pmast\":0.5400000000000001}"},{"student":"Asha","ts":1796755838318,"type":"sim","block":"q4","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755838787,"type":"block_view","block":"rt:c1:1","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755838845,"type":"sim","block":"rt:c1:1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755839272,"type":"block_view","block":"bank:b1","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755839337,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755839734,"type":"answer","block":"bank:b1","data":"{\"option\":0,\"correct\":false,\"ms\":439,\"misconception\":\"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.36000000000000015,\"pmast\":0.36000000000000015}"},{"student":"Asha","ts":1796755839736,"type":"adapt","block":"bank:b1","data":"{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:2\"],\"room\":\"702725\"}"},{"student":"Asha","ts":1796755839753,"type":"remedial_read","block":"bank:b1","data":"{\"option\":0,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755839789,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755840238,"type":"answer","block":"bank:b1","data":"{\"option\":1,\"correct\":false,\"ms\":943,\"misconception\":\"The student squares the speed and treats it directly as the range in metres, ignoring both the angle factor and division by g.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.18000000000000016,\"pmast\":0.18000000000000016}"},{"student":"Asha","ts":1796755840258,"type":"remedial_read","block":"bank:b1","data":"{\"option\":1,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755840294,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755840742,"type":"answer","block":"bank:b1","data":"{\"option\":2,\"correct\":true,\"ms\":1447,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.25000000000000017,\"pmast\":0.25000000000000017}"},{"student":"Asha","ts":1796755840790,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Asha","ts":1796755841256,"type":"block_view","block":"rt:c1:2","data":"{\"room\":\"702725\"}"},{"student":"Asha","ts":1796755841315,"type":"sim","block":"rt:c1:2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"},{"student":"Ben","ts":1796755842156,"type":"start","block":null,"data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755842177,"type":"start","block":null,"data":"{\"room\":\"cae810\",\"joined\":true}"},{"student":"Ben","ts":1796755842242,"type":"block_view","block":"g1","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755842722,"type":"block_view","block":"sim1","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755842775,"type":"sim","block":"sim1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755843205,"type":"block_view","block":"x3","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755843259,"type":"sim","block":"x3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755843692,"type":"block_view","block":"q1","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755843744,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755844158,"type":"answer","block":"q1","data":"{\"option\":3,\"correct\":false,\"ms\":450,\"misconception\":\"Higher angle always means longer range.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.27,\"pmast\":0.27}"},{"student":"Ben","ts":1796755844160,"type":"adapt","block":"q1","data":"{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:1\",\"bank:b1\"],\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755844190,"type":"remedial_read","block":"q1","data":"{\"option\":3,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755844231,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755844665,"type":"answer","block":"q1","data":"{\"option\":0,\"correct\":true,\"ms\":956,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.37,\"pmast\":0.37}"},{"student":"Ben","ts":1796755844748,"type":"sim","block":"q1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755845195,"type":"block_view","block":"rt:c1:1","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755845262,"type":"sim","block":"rt:c1:1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755845671,"type":"block_view","block":"bank:b1","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755845736,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755846132,"type":"answer","block":"bank:b1","data":"{\"option\":3,\"correct\":false,\"ms\":432,\"misconception\":\"The student uses only the horizontal component of velocity (10 cos 45\u00b0) without accounting for the time of flight or the sine factor in the range formula.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.19,\"pmast\":0.19}"},{"student":"Ben","ts":1796755846134,"type":"adapt","block":"bank:b1","data":"{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:2\"],\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755846153,"type":"remedial_read","block":"bank:b1","data":"{\"option\":3,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755846187,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755846639,"type":"answer","block":"bank:b1","data":"{\"option\":0,\"correct\":false,\"ms\":938,\"misconception\":\"The student forgets to divide by g or uses R = u\u00b2 sin(2\u03b8) without the gravitational term.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"},{"student":"Ben","ts":1796755846658,"type":"remedial_read","block":"bank:b1","data":"{\"option\":0,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755846691,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755847143,"type":"answer","block":"bank:b1","data":"{\"option\":1,\"correct\":false,\"ms\":1444,\"misconception\":\"The student squares the speed and treats it directly as the range in metres, ignoring both the angle factor and division by g.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"},{"student":"Ben","ts":1796755847166,"type":"remedial_read","block":"bank:b1","data":"{\"option\":1,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755847195,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755847649,"type":"answer","block":"bank:b1","data":"{\"option\":2,\"correct\":true,\"ms\":1948,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.09,\"pmast\":0.09}"},{"student":"Ben","ts":1796755847695,"type":"sim","block":"bank:b1","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755848162,"type":"block_view","block":"rt:c1:2","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755848215,"type":"sim","block":"rt:c1:2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755848640,"type":"block_view","block":"q2","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755848702,"type":"sim","block":"q2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755849105,"type":"answer","block":"q2","data":"{\"option\":3,\"correct\":false,\"ms\":446,\"misconception\":\"Used only horizontal velocity u cos\u03b8 multiplied by 1 second.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"},{"student":"Ben","ts":1796755849125,"type":"remedial_read","block":"q2","data":"{\"option\":3,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755849161,"type":"sim","block":"q2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755849610,"type":"answer","block":"q2","data":"{\"option\":0,\"correct\":false,\"ms\":950,\"misconception\":\"Assumed maximum range occurs at 30\u00b0 or used \u03b8 = 45\u00b0 incorrectly.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"},{"student":"Ben","ts":1796755849633,"type":"remedial_read","block":"q2","data":"{\"option\":0,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755849665,"type":"sim","block":"q2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755850114,"type":"answer","block":"q2","data":"{\"option\":1,\"correct\":true,\"ms\":1454,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.12000000000000001,\"pmast\":0.12000000000000001}"},{"student":"Ben","ts":1796755850164,"type":"sim","block":"q2","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755850641,"type":"block_view","block":"q3","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755850709,"type":"sim","block":"q3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755851109,"type":"answer","block":"q3","data":"{\"option\":3,\"correct\":false,\"ms\":446,\"misconception\":\"Confuses 30\u00b0 with the angle for maximum range.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"},{"student":"Ben","ts":1796755851142,"type":"remedial_read","block":"q3","data":"{\"option\":3,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755851183,"type":"sim","block":"q3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755851613,"type":"answer","block":"q3","data":"{\"option\":0,\"correct\":true,\"ms\":952,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.12000000000000001,\"pmast\":0.12000000000000001}"},{"student":"Ben","ts":1796755851661,"type":"sim","block":"q3","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755852128,"type":"block_view","block":"q4","data":"{\"room\":\"cae810\"}"},{"student":"Ben","ts":1796755852183,"type":"sim","block":"q4","data":"{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"},{"student":"Asha","ts":1796757199013,"type":"start","block":null,"data":"{\"room\":\"4c91d5\"}"},{"student":"Asha","ts":1796757199067,"type":"start","block":null,"data":"{\"room\":\"4c91d5\",\"joined\":true}"},{"student":"Asha","ts":1796757215839,"type":"start","block":null,"data":"{\"room\":\"70a38f\"}"},{"student":"Asha","ts":1796757215915,"type":"start","block":null,"data":"{\"room\":\"70a38f\",\"joined\":true}"}],"more":[{"id":"abdba3ab","topic":"Binary Search Trees","level":"Class 11","board":"CBSE","language":"English","title":"Binary Search Trees: Insert, Search, and Balance","lesson":"{\"title\":\"Binary Search Trees: Insert, Search, and Balance\",\"summary\":\"By the end you will be able to insert and search keys in a binary search tree, and explain why keeping the tree balanced makes every operation fast.\",\"level\":\"Class 11\",\"concepts\":[{\"id\":\"c1\",\"name\":\"The BST property and insertion\",\"reteach\":{\"title\":\"Where a new key lands\",\"body\":\"A binary search tree keeps one rule at every node: every key in the left subtree is smaller, and every key in the right subtree is larger. To insert, start at the root and walk down: go left when the new key is smaller, right when it is larger. The new key becomes a leaf where the walk stops. The path you took decides its parent.\"}},{\"id\":\"c2\",\"name\":\"Searching a BST\",\"reteach\":{\"title\":\"Search is the same walk\",\"body\":\"Searching uses the same rule as insertion. Compare the target with the current node: equal means found, smaller means go left, larger means go right. Each comparison removes one whole subtree, and the nodes compared are exactly the nodes on the path from the root to the target.\"}},{\"id\":\"c3\",\"name\":\"Height, balance, and efficiency\",\"reteach\":{\"title\":\"Why balance matters\",\"body\":\"Insert and search do one comparison per level, so their cost is the height of the tree. Sorted input builds a one-sided chain whose height equals the number of keys, making search as slow as a list. A balanced tree keeps height near log2 of the keys, so a million keys need only about 20 comparisons.\"}}],\"blocks\":[{\"type\":\"text\",\"concept\":\"c1\",\"heading\":\"The BST property\",\"body\":\"A binary search tree (BST) is a binary tree where, for every node, all keys in its left subtree are strictly less than the node's key, and all keys in its right subtree are strictly greater.\\n\\nThis recursive ordering holds at every node, not just the root. Because of it, an in-order traversal (left, node, right) visits keys in ascending order.\\n\\nDuplicates are usually not allowed in a basic BST; if your implementation allows them, a common convention is to place equal keys in the right subtree.\",\"id\":\"b1\"},{\"type\":\"text\",\"concept\":\"c1\",\"heading\":\"Insertion algorithm\",\"body\":\"To insert a new key, start at the root and compare it with the current node:\\n\\n- If the new key is smaller, move to the left child.\\n- If the new key is larger, move to the right child.\\n- If the child is empty, create a new node there.\\n\\nRepeat until you find the empty spot. The new node always becomes a leaf, and the BST property is preserved because you only attach it where the ordering rule permits.\",\"id\":\"b2\"},{\"type\":\"viz\",\"id\":\"v1\",\"concept\":\"c1\",\"kind\":\"structure\",\"title\":\"BST insertion\",\"caption\":\"Watch how keys are inserted into a binary search tree. Each new key starts at the root and moves left or right until it finds an empty child.\",\"data\":{\"structure\":\"bst\",\"items\":[50,30,70,20,40,60,80],\"prompt\":\"Insert the keys 50, 30, 70, 20, 40, 60, 80 one at a time. Notice where each new node lands as a leaf.\"}},{\"type\":\"text\",\"concept\":\"c2\",\"heading\":\"Search algorithm\",\"body\":\"Searching follows the same comparisons as insertion, but stops when you find the key or reach an empty child:\\n\\n- If target equals current node's key: found.\\n- If target is smaller: search the left subtree.\\n- If target is larger: search the right subtree.\\n- If you reach null: the key is absent.\\n\\nAt each step you discard roughly half of the remaining tree, which is why search is fast in a balanced tree.\",\"id\":\"b4\"},{\"type\":\"graph\",\"id\":\"g1\",\"concept\":\"c3\",\"title\":\"Comparisons vs tree height\",\"caption\":\"Worst-case comparisons for search or insert grow linearly with tree height.\",\"xlabel\":\"Tree height h\",\"ylabel\":\"Worst-case comparisons\",\"xmin\":0,\"xmax\":20,\"ymin\":0,\"ymax\":21,\"params\":[],\"series\":[{\"label\":\"comparisons = h + 1\",\"expr\":\"x+1\"}],\"markers\":[],\"yfit\":false},{\"type\":\"text\",\"concept\":\"c3\",\"heading\":\"Why balance matters\",\"body\":\"In a balanced BST, height is about log\\u2082(n+1) \\u2212 1, so searching or inserting among n keys takes O(log n) time. For one million keys, that is roughly 20 comparisons.\\n\\nIf keys are inserted in sorted order, the tree degenerates into a chain with height n\\u22121. Search then takes O(n) time\\u2014no better than scanning an unsorted list. Self-balancing trees (AVL, red-black) prevent this by rotating nodes after insertions to keep height logarithmic.\",\"id\":\"b6\"},{\"type\":\"question\",\"id\":\"q1\",\"concept\":\"c1\",\"stem\":\"Insert the keys 50, 30, 70, 20, 40, 60, 80 into an initially empty BST. Which node is the parent of the newly inserted node 40?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"20\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Left-right mixup\",\"body\":\"At each node compare with the key: smaller goes left, larger goes right. 40 is larger than 30, so it cannot hang below 20, which is the LEFT child of 30.\"}},{\"text\":\"50\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Stopped at the root\",\"body\":\"50 is the root, but insertion keeps walking: 40 < 50 goes left to 30, and 40 > 30 goes right, landing as the right child of 30.\"}},{\"text\":\"30\",\"correct\":true},{\"text\":\"70\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Wrong subtree\",\"body\":\"70 is in the right subtree of the root. 40 < 50, so the walk never visits 70.\"}}],\"difficulty\":1,\"explanation\":\"40 is smaller than 50 (go left) and larger than 30 (go right), so it is inserted as the right child of 30.\",\"hint\":\"Trace the insert: at 50 go left, at 30 go right. Which node does 40 attach to?\"},{\"type\":\"question\",\"id\":\"q2\",\"concept\":\"c2\",\"stem\":\"In the BST above, searching for key 60, which nodes are compared with 60 before the search ends?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"50, then 70, then 60\",\"correct\":true},{\"text\":\"50, then 60 directly\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Skipped a level\",\"body\":\"After 50 you move right to 70. 60 < 70, so you move left once more before reaching 60. Every level on the path is one comparison.\"}},{\"text\":\"50, then 70, then 80\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Overshot\",\"body\":\"80 is the right child of 70. Since 60 < 70 the search turns left at 70, so 80 is never compared.\"}},{\"text\":\"50, then 30, then 20\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Wrong direction\",\"body\":\"60 > 50, so the search goes RIGHT from the root, never into the left subtree with 30 and 20.\"}}],\"difficulty\":2,\"explanation\":\"The search path is 50 (go right), 70 (go left), then 60 itself: three comparisons.\",\"hint\":\"At each node ask: is 60 smaller or larger? Follow that branch and count the nodes visited.\"},{\"type\":\"question\",\"id\":\"q3\",\"concept\":\"c3\",\"stem\":\"Keys 1, 2, 3, 4, 5 are inserted into an initially empty BST in increasing order. What is the height of the resulting tree (number of edges on the longest root-to-leaf path)?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"3\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Counted nodes on a level\",\"body\":\"Draw the chain: 1 at the top, then 2, 3, 4, 5 each as a right child. Height counts edges on the longest path: 1-2-3-4-5 has 4 edges.\"}},{\"text\":\"2\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Assumed balance\",\"body\":\"Keys inserted in increasing order never go left, so the tree is a single right chain of 5 nodes, not a balanced tree.\"}},{\"text\":\"5\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Counted nodes, not edges\",\"body\":\"The chain has 5 nodes but height counts edges on the longest root-to-leaf path: 4 edges.\"}},{\"text\":\"4\",\"correct\":true}],\"difficulty\":2,\"explanation\":\"Increasing keys form a right-only chain 1-2-3-4-5, and the longest path has 4 edges.\",\"hint\":\"Sketch the tree. Where does each new larger key go?\"},{\"type\":\"question\",\"id\":\"q4\",\"concept\":\"c3\",\"stem\":\"A balanced BST stores 1,000,000 keys. Approximately how many comparisons are needed in the worst case to search for a key?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"About 1,000,000\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Linear thinking\",\"body\":\"In a balanced tree each comparison discards about half the remaining keys, so the count grows like log2 of the keys, not like the keys themselves.\"}},{\"text\":\"About 20\",\"correct\":true},{\"text\":\"About 1,000\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Square-root thinking\",\"body\":\"Repeated halving is faster than any root: log2(1,000,000) is about 20, because 2^20 is roughly a million.\"}},{\"text\":\"About 2\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Too fast\",\"body\":\"One comparison only halves the keys once. Halving a million keys down to one takes about 20 steps, not 2.\"}}],\"difficulty\":2,\"explanation\":\"A balanced BST halves the remaining keys each step, and log2(1,000,000) is about 20.\",\"hint\":\"How many times can you halve a million before one key remains? 2^10 is about a thousand.\"},{\"id\":\"b11\",\"type\":\"text\",\"heading\":\"Worked Example: Finding the Height of a BST\",\"body\":\"Insert the keys 50, 30, 70, 20, 40, 60, 80, 10, 25, 35 into an initially empty BST, then find its height.\\n\\nInsertion order:\\n1. Insert 50 \\u2192 root.\\n2. Insert 30 \\u2192 left child of 50.\\n3. Insert 70 \\u2192 right child of 50.\\n4. Insert 20 \\u2192 left child of 30.\\n5. Insert 40 \\u2192 right child of 30.\\n6. Insert 60 \\u2192 left child of 70.\\n7. Insert 80 \\u2192 right child of 70.\\n8. Insert 10 \\u2192 left child of 20.\\n9. Insert 25 \\u2192 right child of 20.\\n10. Insert 35 \\u2192 left child of 40.\\n\\nResulting tree:\\n          50\\n        /    \\\\\\n      30      70\\n     /  \\\\    /  \\\\\\n   20   40  60   80\\n  /  \\\\   /\\n10   25 35\\n\\nHeight is the number of edges on the longest path from root to leaf.\\nLongest paths: 50 \\u2192 30 \\u2192 20 \\u2192 10, 50 \\u2192 30 \\u2192 20 \\u2192 25, and 50 \\u2192 30 \\u2192 40 \\u2192 35.\\nEach has 3 edges.\\n\\nHeight = 3.\"}],\"bank\":[{\"type\":\"question\",\"id\":\"bk1\",\"concept\":\"c1\",\"difficulty\":2,\"stem\":\"Insert 25 into the BST built from 50, 30, 70, 20, 40, 60, 80. Which node becomes its parent?\",\"options\":[{\"text\":\"40\"},{\"text\":\"30\"},{\"text\":\"20\",\"correct\":true},{\"text\":\"50\",\"misconception\":\"Stopped too early\",\"remedial\":{\"title\":\"Keep walking\",\"body\":\"Insertion does not stop at the root. 25 < 50 goes left, 25 < 30 goes left again, and 25 > 20 goes right, so 25 attaches under 20.\"}}],\"explanation\":\"25 goes left of 50, left of 30, then right of 20, so 20 becomes its parent.\",\"hint_after_seconds\":45,\"hint\":\"Walk the insert path: compare 25 with 50, then 30, then 20.\"},{\"type\":\"question\",\"id\":\"bk2\",\"concept\":\"c3\",\"difficulty\":2,\"stem\":\"A degenerate (one-sided) BST holds 1,000 keys. About how many comparisons does the worst-case search take?\",\"options\":[{\"text\":\"About 20\",\"misconception\":\"That is the balanced case\",\"remedial\":{\"title\":\"Chains halve nothing\",\"body\":\"A one-sided tree has no branching, so each comparison removes only one node. log2 behaviour needs a balanced tree.\"}},{\"text\":\"About 1,000\",\"correct\":true},{\"text\":\"About 10\"},{\"text\":\"About 500,000\",\"misconception\":\"That is the average for linear scan thinking\",\"remedial\":{\"title\":\"Worst case visits all\",\"body\":\"The worst case visits every node once: the target is the last node of the chain, so all 1,000 keys are compared.\"}}],\"explanation\":\"A one-sided tree is a chain of height 1,000, so the worst case compares every key: about 1,000.\",\"hint_after_seconds\":45,\"hint\":\"How many levels does a one-sided chain of 1,000 nodes have?\"}],\"model\":\"seed\"}"},{"id":"ratio001","topic":"Ratios and Proportions","level":"Class 7","board":"CBSE","language":"English","title":"Ratios and Proportions: Comparing Quantities","lesson":"{\"title\":\"Ratios and Proportions: Comparing Quantities\",\"summary\":\"By the end you will be able to simplify ratios, spot equivalent ratios, and use the unitary method to solve proportion problems.\",\"level\":\"Class 7\",\"concepts\":[{\"id\":\"c1\",\"name\":\"Equivalent ratios\",\"reteach\":{\"title\":\"Same comparison, scaled\",\"body\":\"A ratio compares two quantities. Multiplying or dividing both terms by the same number keeps the comparison unchanged: 4:6, 2:3 and 6:9 all say the same thing. To check whether two ratios match, simplify both to their smallest terms and compare. On a graph, equivalent ratios are points on one straight line through the origin.\"}},{\"id\":\"c2\",\"name\":\"The unitary method\",\"reteach\":{\"title\":\"Find one unit first\",\"body\":\"When two quantities stay in proportion, first find the value of ONE unit, then scale up or down. If 5 notebooks cost 175 rupees, one notebook costs 175 / 5 = 35, and any count costs 35 times that count. The unit price is the bridge between any two amounts.\"}}],\"blocks\":[{\"type\":\"text\",\"id\":\"b1\",\"concept\":\"c1\",\"heading\":\"Comparing quantities\",\"body\":\"A **ratio** compares two quantities of the same kind. If a class has 12 girls and 18 boys, the ratio of girls to boys is 12:18, which simplifies to **2:3**: divide both terms by their common factor 6.\\n\\nTwo ratios that simplify to the same thing are called **equivalent**. 12:18, 2:3 and 20:30 are all the same comparison in different clothing.\"},{\"type\":\"graph\",\"id\":\"g1\",\"concept\":\"c1\",\"title\":\"Equivalent ratios lie on a line\",\"caption\":\"Move the slope slider. Every point (x, y) on the line has y:x in the same ratio.\",\"xlabel\":\"First term x\",\"ylabel\":\"Second term y\",\"xmin\":0,\"xmax\":12,\"ymin\":0,\"ymax\":24,\"params\":[{\"name\":\"m\",\"label\":\"Ratio slope m\",\"min\":0.5,\"max\":3,\"step\":0.25,\"value\":1.5}],\"series\":[{\"label\":\"y = m * x\",\"expr\":\"m*x\"}],\"markers\":[],\"yfit\":false},{\"type\":\"question\",\"id\":\"q1\",\"concept\":\"c1\",\"difficulty\":1,\"stem\":\"Which ratio is equivalent to 4:6?\",\"options\":[{\"text\":\"3:2\",\"misconception\":\"Terms swapped\",\"remedial\":{\"title\":\"Order matters in a ratio\",\"body\":\"A ratio names first quantity, then second. 4:6 compares the first to the second; swapping gives 6:4 = 3:2, the inverse comparison.\"}},{\"text\":\"8:9\",\"misconception\":\"Added instead of multiplied\",\"remedial\":{\"title\":\"Equivalent means scaled, not shifted\",\"body\":\"Adding different numbers to each term breaks the comparison. Equivalent ratios come from multiplying or dividing BOTH terms by the same number: 4:6 doubles to 8:12.\"}},{\"text\":\"2:3\",\"correct\":true},{\"text\":\"6:4\",\"misconception\":\"Upside down\",\"remedial\":{\"title\":\"Keep the order of the comparison\",\"body\":\"6:4 simplifies to 3:2, the inverse of 2:3. Match the order first, then simplify.\"}}],\"explanation\":\"Divide both terms of 4:6 by 2 to get 2:3. Every equivalent ratio simplifies to 2:3.\",\"hint_after_seconds\":45,\"hint\":\"Simplify 4:6 by dividing both terms by their common factor.\"},{\"type\":\"question\",\"id\":\"q2\",\"concept\":\"c1\",\"difficulty\":1,\"stem\":\"Simplify the ratio 18:24 to its smallest terms.\",\"options\":[{\"text\":\"3:4\",\"correct\":true},{\"text\":\"2:3\",\"misconception\":\"Divided by the wrong factor\",\"remedial\":{\"title\":\"Find the greatest common factor\",\"body\":\"Dividing 18 and 24 by 9 and 8 respectively is not a common scaling. The greatest common factor of 18 and 24 is 6, giving 3:4.\"}},{\"text\":\"4:5\",\"misconception\":\"Close but not equal\",\"remedial\":{\"title\":\"Check by cross-multiplying\",\"body\":\"Equivalent ratios cross-multiply equally: 18 x 5 = 90 but 24 x 4 = 96, so 18:24 is not 4:5. Divide both by 6.\"}},{\"text\":\"5:6\",\"misconception\":\"Close but not equal\",\"remedial\":{\"title\":\"Check by cross-multiplying\",\"body\":\"18 x 6 = 108 but 24 x 5 = 120, so 18:24 is not 5:6. The greatest common factor of 18 and 24 is 6.\"}}],\"explanation\":\"The greatest common factor of 18 and 24 is 6; dividing both terms by 6 gives 3:4.\",\"hint_after_seconds\":45,\"hint\":\"What is the largest number that divides both 18 and 24?\"},{\"type\":\"text\",\"id\":\"b5\",\"concept\":\"c2\",\"heading\":\"The unitary method\",\"body\":\"When two quantities change in proportion, go through **one unit**.\\n\\nIf 5 notebooks cost Rs 175, then 1 notebook costs 175 / 5 = **Rs 35**. Now any number of notebooks is easy: 8 notebooks cost 8 x 35 = **Rs 280**.\\n\\nFind one, then scale.\"},{\"type\":\"question\",\"id\":\"q3\",\"concept\":\"c2\",\"difficulty\":2,\"stem\":\"5 notebooks cost Rs 175. At the same rate, what do 8 notebooks cost?\",\"options\":[{\"text\":\"Rs 240\",\"misconception\":\"Added instead of scaled\",\"remedial\":{\"title\":\"Price scales with count\",\"body\":\"Adding a flat amount breaks the proportion. Find the unit price first: 175 / 5 = 35 per notebook, then multiply by 8.\"}},{\"text\":\"Rs 280\",\"correct\":true},{\"text\":\"Rs 210\",\"misconception\":\"Used the wrong unit price\",\"remedial\":{\"title\":\"One notebook is 35\",\"body\":\"175 / 5 = 35 per notebook. 8 notebooks = 8 x 35 = 280, not 8 x 26.\"}},{\"text\":\"Rs 320\",\"misconception\":\"Rounded too far\",\"remedial\":{\"title\":\"Exact unit price\",\"body\":\"Work exactly: 175 / 5 = 35, and 8 x 35 = 280.\"}}],\"explanation\":\"One notebook costs 175 / 5 = Rs 35, so 8 cost 8 x 35 = Rs 280.\",\"hint_after_seconds\":45,\"hint\":\"First find the cost of ONE notebook.\"},{\"type\":\"question\",\"id\":\"q4\",\"concept\":\"c2\",\"difficulty\":2,\"stem\":\"A car covers 180 km in 3 hours at a constant speed. How far does it go in 5 hours?\",\"options\":[{\"text\":\"270 km\",\"misconception\":\"Multiplied without the unit step\",\"remedial\":{\"title\":\"Go through one hour\",\"body\":\"Distance per hour is 180 / 3 = 60 km. Five hours gives 5 x 60 = 300 km, not 180 x 1.5.\"}},{\"text\":\"240 km\",\"misconception\":\"Added a flat 60\",\"remedial\":{\"title\":\"Speed multiplies time\",\"body\":\"Adding 60 km once treats one extra hour as all the extra time. The car drives 2 extra hours: 180 + 120 = 300 km.\"}},{\"text\":\"360 km\",\"misconception\":\"Doubled instead of scaling by 5/3\",\"remedial\":{\"title\":\"Scale by the time ratio\",\"body\":\"5 hours is 5/3 of 3 hours, so distance is 180 x 5/3 = 300 km, not 2 x 180.\"}},{\"text\":\"300 km\",\"correct\":true}],\"explanation\":\"Speed is 180 / 3 = 60 km per hour, so in 5 hours the car covers 5 x 60 = 300 km.\",\"hint_after_seconds\":45,\"hint\":\"How many kilometres does the car cover in ONE hour?\"},{\"type\":\"text\",\"id\":\"b8\",\"heading\":\"You have the tools now\",\"body\":\"Ratios compare, equivalent ratios rescale, and the unitary method turns any proportion into two short steps: find one unit, then multiply. Watch for these in recipes, maps, speeds and prices.\"}],\"bank\":[{\"type\":\"question\",\"id\":\"bk1\",\"concept\":\"c1\",\"difficulty\":2,\"stem\":\"A recipe mixes flour and sugar in the ratio 5:2. If you use 250 g of flour, how much sugar do you need?\",\"options\":[{\"text\":\"50 g\",\"misconception\":\"Only one fifth\",\"remedial\":{\"title\":\"Both parts of the ratio\",\"body\":\"5 parts flour = 250 g means 1 part = 50 g, but sugar is TWO parts: 2 x 50 = 100 g.\"}},{\"text\":\"100 g\",\"correct\":true},{\"text\":\"125 g\",\"misconception\":\"Halved the flour\",\"remedial\":{\"title\":\"Use the ratio, not half\",\"body\":\"5:2 means sugar is 2/5 of the flour, not 1/2. 250 x 2/5 = 100 g.\"}},{\"text\":\"625 g\",\"misconception\":\"Multiplied the wrong way\",\"remedial\":{\"title\":\"Sugar is the smaller term\",\"body\":\"5:2 has less sugar than flour. 1 part = 250 / 5 = 50 g, so sugar = 2 x 50 = 100 g.\"}}],\"explanation\":\"5 parts = 250 g, so 1 part = 50 g and sugar (2 parts) = 100 g.\",\"hint_after_seconds\":45,\"hint\":\"If 5 parts of flour weigh 250 g, what does 1 part weigh?\"},{\"type\":\"question\",\"id\":\"bk2\",\"concept\":\"c2\",\"difficulty\":2,\"stem\":\"12 identical taps fill a tank in 10 hours. How long do 8 of these taps take?\",\"options\":[{\"text\":\"About 7 hours\",\"misconception\":\"Direct proportion used\",\"remedial\":{\"title\":\"More taps, less time\",\"body\":\"Fewer taps means SLOWER filling, so the answer must be more than 10 hours. This is inverse proportion: total tap-hours stay fixed at 12 x 10 = 120.\"}},{\"text\":\"15 hours\",\"correct\":true},{\"text\":\"20 hours\",\"misconception\":\"Doubled by mistake\",\"remedial\":{\"title\":\"Scale by 12/8\",\"body\":\"The work is 120 tap-hours. With 8 taps, time = 120 / 8 = 15 hours, not a doubling.\"}},{\"text\":\"12 hours\",\"misconception\":\"Subtracted proportionally\",\"remedial\":{\"title\":\"Hours are not a share\",\"body\":\"Time is not split between taps; each tap works the whole duration. Total tap-hours 120 / 8 taps = 15 hours.\"}}],\"explanation\":\"The tank needs 12 x 10 = 120 tap-hours; with 8 taps that is 120 / 8 = 15 hours.\",\"hint_after_seconds\":45,\"hint\":\"Is this direct or inverse proportion? Fewer taps fill slower.\"}],\"model\":\"seed\"}"}]}
+{
+ "a": {
+  "topic": "Projectile motion: range and angle of launch",
+  "level": "Class 10",
+  "board": "CBSE",
+  "language": "English",
+  "title": null,
+  "lesson": "{\"title\": \"Projectile Motion: Range and Launch Angle\", \"summary\": \"By the end you will be able to explain how launch angle changes the range of a projectile, and work out the range from a speed and angle.\", \"concepts\": [{\"id\": \"c1\", \"name\": \"Projectile motion and range\", \"reteach\": {\"title\": \"Range and launch angle\", \"body\": \"Think of throwing a ball at the same speed but changing the angle. If you throw it almost straight up, it goes high but lands near you. If you throw it almost horizontally, it stays low and lands quickly. Somewhere in between, it travels farthest. For the same launch speed, a 45° angle gives the maximum horizontal range on level ground. Angles like 30° and 60° give the same range because they are complementary.\"}}], \"blocks\": [{\"type\": \"text\", \"concept\": \"c1\", \"heading\": \"What is projectile motion?\", \"body\": \"A projectile is any object thrown into the air that moves only under the influence of gravity (ignoring air resistance). Its motion can be separated into two independent parts: horizontal motion at constant speed, and vertical motion with constant acceleration due to gravity.\\n\\nThe horizontal distance travelled by the projectile before it lands back at the same height is called its range.\"}, {\"type\": \"graph\", \"id\": \"g1\", \"concept\": \"c1\", \"title\": \"Range vs launch angle (fixed speed)\", \"caption\": \"Move the speed slider and watch how the curve changes with angle.\", \"xlabel\": \"Launch angle θ (degrees)\", \"ylabel\": \"Range R (metres)\", \"xmin\": 0, \"xmax\": 90, \"ymin\": 0, \"ymax\": 130, \"params\": [{\"name\": \"u\", \"label\": \"Initial speed u (m/s)\", \"min\": 5, \"max\": 35, \"step\": 1, \"value\": 20}], \"series\": [{\"label\": \"Range R = u² sin(2θ) / g\", \"expr\": \"u*u*sin(2*x*pi/180)/10\"}], \"markers\": []}, {\"type\": \"sim\", \"id\": \"sim1\", \"concept\": \"c1\", \"title\": \"Launch a projectile\", \"goal\": \"See how angle changes range\", \"spec\": \"Canvas drawing a projectile launched from the origin at speed v (slider 5-30 m/s) and angle (slider 5-85 degrees), g=10. Draw the parabola path and show range in metres. Update live when sliders move.\", \"explore_prompt\": \"Move the angle slider. Which angle gives the longest range?\"}, {\"type\": \"text\", \"concept\": \"c1\", \"heading\": \"Formula for horizontal range\", \"body\": \"For a projectile launched with speed u at angle θ above the horizontal on level ground, the time of flight is T = 2u sinθ / g. The horizontal velocity is u cosθ, so the range is:\\n\\nR = (u cosθ) × T = u² sin(2θ) / g\\n\\nwhere g = 10 m/s² (a round value close to the real 9.8). The range is largest when sin(2θ) is as big as it can get. Use the graph above to find which angle does that.\"}, {\"type\": \"question\", \"id\": \"q1\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"Two projectiles are launched with the same speed, one at 30° and the other at 60° above the horizontal. How do their horizontal ranges compare?\", \"options\": [{\"text\": \"Their ranges are equal.\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"Cannot be compared without knowing the speed.\", \"correct\": false, \"misconception\": \"Speed value is needed to compare ranges at different angles.\", \"remedial\": {\"title\": \"Comparison does not need the speed value\", \"body\": \"Since both projectiles have the same (unknown) speed u, the factor u²/g is identical for both. Only sin(2θ) differs, and sin(60°) equals sin(120°), so the ranges are equal regardless of the actual speed.\"}}, {\"text\": \"The 30° projectile has a larger range.\", \"correct\": false, \"misconception\": \"Lower angle always means longer range.\", \"remedial\": {\"title\": \"Complementary angles give equal range\", \"body\": \"The range formula contains sin(2θ). Since sin(60°) = sin(120°), a 30° launch and a 60° launch produce the same range for the same speed. For example, a ball thrown at 20 m/s at 30° lands about 34.6 m away, and so does one thrown at 60°.\"}}, {\"text\": \"The 60° projectile has a larger range.\", \"correct\": false, \"misconception\": \"Higher angle always means longer range.\", \"remedial\": {\"title\": \"Complementary angles give equal range\", \"body\": \"The range depends on sin(2θ), not just θ. Because sin(2×30°) = sin(60°) and sin(2×60°) = sin(120°), and sin(60°) = sin(120°), both angles give the same range when speed is unchanged.\"}}], \"explanation\": \"Range R = u² sin(2θ) / g. For θ = 30°, sin(60°) = √3/2. For θ = 60°, sin(120°) = √3/2. Since u and g are the same, the ranges are equal.\", \"hint_after_seconds\": 45, \"hint\": \"Look at sin(2θ). Work out 2×30° and 2×60°. What do you notice?\"}, {\"type\": \"question\", \"id\": \"q2\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"A cricketer throws a ball at 20 m/s at an angle of 30° above the horizontal. Taking g = 10 m/s², what is the horizontal range?\", \"options\": [{\"text\": \"40 m\", \"correct\": false, \"misconception\": \"Assumed maximum range occurs at 30° or used θ = 45° incorrectly.\", \"remedial\": {\"title\": \"Check the angle in the formula\", \"body\": \"Put the angle into R = u² sin(2θ) / g. Here 2θ = 60°, and sin(60°) is less than 1. So the range is less than u² / g = 40 m.\"}}, {\"text\": \"20√3 m\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"10√3 m\", \"correct\": false, \"misconception\": \"Used R = u² sinθ / g instead of sin(2θ).\", \"remedial\": {\"title\": \"Correct range formula\", \"body\": \"The range formula is R = u² sin(2θ) / g, not u² sinθ / g. With u = 20 m/s and θ = 30°, you must compute sin(60°), not sin(30°).\"}}, {\"text\": \"10 m\", \"correct\": false, \"misconception\": \"Used only horizontal velocity u cosθ multiplied by 1 second.\", \"remedial\": {\"title\": \"Time of flight matters\", \"body\": \"Range = horizontal velocity × time of flight. The time of flight is 2u sinθ / g = 2 s here, and horizontal velocity is 20 cos30° = 10√3 m/s. Multiplying gives 20√3 m, not 10 m.\"}}], \"explanation\": \"R = u² sin(2θ) / g = (20)² × sin(60°) / 10 = 400 × (√3/2) / 10 = 20√3 m.\", \"hint_after_seconds\": 45, \"hint\": \"Substitute u = 20, θ = 30°, g = 10 into R = u² sin(2θ) / g. Remember sin(60°) = √3/2.\"}, {\"type\": \"question\", \"id\": \"q3\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"For a fixed launch speed, at which angle above the horizontal is the horizontal range maximum on level ground?\", \"options\": [{\"text\": \"45°\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"60°\", \"correct\": false, \"misconception\": \"Thinks a steeper launch always gives longer range.\", \"remedial\": {\"title\": \"Trade-off between height and time\", \"body\": \"A 60° launch goes higher and stays longer, but its horizontal speed is small. The product of horizontal speed and time is maximised at 45°, not at the steepest angle.\"}}, {\"text\": \"90°\", \"correct\": false, \"misconception\": \"Believes vertical launch gives maximum horizontal distance.\", \"remedial\": {\"title\": \"Vertical launch has zero range\", \"body\": \"At 90°, the projectile goes straight up and comes straight down. Its horizontal velocity is zero, so the horizontal range is zero.\"}}, {\"text\": \"30°\", \"correct\": false, \"misconception\": \"Confuses 30° with the angle for maximum range.\", \"remedial\": {\"title\": \"Maximum range angle\", \"body\": \"The range formula R = u² sin(2θ) / g is largest when sin(2θ) = 1. This happens when 2θ = 90°, so θ = 45°. At 30°, sin(60°) is less than 1, so the range is not maximum.\"}}], \"explanation\": \"R = u² sin(2θ) / g is maximum when sin(2θ) = 1, i.e., 2θ = 90°, so θ = 45°.\", \"hint_after_seconds\": 45, \"hint\": \"The range is maximum when sin(2θ) is maximum. What angle makes 2θ equal to 90°?\"}, {\"type\": \"question\", \"id\": \"q4\", \"concept\": \"c1\", \"difficulty\": 2, \"stem\": \"A projectile is launched at 15 m/s at 45° on level ground. If the launch speed is doubled to 30 m/s at the same angle, how does the range change?\", \"options\": [{\"text\": \"It doubles.\", \"correct\": false, \"misconception\": \"Thinks range is directly proportional to speed u.\", \"remedial\": {\"title\": \"Range depends on u squared\", \"body\": \"The formula R = u² sin(2θ) / g shows range is proportional to u², not u. Doubling u makes u² four times larger, so the range becomes four times the original, not two times.\"}}, {\"text\": \"It remains the same.\", \"correct\": false, \"misconception\": \"Believes angle alone determines range.\", \"remedial\": {\"title\": \"Speed affects range strongly\", \"body\": \"At the same angle, changing the speed changes the range. Since R ∝ u², increasing speed from 15 to 30 m/s (a factor of 2) increases range by a factor of 2² = 4.\"}}, {\"text\": \"It becomes half the original.\", \"correct\": false, \"misconception\": \"Thinks higher speed reduces range.\", \"remedial\": {\"title\": \"Higher speed means longer flight\", \"body\": \"Greater launch speed gives both greater horizontal velocity and longer time of flight, so the projectile travels farther, not less.\"}}, {\"text\": \"It becomes four times the original.\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}], \"explanation\": \"R ∝ u² when θ is fixed. Doubling u from 15 to 30 m/s multiplies the range by (2)² = 4.\", \"hint_after_seconds\": 45, \"hint\": \"Look at the formula R = u² sin(2θ) / g. If u doubles and θ stays the same, what happens to u²?\"}], \"model\": \"nvidia/nemotron-3.5-super-vl:free\", \"level\": \"Class 10\", \"bank\": [{\"type\": \"question\", \"id\": \"b1\", \"concept\": \"c1\", \"difficulty\": 1, \"stem\": \"A projectile is launched at 10 m/s at 45° above the horizontal on level ground. Taking g = 10 m/s², what is its horizontal range?\", \"options\": [{\"text\": \"20 m\", \"correct\": false, \"misconception\": \"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\", \"remedial\": {\"title\": \"Include gravity in the range formula\", \"body\": \"Range depends inversely on g: R = u² sin(2θ)/g. Omitting g gives an incorrect larger value. Example: With u = 10 m/s, θ = 45°, g = 10 m/s², the correct range is 10 m, not 100 m.\"}}, {\"text\": \"100 m\", \"correct\": false, \"misconception\": \"The student squares the speed and treats it directly as the range in metres, ignoring both the angle factor and division by g.\", \"remedial\": {\"title\": \"Speed squared is not range\", \"body\": \"u² has units m²/s², not metres. The correct formula is R = u² sin(2θ)/g. Example: u = 10 m/s gives u² = 100, but dividing by g = 10 m/s² yields 10 m.\"}}, {\"text\": \"10 m\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"5 m\", \"correct\": false, \"misconception\": \"The student uses only the horizontal component of velocity (10 cos 45°) without accounting for the time of flight or the sine factor in the range formula.\", \"remedial\": {\"title\": \"Range formula on level ground\", \"body\": \"The horizontal range is R = u² sin(2θ)/g. At θ = 45°, sin(2θ) = sin 90° = 1, so R = u²/g. For u = 10 m/s and g = 10 m/s², R = 100/10 = 10 m. Example: A ball thrown at 20 m/s at 45° has range 400/10 = 40 m.\"}}], \"explanation\": \"On level ground, range R = u² sin(2θ)/g. With u = 10 m/s, θ = 45°, and g = 10 m/s²: R = (10² × sin 90°)/10 = (100 × 1)/10 = 10 m.\", \"hint_after_seconds\": 20, \"hint\": \"Use R = u² sin(2θ)/g. Remember that sin 90° = 1.\"}, {\"type\": \"question\", \"id\": \"b2\", \"concept\": \"c1\", \"difficulty\": 3, \"stem\": \"A projectile is launched from level ground with speed u at angle θ above the horizontal. It lands on a platform that is at the same vertical level as the launch point. If the launch speed is increased by 50% while the angle remains unchanged, what is the ratio of the new range to the original range?\", \"options\": [{\"text\": \"2.25 : 1\", \"correct\": true, \"misconception\": \"\", \"remedial\": null}, {\"text\": \"4 : 9\", \"correct\": false, \"misconception\": \"The student inverts the ratio, putting the original range first.\", \"remedial\": {\"title\": \"Which range goes first?\", \"body\": \"The ratio asked for is new range to original range. With 1.5 times the speed, the range is (1.5)² = 2.25 times as big, so new : original = 2.25 : 1. Writing 4 : 9 puts the original first, which is the inverse. Example: original 8 m, new 18 m, so new : original = 18 : 8 = 2.25 : 1.\"}}, {\"text\": \"1.25 : 1\", \"correct\": false, \"misconception\": \"The student increases the range by 50% of the original increase or averages the speed change incorrectly.\", \"remedial\": {\"title\": \"Apply the squared factor correctly\", \"body\": \"New speed = 1.5u. New range = (1.5u)² sin(2θ)/g = 2.25 × [u² sin(2θ)/g] = 2.25R. The ratio is 2.25 : 1, not 1.25 : 1. Example: doubling speed quadruples range, not doubles it.\"}}, {\"text\": \"1.5 : 1\", \"correct\": false, \"misconception\": \"The student assumes range is directly proportional to launch speed, ignoring that range depends on the square of the speed.\", \"remedial\": {\"title\": \"Range scales with the square of speed\", \"body\": \"For fixed angle and level ground, R = u² sin(2θ)/g, so R is proportional to u². Increasing u by 50% makes the new speed 1.5u, and the new range is (1.5)² = 2.25 times the original. Example: If original range is 20 m, new range is 45 m.\"}}], \"explanation\": \"For level ground, R = u² sin(2θ)/g. With θ unchanged, R ∝ u². New speed = 1.5u, so new range = (1.5)² × original range = 2.25 × original range. Ratio = 2.25 : 1.\", \"hint_after_seconds\": 20, \"hint\": \"Range is proportional to the square of launch speed when angle and height are fixed. Compute (1.5)².\"}]}"
+ },
+ "sims": [
+  {
+   "sim_id": "sim1",
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Launch a projectile</title>\n<style>\nhtml,body{margin:0;padding:0;background:#fff;color:#111;font-family:sans-serif;font-size:15px;line-height:1.4}\n#wrap{max-width:900px;margin:0 auto;padding:10px;box-sizing:border-box}\nh1{font-size:17px;margin:0 0 8px 0}\n#canvas{width:100%;height:300px;background:#eef6ff;border:1px solid #ccc;display:block;margin-bottom:10px}\n.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}\nlabel{flex:1 1 120px;font-size:14px}\ninput[type=range]{flex:2 1 200px;height:28px;cursor:pointer}\n.val{font-variant-numeric:tabular-nums;width:64px;text-align:right;min-width:64px}\n#rangeOut{font-weight:bold;color:#0b6}\ncanvas{image-rendering:pixelated}\n.note{font-size:13px;color:#444;margin-top:6px}\n</style>\n</head>\n<body>\n<div id=\"wrap\">\n<h1>Launch a projectile</h1>\n<canvas id=\"canvas\"></canvas>\n<div class=\"row\">\n<label for=\"speed\">Speed u (m/s)</label>\n<input type=\"range\" id=\"speed\" min=\"5\" max=\"30\" step=\"0.5\" value=\"20\">\n<span class=\"val\" id=\"speedVal\">20 m/s</span>\n</div>\n<div class=\"row\">\n<label for=\"angle\">Launch angle</label>\n<input type=\"range\" id=\"angle\" min=\"5\" max=\"85\" step=\"1\" value=\"60\">\n<span class=\"val\" id=\"angleVal\">60°</span>\n</div>\n<div class=\"row\">\n<label>Range</label>\n<span class=\"val\" id=\"rangeVal\">-- m</span>\n</div>\n<p class=\"note\">Your task: Move the angle slider. Which angle gives the longest range?</p>\n</div>\n<script>\n(function(){\nvar canvas=document.getElementById('canvas');\nvar ctx=canvas.getContext('2d');\nvar speedIn=document.getElementById('speed');\nvar angleIn=document.getElementById('angle');\nvar speedVal=document.getElementById('speedVal');\nvar angleVal=document.getElementById('angleVal');\nvar rangeVal=document.getElementById('rangeVal');\n\nvar g=10;\nvar v=parseFloat(speedIn.value);\nvar deg=parseFloat(angleIn.value);\n\nfunction throttle(fn,limit){\nvar last=0;\nreturn function(){\nvar now=Date.now();\nif(now-last>=limit){last=now;fn.apply(this,arguments);}\n};\n}\n\nfunction resize(){\ncanvas.width=canvas.clientWidth;\ncanvas.height=canvas.clientHeight;\ndraw();\n}\n\nfunction compute(){\nvar rad=deg*Math.PI/180;\nvar vx=v*Math.cos(rad);\nvar vy=v*Math.sin(rad);\nvar tFlight=2*vy/g;\nvar range=vx*tFlight;\nvar hmax=(vy*vy)/(2*g);\nreturn {vx:vx,vy:vy,tFlight:tFlight,range:range,hmax:hmax};\n}\n\nfunction draw(){\nvar c=compute();\nvar w=canvas.width,h=canvas.height;\nctx.clearRect(0,0,w,h);\n\n// origin bottom-left area\nvar ox=40, oy=h-40;\n\n// scale to fit range and height with margin\nvar maxRange=v*v/g;\nvar maxH=v*v/(2*g);\nvar scaleX=(w-ox-20)/maxRange;\nvar scaleY=(oy-20)/maxH;\nvar scale=Math.min(scaleX,scaleY);\n\n// Declare the axes we draw, with the tick values shown, through the provided global.\nif(window.axes){axes({xlabel:'horizontal distance (m)',ylabel:'height (m)',xticks:[0,Math.round(maxRange/2),Math.round(maxRange)],yticks:[0,Math.round(maxH/2),Math.round(maxH)]});}\n\n// axes\nctx.strokeStyle='#999'; ctx.lineWidth=1;\nctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(w-10,oy); ctx.stroke();\nctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox,20); ctx.stroke();\n\n// draw parabola\nctx.strokeStyle='#d35400'; ctx.lineWidth=2.5; ctx.lineCap='round';\nctx.beginPath();\nvar steps=200;\nfor(var i=0;i<=steps;i++){\nvar t=c.tFlight*i/steps;\nvar x=c.vx*t;\nvar y=c.vy*t-0.5*g*t*t;\nctx.lineTo(ox+x*scale, oy-y*scale);\n}\nctx.stroke();\n\n// landing point\nctx.fillStyle='#d35400';\nctx.beginPath(); ctx.arc(ox+c.range*scale, oy, 5, 0, Math.PI*2); ctx.fill();\n\n// launch marker\nctx.fillStyle='#2e7d32';\nctx.beginPath(); ctx.arc(ox,oy,5,0,Math.PI*2); ctx.fill();\n\n// labels\nctx.fillStyle='#111'; ctx.font='13px sans-serif';\nctx.fillText('0 m', ox-12, oy+18);\nctx.fillText(c.range.toFixed(1)+' m', ox+c.range*scale+6, oy+18);\n\nspeedVal.textContent=v.toFixed(1)+' m/s';\nangleVal.textContent=Math.round(deg)+'°';\nrangeVal.textContent=c.range.toFixed(1)+' m';\n}\n\nfunction onChange(){\nv=parseFloat(speedIn.value);\ndeg=parseFloat(angleIn.value);\ndraw();\nreport('Speed v', v);\nreport('Launch angle', deg);\n}\n\nvar throttled=throttle(onChange,250);\n\nspeedIn.addEventListener('input',throttled);\nangleIn.addEventListener('input',throttled);\nwindow.addEventListener('resize',resize);\n\nresize();\ndraw();\nreport('Speed v', v);\nreport('Launch angle', deg);\n})();\n</script>\n</body>\n</html>",
+   "model": "nvidia/nemotron-3.5-super-vl:free"
+  }
+ ],
+ "res": [
+  {
+   "qid": "c:c1",
+   "data": "{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"
+  },
+  {
+   "qid": "q1",
+   "data": "{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"
+  },
+  {
+   "qid": "q2",
+   "data": "{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"
+  },
+  {
+   "qid": "q3",
+   "data": "{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"
+  },
+  {
+   "qid": "q4",
+   "data": "{\"query\":\"Projectile motion and range Projectile Motion: Range and Launch Angle Class 10 explained\",\"items\":[{\"kind\":\"video\",\"title\":\"Kinematics Part 3: Projectile Motion\",\"channel\":\"Professor Dave Explains\",\"url\":\"https://www.youtube.com/watch?v=aY8z2qO44WA\",\"seconds\":426,\"duration\":\"7:06\",\"views\":2799054},{\"kind\":\"video\",\"title\":\"Projectile at an angle | Two-dimensional motion | Physics | Khan Academy\",\"channel\":\"Khan Academy\",\"url\":\"https://www.youtube.com/watch?v=ZZ39o1rAZWY\",\"seconds\":767,\"duration\":\"12:47\",\"views\":1262779},{\"kind\":\"video\",\"title\":\"Projectile Motion: 3 methods to answer ALL questions!\",\"channel\":\"That Physics Guy\",\"url\":\"https://www.youtube.com/watch?v=1eRimU5befo\",\"seconds\":937,\"duration\":\"15:37\",\"views\":1098253},{\"kind\":\"article\",\"title\":\"Projectile\",\"channel\":\"Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Projectile\",\"snippet\":\"mathematical equations of motion are used to analyze projectile trajectories through launch, flight, and impact. Blowguns and pneumatic rifles use compressed\"}],\"videos_available\":true}"
+  }
+ ],
+ "ev": [
+  {
+   "student": "Asha",
+   "ts": 1796754719874,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"a4773e\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754719909,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"a4773e\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754719987,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"a4773e\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754720513,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"a4773e\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754720590,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a4773e\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754743123,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"df6fae\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754743169,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"df6fae\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754743255,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"df6fae\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754743783,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"df6fae\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754743871,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"df6fae\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754795854,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754795894,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"9f3da3\",\"joined\":true}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796754796206,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"9f3da3\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754796301,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754796838,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754797049,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796754797058,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754798599,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796754798609,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796754799606,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":27.5,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754799615,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":27.5,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796754801386,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796754801395,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"9f3da3\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755507762,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755507798,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"a826e6\",\"joined\":true}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755508165,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"a826e6\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755508254,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755508793,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755508948,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755508953,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755509348,
+   "type": "block_view",
+   "block": "x3",
+   "data": "{\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755509486,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755509501,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755509892,
+   "type": "block_view",
+   "block": "q1",
+   "data": "{\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755510049,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755510074,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755510410,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":466,\"misconception\":\"\",\"room\":\"a826e6\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755510412,
+   "type": "adapt",
+   "block": "q1",
+   "data": "{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755510540,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755510561,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755512196,
+   "type": "pcheck",
+   "block": "bank:b1",
+   "data": "{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\",\"room\":\"a826e6\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755512299,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755512310,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"a826e6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755522892,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755522931,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"c15371\",\"joined\":true}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755523359,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"c15371\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755523441,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755523972,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755524131,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755524137,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755524517,
+   "type": "block_view",
+   "block": "x3",
+   "data": "{\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755524636,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755524676,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755525053,
+   "type": "block_view",
+   "block": "q1",
+   "data": "{\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755525218,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755525237,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755525575,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":465,\"misconception\":\"\",\"room\":\"c15371\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755525576,
+   "type": "adapt",
+   "block": "q1",
+   "data": "{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755525707,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755525723,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755527351,
+   "type": "pcheck",
+   "block": "bank:b1",
+   "data": "{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\",\"room\":\"c15371\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755527474,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755527484,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"c15371\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755538556,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755538594,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"acb562\",\"joined\":true}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755538925,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"acb562\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755539019,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755539553,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755539712,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755539717,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755540129,
+   "type": "block_view",
+   "block": "x3",
+   "data": "{\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755540237,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755540275,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755540669,
+   "type": "block_view",
+   "block": "q1",
+   "data": "{\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755540826,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755540843,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755541199,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":478,\"misconception\":\"\",\"room\":\"acb562\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755541200,
+   "type": "adapt",
+   "block": "q1",
+   "data": "{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755541396,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755541437,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755542979,
+   "type": "pcheck",
+   "block": "bank:b1",
+   "data": "{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\",\"room\":\"acb562\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755543098,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755543126,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"acb562\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755575439,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755575474,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"bf229c\",\"joined\":true}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755575767,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"bf229c\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755575844,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755576383,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755576528,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755576535,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755576919,
+   "type": "block_view",
+   "block": "x3",
+   "data": "{\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755577036,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755577085,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755577454,
+   "type": "block_view",
+   "block": "q1",
+   "data": "{\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755577580,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755577610,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755577979,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":488,\"misconception\":\"\",\"room\":\"bf229c\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755577980,
+   "type": "adapt",
+   "block": "q1",
+   "data": "{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755578125,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755578156,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755579745,
+   "type": "pcheck",
+   "block": "bank:b1",
+   "data": "{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\",\"room\":\"bf229c\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755579911,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755579918,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"bf229c\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755771992,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755772030,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"48d9b6\",\"joined\":true}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755772348,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"48d9b6\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755772442,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755772975,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755773124,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755773133,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755773511,
+   "type": "block_view",
+   "block": "x3",
+   "data": "{\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755773628,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755773669,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755774041,
+   "type": "block_view",
+   "block": "q1",
+   "data": "{\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755774169,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755774205,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755774564,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":486,\"misconception\":\"\",\"room\":\"48d9b6\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755774566,
+   "type": "adapt",
+   "block": "q1",
+   "data": "{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755774695,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755774701,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755776345,
+   "type": "pcheck",
+   "block": "bank:b1",
+   "data": "{\"correct\":false,\"misconception\":\"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\",\"room\":\"48d9b6\",\"concept\":\"c1\",\"pmast\":0.27,\"from\":\"Asha\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755776513,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755776516,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"48d9b6\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755831825,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755831851,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"702725\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755831925,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755832408,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755832483,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755832890,
+   "type": "block_view",
+   "block": "x3",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755832942,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755833372,
+   "type": "block_view",
+   "block": "q1",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755833437,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755833837,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":444,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.73,\"pmast\":0.73}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755833838,
+   "type": "adapt",
+   "block": "q1",
+   "data": "{\"kind\":\"advance\",\"concept\":\"c1\",\"removed\":\"q2\",\"added\":\"bank:b2\",\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755833896,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755834352,
+   "type": "block_view",
+   "block": "bank:b2",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755834402,
+   "type": "sim",
+   "block": "bank:b2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755834811,
+   "type": "answer",
+   "block": "bank:b2",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":439,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.98,\"pmast\":0.98}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755834879,
+   "type": "sim",
+   "block": "bank:b2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755835325,
+   "type": "block_view",
+   "block": "q3",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755835365,
+   "type": "sim",
+   "block": "q3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755835787,
+   "type": "answer",
+   "block": "q3",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":448,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.98,\"pmast\":0.98}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755835832,
+   "type": "sim",
+   "block": "q3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755836303,
+   "type": "block_view",
+   "block": "q4",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755836351,
+   "type": "sim",
+   "block": "q4",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755836761,
+   "type": "answer",
+   "block": "q4",
+   "data": "{\"option\":0,\"correct\":false,\"ms\":439,\"misconception\":\"Thinks range is directly proportional to speed u.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.8,\"pmast\":0.8}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755836763,
+   "type": "adapt",
+   "block": "q4",
+   "data": "{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:1\",\"bank:b1\"],\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755836779,
+   "type": "remedial_read",
+   "block": "q4",
+   "data": "{\"option\":0,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755836827,
+   "type": "sim",
+   "block": "q4",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755837265,
+   "type": "answer",
+   "block": "q4",
+   "data": "{\"option\":1,\"correct\":false,\"ms\":943,\"misconception\":\"Believes angle alone determines range.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.6200000000000001,\"pmast\":0.6200000000000001}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755837284,
+   "type": "remedial_read",
+   "block": "q4",
+   "data": "{\"option\":1,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755837326,
+   "type": "sim",
+   "block": "q4",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755837771,
+   "type": "answer",
+   "block": "q4",
+   "data": "{\"option\":2,\"correct\":false,\"ms\":1449,\"misconception\":\"Thinks higher speed reduces range.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.4400000000000001,\"pmast\":0.4400000000000001}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755837795,
+   "type": "remedial_read",
+   "block": "q4",
+   "data": "{\"option\":2,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755837823,
+   "type": "sim",
+   "block": "q4",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755838274,
+   "type": "answer",
+   "block": "q4",
+   "data": "{\"option\":3,\"correct\":true,\"ms\":1952,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.5400000000000001,\"pmast\":0.5400000000000001}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755838318,
+   "type": "sim",
+   "block": "q4",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755838787,
+   "type": "block_view",
+   "block": "rt:c1:1",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755838845,
+   "type": "sim",
+   "block": "rt:c1:1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755839272,
+   "type": "block_view",
+   "block": "bank:b1",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755839337,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755839734,
+   "type": "answer",
+   "block": "bank:b1",
+   "data": "{\"option\":0,\"correct\":false,\"ms\":439,\"misconception\":\"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.36000000000000015,\"pmast\":0.36000000000000015}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755839736,
+   "type": "adapt",
+   "block": "bank:b1",
+   "data": "{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:2\"],\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755839753,
+   "type": "remedial_read",
+   "block": "bank:b1",
+   "data": "{\"option\":0,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755839789,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755840238,
+   "type": "answer",
+   "block": "bank:b1",
+   "data": "{\"option\":1,\"correct\":false,\"ms\":943,\"misconception\":\"The student squares the speed and treats it directly as the range in metres, ignoring both the angle factor and division by g.\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.18000000000000016,\"pmast\":0.18000000000000016}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755840258,
+   "type": "remedial_read",
+   "block": "bank:b1",
+   "data": "{\"option\":1,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755840294,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755840742,
+   "type": "answer",
+   "block": "bank:b1",
+   "data": "{\"option\":2,\"correct\":true,\"ms\":1447,\"misconception\":\"\",\"room\":\"702725\",\"concept\":\"c1\",\"mastery\":0.25000000000000017,\"pmast\":0.25000000000000017}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755840790,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755841256,
+   "type": "block_view",
+   "block": "rt:c1:2",
+   "data": "{\"room\":\"702725\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796755841315,
+   "type": "sim",
+   "block": "rt:c1:2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"702725\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755842156,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755842177,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"cae810\",\"joined\":true}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755842242,
+   "type": "block_view",
+   "block": "g1",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755842722,
+   "type": "block_view",
+   "block": "sim1",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755842775,
+   "type": "sim",
+   "block": "sim1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755843205,
+   "type": "block_view",
+   "block": "x3",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755843259,
+   "type": "sim",
+   "block": "x3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755843692,
+   "type": "block_view",
+   "block": "q1",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755843744,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755844158,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":3,\"correct\":false,\"ms\":450,\"misconception\":\"Higher angle always means longer range.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.27,\"pmast\":0.27}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755844160,
+   "type": "adapt",
+   "block": "q1",
+   "data": "{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:1\",\"bank:b1\"],\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755844190,
+   "type": "remedial_read",
+   "block": "q1",
+   "data": "{\"option\":3,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755844231,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755844665,
+   "type": "answer",
+   "block": "q1",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":956,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.37,\"pmast\":0.37}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755844748,
+   "type": "sim",
+   "block": "q1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755845195,
+   "type": "block_view",
+   "block": "rt:c1:1",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755845262,
+   "type": "sim",
+   "block": "rt:c1:1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755845671,
+   "type": "block_view",
+   "block": "bank:b1",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755845736,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755846132,
+   "type": "answer",
+   "block": "bank:b1",
+   "data": "{\"option\":3,\"correct\":false,\"ms\":432,\"misconception\":\"The student uses only the horizontal component of velocity (10 cos 45°) without accounting for the time of flight or the sine factor in the range formula.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.19,\"pmast\":0.19}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755846134,
+   "type": "adapt",
+   "block": "bank:b1",
+   "data": "{\"kind\":\"support\",\"concept\":\"c1\",\"added\":[\"rt:c1:2\"],\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755846153,
+   "type": "remedial_read",
+   "block": "bank:b1",
+   "data": "{\"option\":3,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755846187,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755846639,
+   "type": "answer",
+   "block": "bank:b1",
+   "data": "{\"option\":0,\"correct\":false,\"ms\":938,\"misconception\":\"The student forgets to divide by g or uses R = u² sin(2θ) without the gravitational term.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755846658,
+   "type": "remedial_read",
+   "block": "bank:b1",
+   "data": "{\"option\":0,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755846691,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755847143,
+   "type": "answer",
+   "block": "bank:b1",
+   "data": "{\"option\":1,\"correct\":false,\"ms\":1444,\"misconception\":\"The student squares the speed and treats it directly as the range in metres, ignoring both the angle factor and division by g.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755847166,
+   "type": "remedial_read",
+   "block": "bank:b1",
+   "data": "{\"option\":1,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755847195,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755847649,
+   "type": "answer",
+   "block": "bank:b1",
+   "data": "{\"option\":2,\"correct\":true,\"ms\":1948,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.09,\"pmast\":0.09}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755847695,
+   "type": "sim",
+   "block": "bank:b1",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755848162,
+   "type": "block_view",
+   "block": "rt:c1:2",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755848215,
+   "type": "sim",
+   "block": "rt:c1:2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755848640,
+   "type": "block_view",
+   "block": "q2",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755848702,
+   "type": "sim",
+   "block": "q2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755849105,
+   "type": "answer",
+   "block": "q2",
+   "data": "{\"option\":3,\"correct\":false,\"ms\":446,\"misconception\":\"Used only horizontal velocity u cosθ multiplied by 1 second.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755849125,
+   "type": "remedial_read",
+   "block": "q2",
+   "data": "{\"option\":3,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755849161,
+   "type": "sim",
+   "block": "q2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755849610,
+   "type": "answer",
+   "block": "q2",
+   "data": "{\"option\":0,\"correct\":false,\"ms\":950,\"misconception\":\"Assumed maximum range occurs at 30° or used θ = 45° incorrectly.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755849633,
+   "type": "remedial_read",
+   "block": "q2",
+   "data": "{\"option\":0,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755849665,
+   "type": "sim",
+   "block": "q2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755850114,
+   "type": "answer",
+   "block": "q2",
+   "data": "{\"option\":1,\"correct\":true,\"ms\":1454,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.12000000000000001,\"pmast\":0.12000000000000001}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755850164,
+   "type": "sim",
+   "block": "q2",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755850641,
+   "type": "block_view",
+   "block": "q3",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755850709,
+   "type": "sim",
+   "block": "q3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755851109,
+   "type": "answer",
+   "block": "q3",
+   "data": "{\"option\":3,\"correct\":false,\"ms\":446,\"misconception\":\"Confuses 30° with the angle for maximum range.\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.02,\"pmast\":0.02}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755851142,
+   "type": "remedial_read",
+   "block": "q3",
+   "data": "{\"option\":3,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755851183,
+   "type": "sim",
+   "block": "q3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755851613,
+   "type": "answer",
+   "block": "q3",
+   "data": "{\"option\":0,\"correct\":true,\"ms\":952,\"misconception\":\"\",\"room\":\"cae810\",\"concept\":\"c1\",\"mastery\":0.12000000000000001,\"pmast\":0.12000000000000001}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755851661,
+   "type": "sim",
+   "block": "q3",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755852128,
+   "type": "block_view",
+   "block": "q4",
+   "data": "{\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Ben",
+   "ts": 1796755852183,
+   "type": "sim",
+   "block": "q4",
+   "data": "{\"k\":\"Speed v\",\"v\":20,\"room\":\"cae810\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796757199013,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"4c91d5\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796757199067,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"4c91d5\",\"joined\":true}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796757215839,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"70a38f\"}"
+  },
+  {
+   "student": "Asha",
+   "ts": 1796757215915,
+   "type": "start",
+   "block": null,
+   "data": "{\"room\":\"70a38f\",\"joined\":true}"
+  }
+ ],
+ "more": [
+  {
+   "id": "abdba3ab",
+   "topic": "Binary Search Trees",
+   "level": "Class 11",
+   "board": "CBSE",
+   "language": "English",
+   "title": "Binary Search Trees: Insert, Search, and Balance",
+   "lesson": "{\"title\":\"Binary Search Trees: Insert, Search, and Balance\",\"summary\":\"By the end you will be able to insert and search keys in a binary search tree, and explain why keeping the tree balanced makes every operation fast.\",\"level\":\"Class 11\",\"concepts\":[{\"id\":\"c1\",\"name\":\"The BST property and insertion\",\"reteach\":{\"title\":\"Where a new key lands\",\"body\":\"A binary search tree keeps one rule at every node: every key in the left subtree is smaller, and every key in the right subtree is larger. To insert, start at the root and walk down: go left when the new key is smaller, right when it is larger. The new key becomes a leaf where the walk stops. The path you took decides its parent.\"}},{\"id\":\"c2\",\"name\":\"Searching a BST\",\"reteach\":{\"title\":\"Search is the same walk\",\"body\":\"Searching uses the same rule as insertion. Compare the target with the current node: equal means found, smaller means go left, larger means go right. Each comparison removes one whole subtree, and the nodes compared are exactly the nodes on the path from the root to the target.\"}},{\"id\":\"c3\",\"name\":\"Height, balance, and efficiency\",\"reteach\":{\"title\":\"Why balance matters\",\"body\":\"Insert and search do one comparison per level, so their cost is the height of the tree. Sorted input builds a one-sided chain whose height equals the number of keys, making search as slow as a list. A balanced tree keeps height near log2 of the keys, so a million keys need only about 20 comparisons.\"}}],\"blocks\":[{\"type\":\"text\",\"concept\":\"c1\",\"heading\":\"The BST property\",\"body\":\"A binary search tree (BST) is a binary tree where, for every node, all keys in its left subtree are strictly less than the node's key, and all keys in its right subtree are strictly greater.\\n\\nThis recursive ordering holds at every node, not just the root. Because of it, an in-order traversal (left, node, right) visits keys in ascending order.\\n\\nDuplicates are usually not allowed in a basic BST; if your implementation allows them, a common convention is to place equal keys in the right subtree.\",\"id\":\"b1\"},{\"type\":\"text\",\"concept\":\"c1\",\"heading\":\"Insertion algorithm\",\"body\":\"To insert a new key, start at the root and compare it with the current node:\\n\\n- If the new key is smaller, move to the left child.\\n- If the new key is larger, move to the right child.\\n- If the child is empty, create a new node there.\\n\\nRepeat until you find the empty spot. The new node always becomes a leaf, and the BST property is preserved because you only attach it where the ordering rule permits.\",\"id\":\"b2\"},{\"type\":\"viz\",\"id\":\"v1\",\"concept\":\"c1\",\"kind\":\"structure\",\"title\":\"BST insertion\",\"caption\":\"Watch how keys are inserted into a binary search tree. Each new key starts at the root and moves left or right until it finds an empty child.\",\"data\":{\"structure\":\"bst\",\"items\":[50,30,70,20,40,60,80],\"prompt\":\"Insert the keys 50, 30, 70, 20, 40, 60, 80 one at a time. Notice where each new node lands as a leaf.\"}},{\"type\":\"text\",\"concept\":\"c2\",\"heading\":\"Search algorithm\",\"body\":\"Searching follows the same comparisons as insertion, but stops when you find the key or reach an empty child:\\n\\n- If target equals current node's key: found.\\n- If target is smaller: search the left subtree.\\n- If target is larger: search the right subtree.\\n- If you reach null: the key is absent.\\n\\nAt each step you discard roughly half of the remaining tree, which is why search is fast in a balanced tree.\",\"id\":\"b4\"},{\"type\":\"graph\",\"id\":\"g1\",\"concept\":\"c3\",\"title\":\"Comparisons vs tree height\",\"caption\":\"Worst-case comparisons for search or insert grow linearly with tree height.\",\"xlabel\":\"Tree height h\",\"ylabel\":\"Worst-case comparisons\",\"xmin\":0,\"xmax\":20,\"ymin\":0,\"ymax\":21,\"params\":[],\"series\":[{\"label\":\"comparisons = h + 1\",\"expr\":\"x+1\"}],\"markers\":[],\"yfit\":false},{\"type\":\"text\",\"concept\":\"c3\",\"heading\":\"Why balance matters\",\"body\":\"In a balanced BST, height is about log\\u2082(n+1) \\u2212 1, so searching or inserting among n keys takes O(log n) time. For one million keys, that is roughly 20 comparisons.\\n\\nIf keys are inserted in sorted order, the tree degenerates into a chain with height n\\u22121. Search then takes O(n) time\\u2014no better than scanning an unsorted list. Self-balancing trees (AVL, red-black) prevent this by rotating nodes after insertions to keep height logarithmic.\",\"id\":\"b6\"},{\"type\":\"question\",\"id\":\"q1\",\"concept\":\"c1\",\"stem\":\"Insert the keys 50, 30, 70, 20, 40, 60, 80 into an initially empty BST. Which node is the parent of the newly inserted node 40?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"20\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Left-right mixup\",\"body\":\"At each node compare with the key: smaller goes left, larger goes right. 40 is larger than 30, so it cannot hang below 20, which is the LEFT child of 30.\"}},{\"text\":\"50\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Stopped at the root\",\"body\":\"50 is the root, but insertion keeps walking: 40 < 50 goes left to 30, and 40 > 30 goes right, landing as the right child of 30.\"}},{\"text\":\"30\",\"correct\":true},{\"text\":\"70\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Wrong subtree\",\"body\":\"70 is in the right subtree of the root. 40 < 50, so the walk never visits 70.\"}}],\"difficulty\":1,\"explanation\":\"40 is smaller than 50 (go left) and larger than 30 (go right), so it is inserted as the right child of 30.\",\"hint\":\"Trace the insert: at 50 go left, at 30 go right. Which node does 40 attach to?\"},{\"type\":\"question\",\"id\":\"q2\",\"concept\":\"c2\",\"stem\":\"In the BST above, searching for key 60, which nodes are compared with 60 before the search ends?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"50, then 70, then 60\",\"correct\":true},{\"text\":\"50, then 60 directly\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Skipped a level\",\"body\":\"After 50 you move right to 70. 60 < 70, so you move left once more before reaching 60. Every level on the path is one comparison.\"}},{\"text\":\"50, then 70, then 80\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Overshot\",\"body\":\"80 is the right child of 70. Since 60 < 70 the search turns left at 70, so 80 is never compared.\"}},{\"text\":\"50, then 30, then 20\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Wrong direction\",\"body\":\"60 > 50, so the search goes RIGHT from the root, never into the left subtree with 30 and 20.\"}}],\"difficulty\":2,\"explanation\":\"The search path is 50 (go right), 70 (go left), then 60 itself: three comparisons.\",\"hint\":\"At each node ask: is 60 smaller or larger? Follow that branch and count the nodes visited.\"},{\"type\":\"question\",\"id\":\"q3\",\"concept\":\"c3\",\"stem\":\"Keys 1, 2, 3, 4, 5 are inserted into an initially empty BST in increasing order. What is the height of the resulting tree (number of edges on the longest root-to-leaf path)?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"3\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Counted nodes on a level\",\"body\":\"Draw the chain: 1 at the top, then 2, 3, 4, 5 each as a right child. Height counts edges on the longest path: 1-2-3-4-5 has 4 edges.\"}},{\"text\":\"2\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Assumed balance\",\"body\":\"Keys inserted in increasing order never go left, so the tree is a single right chain of 5 nodes, not a balanced tree.\"}},{\"text\":\"5\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Counted nodes, not edges\",\"body\":\"The chain has 5 nodes but height counts edges on the longest root-to-leaf path: 4 edges.\"}},{\"text\":\"4\",\"correct\":true}],\"difficulty\":2,\"explanation\":\"Increasing keys form a right-only chain 1-2-3-4-5, and the longest path has 4 edges.\",\"hint\":\"Sketch the tree. Where does each new larger key go?\"},{\"type\":\"question\",\"id\":\"q4\",\"concept\":\"c3\",\"stem\":\"A balanced BST stores 1,000,000 keys. Approximately how many comparisons are needed in the worst case to search for a key?\",\"hint_after_seconds\":45,\"options\":[{\"text\":\"About 1,000,000\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Linear thinking\",\"body\":\"In a balanced tree each comparison discards about half the remaining keys, so the count grows like log2 of the keys, not like the keys themselves.\"}},{\"text\":\"About 20\",\"correct\":true},{\"text\":\"About 1,000\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Square-root thinking\",\"body\":\"Repeated halving is faster than any root: log2(1,000,000) is about 20, because 2^20 is roughly a million.\"}},{\"text\":\"About 2\",\"misconception\":\"Wrong path through the tree\",\"remedial\":{\"title\":\"Too fast\",\"body\":\"One comparison only halves the keys once. Halving a million keys down to one takes about 20 steps, not 2.\"}}],\"difficulty\":2,\"explanation\":\"A balanced BST halves the remaining keys each step, and log2(1,000,000) is about 20.\",\"hint\":\"How many times can you halve a million before one key remains? 2^10 is about a thousand.\"},{\"id\":\"b11\",\"type\":\"text\",\"heading\":\"Worked Example: Finding the Height of a BST\",\"body\":\"Insert the keys 50, 30, 70, 20, 40, 60, 80, 10, 25, 35 into an initially empty BST, then find its height.\\n\\nInsertion order:\\n1. Insert 50 \\u2192 root.\\n2. Insert 30 \\u2192 left child of 50.\\n3. Insert 70 \\u2192 right child of 50.\\n4. Insert 20 \\u2192 left child of 30.\\n5. Insert 40 \\u2192 right child of 30.\\n6. Insert 60 \\u2192 left child of 70.\\n7. Insert 80 \\u2192 right child of 70.\\n8. Insert 10 \\u2192 left child of 20.\\n9. Insert 25 \\u2192 right child of 20.\\n10. Insert 35 \\u2192 left child of 40.\\n\\nResulting tree:\\n          50\\n        /    \\\\\\n      30      70\\n     /  \\\\    /  \\\\\\n   20   40  60   80\\n  /  \\\\   /\\n10   25 35\\n\\nHeight is the number of edges on the longest path from root to leaf.\\nLongest paths: 50 \\u2192 30 \\u2192 20 \\u2192 10, 50 \\u2192 30 \\u2192 20 \\u2192 25, and 50 \\u2192 30 \\u2192 40 \\u2192 35.\\nEach has 3 edges.\\n\\nHeight = 3.\"}],\"bank\":[{\"type\":\"question\",\"id\":\"bk1\",\"concept\":\"c1\",\"difficulty\":2,\"stem\":\"Insert 25 into the BST built from 50, 30, 70, 20, 40, 60, 80. Which node becomes its parent?\",\"options\":[{\"text\":\"40\"},{\"text\":\"30\"},{\"text\":\"20\",\"correct\":true},{\"text\":\"50\",\"misconception\":\"Stopped too early\",\"remedial\":{\"title\":\"Keep walking\",\"body\":\"Insertion does not stop at the root. 25 < 50 goes left, 25 < 30 goes left again, and 25 > 20 goes right, so 25 attaches under 20.\"}}],\"explanation\":\"25 goes left of 50, left of 30, then right of 20, so 20 becomes its parent.\",\"hint_after_seconds\":45,\"hint\":\"Walk the insert path: compare 25 with 50, then 30, then 20.\"},{\"type\":\"question\",\"id\":\"bk2\",\"concept\":\"c3\",\"difficulty\":2,\"stem\":\"A degenerate (one-sided) BST holds 1,000 keys. About how many comparisons does the worst-case search take?\",\"options\":[{\"text\":\"About 20\",\"misconception\":\"That is the balanced case\",\"remedial\":{\"title\":\"Chains halve nothing\",\"body\":\"A one-sided tree has no branching, so each comparison removes only one node. log2 behaviour needs a balanced tree.\"}},{\"text\":\"About 1,000\",\"correct\":true},{\"text\":\"About 10\"},{\"text\":\"About 500,000\",\"misconception\":\"That is the average for linear scan thinking\",\"remedial\":{\"title\":\"Worst case visits all\",\"body\":\"The worst case visits every node once: the target is the last node of the chain, so all 1,000 keys are compared.\"}}],\"explanation\":\"A one-sided tree is a chain of height 1,000, so the worst case compares every key: about 1,000.\",\"hint_after_seconds\":45,\"hint\":\"How many levels does a one-sided chain of 1,000 nodes have?\"}],\"model\":\"seed\"}"
+  },
+  {
+   "id": "ratio001",
+   "topic": "Ratios and Proportions",
+   "level": "Class 7",
+   "board": "CBSE",
+   "language": "English",
+   "title": "Ratios and Proportions: Comparing Quantities",
+   "lesson": "{\"title\":\"Ratios and Proportions: Comparing Quantities\",\"summary\":\"By the end you will be able to simplify ratios, spot equivalent ratios, and use the unitary method to solve proportion problems.\",\"level\":\"Class 7\",\"concepts\":[{\"id\":\"c1\",\"name\":\"Equivalent ratios\",\"reteach\":{\"title\":\"Same comparison, scaled\",\"body\":\"A ratio compares two quantities. Multiplying or dividing both terms by the same number keeps the comparison unchanged: 4:6, 2:3 and 6:9 all say the same thing. To check whether two ratios match, simplify both to their smallest terms and compare. On a graph, equivalent ratios are points on one straight line through the origin.\"}},{\"id\":\"c2\",\"name\":\"The unitary method\",\"reteach\":{\"title\":\"Find one unit first\",\"body\":\"When two quantities stay in proportion, first find the value of ONE unit, then scale up or down. If 5 notebooks cost 175 rupees, one notebook costs 175 / 5 = 35, and any count costs 35 times that count. The unit price is the bridge between any two amounts.\"}}],\"blocks\":[{\"type\":\"text\",\"id\":\"b1\",\"concept\":\"c1\",\"heading\":\"Comparing quantities\",\"body\":\"A **ratio** compares two quantities of the same kind. If a class has 12 girls and 18 boys, the ratio of girls to boys is 12:18, which simplifies to **2:3**: divide both terms by their common factor 6.\\n\\nTwo ratios that simplify to the same thing are called **equivalent**. 12:18, 2:3 and 20:30 are all the same comparison in different clothing.\"},{\"type\":\"graph\",\"id\":\"g1\",\"concept\":\"c1\",\"title\":\"Equivalent ratios lie on a line\",\"caption\":\"Move the slope slider. Every point (x, y) on the line has y:x in the same ratio.\",\"xlabel\":\"First term x\",\"ylabel\":\"Second term y\",\"xmin\":0,\"xmax\":12,\"ymin\":0,\"ymax\":24,\"params\":[{\"name\":\"m\",\"label\":\"Ratio slope m\",\"min\":0.5,\"max\":3,\"step\":0.25,\"value\":1.5}],\"series\":[{\"label\":\"y = m * x\",\"expr\":\"m*x\"}],\"markers\":[],\"yfit\":false},{\"type\":\"question\",\"id\":\"q1\",\"concept\":\"c1\",\"difficulty\":1,\"stem\":\"Which ratio is equivalent to 4:6?\",\"options\":[{\"text\":\"3:2\",\"misconception\":\"Terms swapped\",\"remedial\":{\"title\":\"Order matters in a ratio\",\"body\":\"A ratio names first quantity, then second. 4:6 compares the first to the second; swapping gives 6:4 = 3:2, the inverse comparison.\"}},{\"text\":\"8:9\",\"misconception\":\"Added instead of multiplied\",\"remedial\":{\"title\":\"Equivalent means scaled, not shifted\",\"body\":\"Adding different numbers to each term breaks the comparison. Equivalent ratios come from multiplying or dividing BOTH terms by the same number: 4:6 doubles to 8:12.\"}},{\"text\":\"2:3\",\"correct\":true},{\"text\":\"6:4\",\"misconception\":\"Upside down\",\"remedial\":{\"title\":\"Keep the order of the comparison\",\"body\":\"6:4 simplifies to 3:2, the inverse of 2:3. Match the order first, then simplify.\"}}],\"explanation\":\"Divide both terms of 4:6 by 2 to get 2:3. Every equivalent ratio simplifies to 2:3.\",\"hint_after_seconds\":45,\"hint\":\"Simplify 4:6 by dividing both terms by their common factor.\"},{\"type\":\"question\",\"id\":\"q2\",\"concept\":\"c1\",\"difficulty\":1,\"stem\":\"Simplify the ratio 18:24 to its smallest terms.\",\"options\":[{\"text\":\"3:4\",\"correct\":true},{\"text\":\"2:3\",\"misconception\":\"Divided by the wrong factor\",\"remedial\":{\"title\":\"Find the greatest common factor\",\"body\":\"Dividing 18 and 24 by 9 and 8 respectively is not a common scaling. The greatest common factor of 18 and 24 is 6, giving 3:4.\"}},{\"text\":\"4:5\",\"misconception\":\"Close but not equal\",\"remedial\":{\"title\":\"Check by cross-multiplying\",\"body\":\"Equivalent ratios cross-multiply equally: 18 x 5 = 90 but 24 x 4 = 96, so 18:24 is not 4:5. Divide both by 6.\"}},{\"text\":\"5:6\",\"misconception\":\"Close but not equal\",\"remedial\":{\"title\":\"Check by cross-multiplying\",\"body\":\"18 x 6 = 108 but 24 x 5 = 120, so 18:24 is not 5:6. The greatest common factor of 18 and 24 is 6.\"}}],\"explanation\":\"The greatest common factor of 18 and 24 is 6; dividing both terms by 6 gives 3:4.\",\"hint_after_seconds\":45,\"hint\":\"What is the largest number that divides both 18 and 24?\"},{\"type\":\"text\",\"id\":\"b5\",\"concept\":\"c2\",\"heading\":\"The unitary method\",\"body\":\"When two quantities change in proportion, go through **one unit**.\\n\\nIf 5 notebooks cost Rs 175, then 1 notebook costs 175 / 5 = **Rs 35**. Now any number of notebooks is easy: 8 notebooks cost 8 x 35 = **Rs 280**.\\n\\nFind one, then scale.\"},{\"type\":\"question\",\"id\":\"q3\",\"concept\":\"c2\",\"difficulty\":2,\"stem\":\"5 notebooks cost Rs 175. At the same rate, what do 8 notebooks cost?\",\"options\":[{\"text\":\"Rs 240\",\"misconception\":\"Added instead of scaled\",\"remedial\":{\"title\":\"Price scales with count\",\"body\":\"Adding a flat amount breaks the proportion. Find the unit price first: 175 / 5 = 35 per notebook, then multiply by 8.\"}},{\"text\":\"Rs 280\",\"correct\":true},{\"text\":\"Rs 210\",\"misconception\":\"Used the wrong unit price\",\"remedial\":{\"title\":\"One notebook is 35\",\"body\":\"175 / 5 = 35 per notebook. 8 notebooks = 8 x 35 = 280, not 8 x 26.\"}},{\"text\":\"Rs 320\",\"misconception\":\"Rounded too far\",\"remedial\":{\"title\":\"Exact unit price\",\"body\":\"Work exactly: 175 / 5 = 35, and 8 x 35 = 280.\"}}],\"explanation\":\"One notebook costs 175 / 5 = Rs 35, so 8 cost 8 x 35 = Rs 280.\",\"hint_after_seconds\":45,\"hint\":\"First find the cost of ONE notebook.\"},{\"type\":\"question\",\"id\":\"q4\",\"concept\":\"c2\",\"difficulty\":2,\"stem\":\"A car covers 180 km in 3 hours at a constant speed. How far does it go in 5 hours?\",\"options\":[{\"text\":\"270 km\",\"misconception\":\"Multiplied without the unit step\",\"remedial\":{\"title\":\"Go through one hour\",\"body\":\"Distance per hour is 180 / 3 = 60 km. Five hours gives 5 x 60 = 300 km, not 180 x 1.5.\"}},{\"text\":\"240 km\",\"misconception\":\"Added a flat 60\",\"remedial\":{\"title\":\"Speed multiplies time\",\"body\":\"Adding 60 km once treats one extra hour as all the extra time. The car drives 2 extra hours: 180 + 120 = 300 km.\"}},{\"text\":\"360 km\",\"misconception\":\"Doubled instead of scaling by 5/3\",\"remedial\":{\"title\":\"Scale by the time ratio\",\"body\":\"5 hours is 5/3 of 3 hours, so distance is 180 x 5/3 = 300 km, not 2 x 180.\"}},{\"text\":\"300 km\",\"correct\":true}],\"explanation\":\"Speed is 180 / 3 = 60 km per hour, so in 5 hours the car covers 5 x 60 = 300 km.\",\"hint_after_seconds\":45,\"hint\":\"How many kilometres does the car cover in ONE hour?\"},{\"type\":\"text\",\"id\":\"b8\",\"heading\":\"You have the tools now\",\"body\":\"Ratios compare, equivalent ratios rescale, and the unitary method turns any proportion into two short steps: find one unit, then multiply. Watch for these in recipes, maps, speeds and prices.\"}],\"bank\":[{\"type\":\"question\",\"id\":\"bk1\",\"concept\":\"c1\",\"difficulty\":2,\"stem\":\"A recipe mixes flour and sugar in the ratio 5:2. If you use 250 g of flour, how much sugar do you need?\",\"options\":[{\"text\":\"50 g\",\"misconception\":\"Only one fifth\",\"remedial\":{\"title\":\"Both parts of the ratio\",\"body\":\"5 parts flour = 250 g means 1 part = 50 g, but sugar is TWO parts: 2 x 50 = 100 g.\"}},{\"text\":\"100 g\",\"correct\":true},{\"text\":\"125 g\",\"misconception\":\"Halved the flour\",\"remedial\":{\"title\":\"Use the ratio, not half\",\"body\":\"5:2 means sugar is 2/5 of the flour, not 1/2. 250 x 2/5 = 100 g.\"}},{\"text\":\"625 g\",\"misconception\":\"Multiplied the wrong way\",\"remedial\":{\"title\":\"Sugar is the smaller term\",\"body\":\"5:2 has less sugar than flour. 1 part = 250 / 5 = 50 g, so sugar = 2 x 50 = 100 g.\"}}],\"explanation\":\"5 parts = 250 g, so 1 part = 50 g and sugar (2 parts) = 100 g.\",\"hint_after_seconds\":45,\"hint\":\"If 5 parts of flour weigh 250 g, what does 1 part weigh?\"},{\"type\":\"question\",\"id\":\"bk2\",\"concept\":\"c2\",\"difficulty\":2,\"stem\":\"12 identical taps fill a tank in 10 hours. How long do 8 of these taps take?\",\"options\":[{\"text\":\"About 7 hours\",\"misconception\":\"Direct proportion used\",\"remedial\":{\"title\":\"More taps, less time\",\"body\":\"Fewer taps means SLOWER filling, so the answer must be more than 10 hours. This is inverse proportion: total tap-hours stay fixed at 12 x 10 = 120.\"}},{\"text\":\"15 hours\",\"correct\":true},{\"text\":\"20 hours\",\"misconception\":\"Doubled by mistake\",\"remedial\":{\"title\":\"Scale by 12/8\",\"body\":\"The work is 120 tap-hours. With 8 taps, time = 120 / 8 = 15 hours, not a doubling.\"}},{\"text\":\"12 hours\",\"misconception\":\"Subtracted proportionally\",\"remedial\":{\"title\":\"Hours are not a share\",\"body\":\"Time is not split between taps; each tap works the whole duration. Total tap-hours 120 / 8 taps = 15 hours.\"}}],\"explanation\":\"The tank needs 12 x 10 = 120 tap-hours; with 8 taps that is 120 / 8 = 15 hours.\",\"hint_after_seconds\":45,\"hint\":\"Is this direct or inverse proportion? Fewer taps fill slower.\"}],\"model\":\"seed\"}"
+  }
+ ]
+}
