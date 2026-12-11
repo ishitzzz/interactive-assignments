@@ -66,13 +66,21 @@ try {
   ok(!!a.row, 'a verdict came back for the good sim', JSON.stringify(a.errs).slice(0, 300));
   ok(a.row && a.row.verdict === 'pass', 'the good sim is recorded as a pass', a.row && a.row.verdict);
 
-  // The second sim is not here to prove a rule fires; that is test/t-simverdict.mjs's job. It proves
-  // the verdict the browser sends is recorded against the hash of the bytes the server holds.
   const { simHash } = await import('../lib/simverdict.js');
-  const b = await check('sbad');
-  ok(!!b.row, 'a second verdict came back', JSON.stringify(b.errs).slice(0, 300));
-  ok(b.row && b.row.verdict_hash === simHash(bad), 'the verdict is bound to the hash of that sim', b.row && b.row.verdict_hash);
   ok(a.row && a.row.verdict_hash === simHash(good), 'the first verdict is bound to the hash of its sim', a.row && a.row.verdict_hash);
+
+  // The negative direction, in the browser, which is the only place it counts: a sim that never
+  // calls axes() must be rejected by the same driver the server check runs.
+  const noAxes = good.replace("axes({xlabel:'time',ylabel:'height',xticks:[0,1,2],yticks:[0,5,10]});", '');
+  const tall = good.replace('</head>', '<style>html,body{height:900px}</style></head>');
+  db.prepare('INSERT INTO sims(aid,sim_id,html) VALUES(?,?,?)').run('cc1', 'snoaxes', noAxes);
+  db.prepare('INSERT INTO sims(aid,sim_id,html) VALUES(?,?,?)').run('cc1', 'stall', tall);
+  const b = await check('snoaxes');
+  ok(!!b.row, 'a verdict came back for the sim with no axes() call', JSON.stringify(b.errs).slice(0, 300));
+  ok(b.row && b.row.verdict === 'fail', 'a sim with no axes() call fails in the browser', b.row && b.row.verdict);
+  const c = await check('stall');
+  ok(!!c.row, 'a verdict came back for the too-tall sim', JSON.stringify(c.errs).slice(0, 300));
+  ok(c.row && c.row.verdict === 'fail', 'a sim taller than the frame fails in the browser', c.row && c.row.verdict);
 
   await browser.close();
 } catch (e) {
