@@ -18,6 +18,7 @@ execFileSync('node', ['test/budget.mjs'], { stdio: 'inherit', timeout: 60000 });
 // Declared-line domains are pure arithmetic: the code owns where a straight-line curve ends.
 execFileSync('node', ['test/linechart.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/strikes.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-openrouter-speed.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/sufficiency.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The sim-versus-key check decides checkability without a browser, so it stays green offline too.
 execFileSync('node', ['test/simkey.mjs'], { stdio: 'inherit', timeout: 60000 });
