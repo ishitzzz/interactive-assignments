@@ -56,7 +56,11 @@ while (step++ < 14) {
       const st = await (await fetch(`${BASE}/api/room/${RID}/state`)).json();
       const rt = st.blocks.filter((b) => b.type === 'reteach').length, bank = st.blocks.filter((b) => b.extra && b.type === 'question').length;
       check('adaptive: reteach block inserted', rt === 1, 'reteach ' + rt);
-      check('adaptive: easier question inserted', bank === 1, 'bank q ' + bank);
+      // A miss goes to the worked example of the item that was missed, never to an easier
+      // question: the reasoning has to be shown, and a simpler item hides the step that was missed.
+      check('adaptive: no easier question is inserted after a miss', bank === 0, 'bank q ' + bank);
+      const rtBody = (st.blocks.find((b) => b.type === 'reteach') || {}).body || '';
+      check('adaptive: the reteach card carries the worked example', /Worked example/.test(rtBody), rtBody.slice(0, 60).replace(/\n/g, ' '));
       check('mastery dropped', st.concepts.some((c) => c.mastery < 0.45), st.concepts.map((c) => c.name.slice(0, 14) + ' ' + c.mastery.toFixed(2)).join('; '));
       await A.screenshot({ path: '/tmp/shots/a-remedial.png', fullPage: true });
       await B.screenshot({ path: '/tmp/shots/b-remedial.png', fullPage: true });
