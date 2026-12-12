@@ -16,7 +16,11 @@ async function run(status) {
         const p = String(u);
         let body = {};
         if (p === '/api/assignments') body = { id: 'aaa111', teacher_key: 'k' };
-        else if (p.includes('/status')) body = status;
+        else if (p.includes('/status')) {
+          const st2 = JSON.parse(JSON.stringify(status));
+          if (w.__swap) st2.stages = st2.stages.map((x) => x.stage === 'sims' ? { ...x, error: 'a later reason from the retry' } : x);
+          body = st2;
+        }
         return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) };
       };
       w.requestAnimationFrame = (f) => setTimeout(() => f(Date.now()), 0);
@@ -38,12 +42,16 @@ const failedBuild = { status: 'ready', progress: 'Ready, but some steps failed',
   sims: [ { sim_id: 'sim1', verdict: null } ], llm: { model: 'a-model:free' } };
 
 const d1 = await run(failedBuild);
+// A retry elsewhere changes the reason; the page must pick the newer one up on its slow look.
+d1.defaultView.__swap = true;
 const out = d1.getElementById('out').textContent;
 ok(/some steps failed/.test(out), 'a settled build with a failed stage does not say a bare "Ready."', out.slice(0, 80));
 ok(/Simulation: failed/.test(out), 'the failed stage is named in the stage list', out.slice(0, 300));
 ok(/no control changes anything/.test(out), 'the reason the stage gave is on the page', out.slice(0, 300));
 ok(/Simulation check: not checked yet/.test(out), 'the sim check state is still shown');
 ok(/\/a\/aaa111/.test(d1.getElementById('out').innerHTML), 'the student link is still there');
+await sleep(8600);
+ok(/a later reason from the retry/.test(d1.getElementById('out').textContent), 'a settled failed build picks up a newer reason instead of keeping the first', d1.getElementById('out').textContent.slice(0, 200));
 
 const done = JSON.parse(JSON.stringify(failedBuild));
 done.stages = done.stages.map((x) => ({ ...x, status: 'done', error: '' }));

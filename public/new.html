@@ -66,6 +66,9 @@ $('f').onsubmit=async e=>{
       $('cpl').onclick=async()=>{ try{ await navigator.clipboard.writeText(o+'/a/'+id); $('cpl').textContent='Copied'; }catch(e){ prompt('Copy this link',o+'/a/'+id); } };
       $('again').onclick=()=>{ $('f').reset(); $('go').disabled=false; $('go').textContent='Create assignment'; $('out').style.display='none'; $('topic').focus(); window.scrollTo({top:0,behavior:'smooth'}); };
       if(!settled && Date.now()-t0<420000){ setTimeout(poll,2500); }
+      // A settled build with a failed step can be retried from the assignment page, and the reason
+      // changes when it is. Keep a slow look so this page shows the newest reason, not the first.
+      else if(failedStages.length && (window._slow=(window._slow||0)+1) <= 40){ setTimeout(poll,8000); }
       return;
     }
     if(s.status==='failed'){ fail(s.error||'This build did not finish. Your inputs are saved, and Retry on the assignment will run it again.'); return; }
