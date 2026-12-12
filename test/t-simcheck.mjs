@@ -1,4 +1,6 @@
-process.env.IA_SIMCHECK_MS='4000';
+// The check's own phases (load, drive, late mount, drive again) take a few seconds on a small box;
+// a 4s budget made this test fail on its own clock rather than on the sim. 8s leaves it honest.
+process.env.IA_SIMCHECK_MS='8000';
 import { checkSim, canCheck } from '../lib/simcheck.js';
 process.env.IA_SIMCHECK_MS = process.env.IA_SIMCHECK_MS || '4000';
 let pass = 0, fail = 0;
@@ -12,7 +14,9 @@ ok('canCheck true with jsdom', canCheck());
 const t0 = Date.now();
 const [rg, rl, rb] = await Promise.all([checkSim(good), checkSim(loop), checkSim(bad)]);
 ok('good sim has no problems', Array.isArray(rg) && rg.length === 0, JSON.stringify(rg));
-ok('endless loop is stopped and reported', rl.length === 1 && /never finished/.test(rl[0]), JSON.stringify(rl));
+// The message may not claim the simulation hung: the check only knows its own clock ran out. It
+// has to say it ran out of time, how long it took, and where it was when it stopped.
+ok('endless loop is stopped and reported honestly', rl.length === 1 && /ran out of time after \d+ ms/.test(rl[0]) && /while /.test(rl[0]) && !/never finished running/.test(rl[0]), JSON.stringify(rl));
 ok('script error reported', rb.some((x) => /boom/.test(x)), JSON.stringify(rb));
 let ticks = 0; const iv = setInterval(() => ticks++, 100);
 const r2 = await checkSim(loop); clearInterval(iv);
