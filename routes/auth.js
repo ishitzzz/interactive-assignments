@@ -50,7 +50,9 @@ export default async function (req, res, u, p) {
       // teach what its title says? A mismatch gets a chip, the lesson still serves.
       let topicFlag = '', topicChipLabel = ''; if (L) { try { const d = topicDrift(L, L.title || r.topic); if (d.drift) { topicFlag = d.message; topicChipLabel = topicChip(L); } } catch {} }
       const bt = buildTiming(db, r.id);
-      return { build: { link_ms: bt.link_ms, total_ms: bt.total_ms, stages: bt.stages.map((x) => ({ stage: x.stage, ms: x.ms })) }, last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
+      const bj = db.prepare("SELECT status FROM jobs WHERE aid=? AND stage='bank'").get(r.id);
+      const qFailed = !!(bj && bj.status === 'failed');
+      return { questions_failed: qFailed, build: { link_ms: bt.link_ms, total_ms: bt.total_ms, stages: bt.stages.map((x) => ({ stage: x.stage, ms: x.ms })) }, last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
     }));
   }
   return false;
