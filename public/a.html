@@ -279,7 +279,7 @@ function updateBar(){
   $('qbn').textContent=cur.retry?(S.strings&&S.strings.practice_question||'Practice question'):cur.extra?(S.strings&&S.strings.bonus_question||'Bonus question'):(qbase.length?str('question_of','Question {n} of {total}').replace('{n}',qpos).replace('{total}',qbase.length):'');
   $('qbd').innerHTML=qbase.map(b=>(S.skipped||[]).indexOf(b)>=0?'<i class="sk" title="Skipped"></i>':qskip.has(b)?'<i class="sk" title="You already know this one, so it was skipped"></i>':`<i class="${S.answers[b]?.correct?'on':''}"></i>`).join('');
   { const sk=$('qbs'); sk.hidden=!!A.correct; sk.onclick=()=>act({type:'next',skip:true}); }
-  { const w=$('qbw'); const wrongN=(A.feedback||[]).filter(f=>!f.correct).length; const lastWrong=wrongN&&!A.correct; const picking=[...els.values()].some(x=>x.sel!=null&&x.submit); if(lastWrong&&!picking){ // One voice per miss. The card under the question carries the misconception explanation; this
+  { const w=$('qbw'); const wrongN=(A.feedback||[]).filter(f=>!f.correct).length; const lastWrong=wrongN&&!A.correct&&!A.closed; const picking=[...els.values()].some(x=>x.sel!=null&&x.submit); if(lastWrong&&!picking){ // One voice per miss. The card under the question carries the misconception explanation; this
       // bar only points at it and offers the next action, so the student never reads the same reason
       // twice in different words.
       const msg=(S.strings&&S.strings.not_quite_again)||'Not quite. Read why under the question, then try another option.'; if(w.dataset.m!==msg){ w.dataset.m=msg; w.innerHTML=''; const sp=document.createElement('span'); sp.textContent=msg; const bt=document.createElement('button'); bt.type='button'; bt.className='pick'; bt.textContent=(S.strings&&S.strings.try_another)||'Pick another answer'; bt.onclick=()=>{ if(!n||!n.opts) return; const k=n.opts.findIndex(x=>!x.disabled); if(k<0) return; n.sel=k; n.opts.forEach((y,j)=>y.classList.toggle('sel',j===k)); n.opts[k].scrollIntoView({block:'center',behavior:'smooth'}); updateBar(); }; w.append(sp,bt); } w.hidden=false; } else { w.hidden=true; w.dataset.m=''; } }
@@ -309,7 +309,10 @@ function nextBtn(n,b,i,enabled){
   if(w) return;
   w=document.createElement('p'); w.className='nxt';
   const unavail=b.type==='sim'&&(!!b.unavailable||(()=>{try{return !!sessionStorage.getItem('nu:'+AID+b.bid);}catch{return false}})());
-  const gate=b.type==='sim'&&!unavail&&!(()=>{try{return sessionStorage.getItem('mv:'+AID+b.bid);}catch{return 1;}})()||(b.type==='reteach'&&b.pending);
+  // A simulation is optional practice and never a toll gate. He has overruled sim gates in his own
+  // words twice: Continue is always open on a sim card. Whether the student moved a control is still
+  // recorded backstage (the mv: key below), it just no longer decides anything the student sees.
+  const gate=(b.type==='reteach'&&b.pending);
   const gateNote=b.type==='reteach'?(str('picture_coming','The picture is on its way.')):str('sim_try_note','Move a slider or button above first.');
   // A simulation is optional practice, so the way past it is never only "touch a slider". The
   // student is told in words what opens Continue, and a skip is always there for anyone who does
@@ -317,7 +320,7 @@ function nextBtn(n,b,i,enabled){
   if(b.type==='sim') w.classList.add('simnxt');
   const simNote=str('sim_do_note','Move a slider or press a button in the simulation to open Continue, or skip the simulation and carry on.');
   w.innerHTML=b.type==='sim'
-    ? `<button data-sim="${b.bid}" ${gate?'disabled':''}>${unavail?str('nxt_continue','Continue'):str('sim_tried_continue','I have tried it, continue')}</button>${gate?'<span class="nh mute sans" style="display:block;margin:6px 0 0;font-size:13.5px">'+esc(simNote)+'</span>':''}<button type="button" class="skip simskip">${str('sim_skip','Skip the simulation')}</button>`
+    ? `<button data-sim="${b.bid}" ${gate?'disabled':''}>${str('nxt_continue','Continue')}</button>${gate?'<span class="nh mute sans" style="display:block;margin:6px 0 0;font-size:13.5px">'+esc(simNote)+'</span>':''}`
     : `<button data-sim="" ${gate?'disabled':''}>${str('nxt_continue','Continue')}</button>${gate?'<span class="nh mute sans" style="display:block;margin:6px 0 0;font-size:13.5px">'+esc(gateNote)+'</span>':''}`;
   w.firstChild.onclick=()=>{w.firstChild.disabled=true;w.firstChild.dataset.done='1';act({type:'next'});};
   const sk=w.querySelector('.simskip'); if(sk) sk.onclick=()=>{ sk.disabled=true; act({type:'next'}); };
@@ -361,16 +364,18 @@ function paint(n,b,i){
   if(b.type==='graph'&&n.g) n.g.set(S.controls[b.id]);
   if(b.type==='question'){
     const A=S.answers[b.bid]||{tries:[],feedback:[],correct:false}, fb=el.querySelector('.fb');
-    n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!t&&t.correct); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct; if(t&&S.members.length>1) x.title='Chosen by '+t.by;x.style.pointerEvents=A.correct?'none':''; });
+    // A wrong answer closes the item: the right option is marked and the student cannot keep picking
+    // at it. That is the difference between an item that ends and a guessing loop.
+    n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!t&&t.correct||(A.closed&&A.reveal===k)); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct||!!A.closed; if(t&&S.members.length>1) x.title='Chosen by '+t.by;x.style.pointerEvents=(A.correct||A.closed)?'none':''; });
     if(!el._solvedHook){ el._solvedHook=true; el.addEventListener('click',ev2=>{ const AA=S.answers[b.bid]; if(!AA||!AA.correct||S.members.length<2||!ev2.target.closest||!ev2.target.closest('.ob')) return; const f=(AA.feedback||[]).find(z=>z.correct); const by=(f&&f.by)||'Your partner'; const tt=document.createElement('div'); tt.className='sans'; tt.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; tt.textContent=by+' already solved this one'; document.body.append(tt); setTimeout(()=>tt.remove(),2200); }); }
     let wrongsSeen=A.feedback.slice(0,n.fbN).filter(z=>!z.correct).length;
     while(n.fbN<A.feedback.length){const f=A.feedback[n.fbN++];
       // Every miss gets its why immediately, on the first try as well as later ones. A hint is not
 // feedback: without the reason, the wrong answer teaches nothing. The hint still appears with it.
-      fb.insertAdjacentHTML('beforeend',f.correct?`<div class="good"><b>${S.members.length>1?esc(((S.strings&&S.strings.correct_by)||'{name} got it.').replace('{name}',f.by)):esc((S.strings&&S.strings.correct)||'Correct.')+' '}</b>${esc(f.explanation)}</div>`:`<div class="remedial"><small class="mute" style="display:block">${esc((S.strings&&S.strings.not_quite_why)||'Not quite. Here is why:')}</small><b class="t">${esc(f.remedial.title)}</b>${esc(f.remedial.body)}</div>`);
+      fb.insertAdjacentHTML('beforeend',f.revealed?`<div class="good"><b>${esc(((S.strings&&S.strings.the_answer_is)||'The answer is {a}.').replace('{a}',(b.options&&b.options[f.option]&&b.options[f.option].text)||''))}</b> ${esc(f.explanation||'')}</div>`:f.correct?`<div class="good"><b>${S.members.length>1?esc(((S.strings&&S.strings.correct_by)||'{name} got it.').replace('{name}',f.by)):esc((S.strings&&S.strings.correct)||'Correct.')+' '}</b>${esc(f.explanation)}</div>`:`<div class="remedial"><small class="mute" style="display:block">${esc((S.strings&&S.strings.not_quite_why)||'Not quite. Here is why:')}</small><b class="t">${esc(f.remedial.title)}</b>${esc(f.remedial.body)}</div>`);
       if(!f.correct) ev('remedial_read',b.bid,{option:f.option}); }
     if(A.correct){ clearTimeout(hintT[b.bid]); const h=fb.querySelector('.hint'); if(h) h.remove(); }
-    nextBtn(n,b,i,A.correct);
+    nextBtn(n,b,i,A.correct||A.closed);
   } else nextBtn(n,b,i,true);
 }
 function resHtml(rs,bid){
