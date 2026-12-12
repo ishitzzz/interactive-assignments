@@ -11,6 +11,7 @@ t('there is a queueing helper', /export function queueSimCheck\(aid, simId, html
 t('it runs the real check on the wrapped sim', /checkSim\(wrapSim\(html\)\)/.test(helper));
 t('a pass is recorded as verified', /problems\.length \? 0 : 1/.test(helper));
 t('the note says what happened, not that the sim hung', /'passed the check'/.test(helper) && /'failed the check: '/.test(helper));
+t('the note keeps the lane it was built in', /shape \[a-z\]\+\|freeform/.test(helper) && /lane \? lane\[1\]/.test(helper));
 t('the round counter still moves', /\(Number\(row\.rounds\) \|\| 0\) \+ 1/.test(helper));
 t('a check that throws does not break the caller', /\.catch\(\(e\) => console\.warn\('\[simcheck\] could not run'/.test(helper));
 t('publishing queues a check', /verdict=NULL[\s\S]{0,240}?queueSimCheck\(m\[1\], m\[2\], v\.html\);/.test(editor));
