@@ -27,6 +27,25 @@ section.simsec,.simw{scroll-margin-top:72px}
 <section class="tp" id="pp" hidden><header><h3>People</h3><button class="x" id="ppx" data-x aria-label="Close people">&#10005;</button></header><div class="tb"><div id="ppl"></div><p><button id="ppi" data-s="copy_invite">Copy invite link</button></p><p class="mute" style="font-size:14px">Send the link to a friend. They will see your answers and the whiteboard. You can both answer. Your teacher sees you as a pair.</p></div></section>
 <section class="tp" id="pc" hidden><header><h3>Challenge</h3><button class="x" id="pcx" data-x aria-label="Close challenge">&#10005;</button></header><div class="tb"><p>Race a friend on the lesson's questions. Points for right answers and speed.</p><p><button id="pci" data-s="start_challenge">Start a challenge</button></p><p class="mute" id="pch" style="font-size:14px" hidden>You need a friend in this lesson before you can start a challenge. Invite them from People, then Copy invite link.</p></div></section>
 <div id="gate"><main><p class="mute sans">Loading...</p></main></div>
+<style>
+.imgb .iab{margin:0}
+.imgb .pic{position:relative;line-height:0;border-radius:10px;overflow:hidden;border:1px solid #ccd}
+.imgb .pic img{width:100%;height:auto;display:block}
+.imgb .hot{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.35);color:#b3261e;font:600 15px/1 system-ui;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.imgb .ring{position:absolute;border:3px solid transparent;border-radius:8px;pointer-events:none;transition:border-color .12s}
+.imgb .ring.on{border-color:#b3261e;background:rgba(179,38,30,.10)}
+.imgb figcaption{font-size:13.5px;color:#444;margin:6px 0 4px}
+.imgb .legend{list-style:none;margin:0;padding:0;font-size:15px}
+.imgb .legend li{margin:2px 0}
+.imgb .lg{background:none;border:0;padding:6px 0;font:inherit;cursor:pointer;text-align:left;min-height:44px}
+.imgb .lg b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#b3261e;color:#fff;font-size:12px;align-items:center;justify-content:center;margin-right:6px}
+.imgb .note{margin:0 0 8px 28px;font-size:14px;color:#333}
+.imgb .lb{color:#111;font-weight:600;font-size:15px}
+</style>
+<script type="module">
+import { renderImageBlock } from '/imgblock.js';
+window.IAB = { renderImageBlock };
+</script>
 <div class="split" id="app">
 <main id="lesson"><div id="head"></div><div class="mast sans" id="mast"></div><div id="flow"></div><div id="pcbox"></div></main>
 <div id="wbd"></div><aside class="side" id="side" hidden><div id="wbh"><span>Whiteboard</span><span style="display:flex;gap:6px;align-items:center"><button id="wbz" class="ghost" type="button" data-s="wb_bigger" aria-label="Make the whiteboard bigger" aria-pressed="false">Bigger</button><button id="wbx" class="ghost" type="button" aria-label="Close whiteboard">&#10005;</button></span></div><div id="board"></div><p class="mute sans" style="font-size:13px">In a simulation, each of you moves your own controls. Answers, graphs and the drawing board are shared.</p></aside>
@@ -347,6 +366,7 @@ function paint(n,b,i){
     { const f=el.querySelector('iframe'); frames.set(f.contentWindow,b.bid); frameEls.set(b.bid,f); const wr=f.parentNode; f.dataset.k=AID+b.id; { let h0=0; try{h0=+sessionStorage.getItem('ih:'+f.dataset.k)||0;}catch{} if(h0){ f.style.height=h0+'px'; wr.style.minHeight=h0+'px'; } } const done=()=>{ requestAnimationFrame(()=>requestAnimationFrame(()=>wr.classList.add('on'))); }; f.addEventListener('load',()=>setTimeout(done,500)); setTimeout(()=>{ const l=wr.querySelector('.siml span'); if(l&&!wr.classList.contains('on')) l.textContent=str('sim_slow','Still loading, this is taking longer than usual'); },8000); f.addEventListener('load',()=>{ const st=(S.simctl||{})[b.bid]||{}; for(const i in st) f.contentWindow.postMessage({ia:'set',i:Number(i),v:st[i]},'*'); }); }}
     else if(b.type==='graph'){ const g=mountGraph(el,b,S.controls[b.id],(p,v)=>act({type:'ctl',gid:b.id,p,v})); n.g=g; }
     else if(b.type==='viz'){ el.innerHTML=`<h2 style="margin-top:0">${esc(b.title)}</h2>${b.caption?`<p class="sans mute" style="margin-top:0">${esc(b.caption)}</p>`:''}`; const host=document.createElement('div'); host.className='nt'; el.append(host); let mute=false; mountViz(host,b.kind,(b.caption?Object.assign({},b.data,{caption:b.caption}):b.data),{strings:()=>S.strings||{},changed(){ if(!mute&&vz&&vz.get) act({type:'viz',bid:b.bid,state:vz.get()}); },result(s){act({type:'vizres',bid:b.bid,score:s});}}).then(v=>{vz=v; vizs.set(b.bid,{v,hold:f=>{mute=true;try{f()}finally{mute=false}}}); const st=(S.viz||{})[b.bid]; if(st!==undefined&&st!==null) vizs.get(b.bid).hold(()=>v.set(st));}); var vz; }
+    else if(b.type==='image'){ const w=document.createElement('div'); w.className='imgb'; const h=document.createElement('h2'); h.style.marginTop='0'; h.textContent=b.title||b.caption||'Picture'; w.append(h); if(window.IAB){ w.append(window.IAB.renderImageBlock(b)); } else { const im=document.createElement('img'); im.src=b.src; im.alt=b.alt||''; im.style.cssText='width:100%;height:auto;border-radius:10px'; w.append(im); } el.innerHTML=''; el.append(w); }
     else if(b.type==='table'){ el.innerHTML=`<h2 style="margin-top:0">${esc(b.title||'Table')}</h2>${b.caption?`<p class="sans mute" style="margin-top:0">${esc(b.caption)}</p>`:''}${tblHtml(b)}`; }
     else if(b.type==='question'){
       el.innerHTML=`<span class="tag">${esc(S.names[b.concept]||'Question')}${b.extra?(', '+((S.strings&&S.strings.practice)||'practice')):''}</span><p style="margin:.6em 0"><b>${esc(b.stem)}</b></p><div class="ob"></div><div class="fb"></div>`;
