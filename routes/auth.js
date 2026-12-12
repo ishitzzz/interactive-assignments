@@ -54,7 +54,13 @@ export default async function (req, res, u, p) {
       const qFailed = !!(bj && bj.status === 'failed');
       const sj = db.prepare("SELECT status FROM jobs WHERE aid=? AND stage='sims'").get(r.id);
       const simFailed = !!(sj && sj.status === 'failed');
-      return { questions_failed: qFailed, sim_failed: simFailed, build: { link_ms: bt.link_ms, total_ms: bt.total_ms, stages: bt.stages.map((x) => ({ stage: x.stage, ms: x.ms })) }, last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
+      // A sim can be built and still not work. The stage succeeds, the sim exists, and its own check
+      // fails every round: that is a different fact from "no sim was built", and the row has to say
+      // which one it is. Since the check stopped being a gate, a failed check no longer means the
+      // student is spared it, so the teacher is the one who has to know.
+      const sc = db.prepare("SELECT COUNT(*) n FROM sims WHERE aid=? AND verified=0 AND rounds>0").get(r.id);
+      const simCheckFailed = !!(sc && sc.n > 0);
+      return { questions_failed: qFailed, sim_failed: simFailed, sim_check_failed: simCheckFailed, build: { link_ms: bt.link_ms, total_ms: bt.total_ms, stages: bt.stages.map((x) => ({ stage: x.stage, ms: x.ms })) }, last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
     }));
   }
   return false;
