@@ -24,6 +24,8 @@ execFileSync('node', ['test/t-stagetimes.mjs'], { stdio: 'inherit', timeout: 600
 execFileSync('node', ['test/t-partial.mjs'], { stdio: 'inherit', timeout: 60000 });
 // A stage that failed is said out loud, so a lesson never looks finished without its questions.
 execFileSync('node', ['test/t-incomplete.mjs'], { stdio: 'inherit', timeout: 60000 });
+// The verdict is recorded, not obeyed: a failing sim is still served.
+execFileSync('node', ['test/t-simserved.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-openrouter-speed.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-simkey.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-simedit.mjs'], { stdio: 'inherit', timeout: 60000 });

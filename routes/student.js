@@ -55,12 +55,12 @@ export default async function (req, res, u, p) {
   if ((m = p.match(/^\/api\/sim\/(\w+)\/(\w+)$/))) {
     const s = db.prepare('SELECT html, verdict, verdict_hash FROM sims WHERE aid=? AND sim_id=?').get(m[1], m[2]);
     if (!s) { res.writeHead(404); return res.end('no sim'); }
-    // The gate: a sim is served only when a check came back as a pass for exactly these bytes. This
-    // is the serve path, not an option: a sim with no verdict, an unknown one, or a failed one is
-    // never handed to a student, whatever its HTML says.
+    // The sim is served. The check still runs and its verdict is still recorded against these exact
+    // bytes, but it does not decide this: only a sim that has nothing to show (still being built, or
+    // never built) gets the notice instead. A verdict of fail is information for us, not a veto.
     {
-      const { simHash } = await import('../lib/simverdict.js');
-      if (s.verdict !== 'pass' || s.verdict_hash !== simHash(s.html)) {
+      const { SIM_PLACEHOLDER, SIM_UNAVAILABLE } = await import('../lib/simstate.js');
+      if (!s.html || SIM_PLACEHOLDER.test(s.html) || SIM_UNAVAILABLE.test(s.html)) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(simUnavailableHtml());
       }
