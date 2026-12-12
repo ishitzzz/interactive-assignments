@@ -73,7 +73,7 @@ export default async function (req, res, u, p) {
     if (b.stage === 'sims' && !failed.includes('sims')) failed.push('sims');
     if (!failed.length) return json(res, 200, { ok: true, stages: [] });
     runningJobs.add(m[1]);
-    runStages(m[1], JSON.parse(a.lesson), { level: a.level }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
+    runStages(m[1], JSON.parse(a.lesson), { level: a.level, forceSims: b.stage === 'sims' }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
     return json(res, 200, { ok: true, stages: failed });
   }
   // A failed generation used to be a dead end: the stage retry below needs a lesson that already
