@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="A plant cell and its parts">
+<style>
+  .t{font:700 20px system-ui,sans-serif;fill:#111}
+  .l{font:600 14px system-ui,sans-serif;fill:#111}
+  .n{font:400 11.5px system-ui,sans-serif;fill:#444}
+  .c{font:700 15px system-ui,sans-serif;fill:#0b2149}
+</style>
+<rect width="640" height="360" fill="#fff"/>
+<text class="t" x="24" y="34">A plant cell</text>
+<line x1="24" y1="46" x2="616" y2="46" stroke="#e3e6ee"/>
+<ellipse cx="320" cy="180" rx="128" ry="86" fill="#0b2149" opacity="0.06" stroke="#0b2149" stroke-width="2"/>
+<text class="c" x="320" y="185" text-anchor="middle">A plant cell</text>
+
+<line x1="320" y1="180" x2="320" y2="62" stroke="#9aa4b8" stroke-width="1.5"/>
+<circle cx="320" cy="62" r="16" fill="#e8f0fe" stroke="#0b2149" stroke-width="1.5"/>
+<text class="l" x="320" y="67" text-anchor="middle">1</text>
+<text class="l" x="344" y="60">nucleus</text>
+<text class="n" x="344" y="76">holds the DNA</text>
+<line x1="320" y1="180" x2="519.1858428704209" y2="238.99999999999997" stroke="#9aa4b8" stroke-width="1.5"/>
+<circle cx="519.1858428704209" cy="238.99999999999997" r="16" fill="#e6f4ea" stroke="#0b2149" stroke-width="1.5"/>
+<text class="l" x="519.1858428704209" y="243.99999999999997" text-anchor="middle">2</text>
+<text class="l" x="543.1858428704209" y="236.99999999999997">chloroplast</text>
+<text class="n" x="543.1858428704209" y="252.99999999999997">does photosynthesis</text>
+<line x1="320" y1="180" x2="120.81415712957914" y2="239.00000000000006" stroke="#9aa4b8" stroke-width="1.5"/>
+<circle cx="120.81415712957914" cy="239.00000000000006" r="16" fill="#fef7e0" stroke="#0b2149" stroke-width="1.5"/>
+<text class="l" x="120.81415712957914" y="244.00000000000006" text-anchor="middle">3</text>
+<text class="l" x="144.81415712957914" y="237.00000000000006">vacuole</text>
+<text class="n" x="144.81415712957914" y="253.00000000000006">stores water</text>
+</svg>
