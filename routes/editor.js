@@ -7,6 +7,7 @@ import { generateLesson, generateBank, buildSim, wrapSim, editSim, improveBlock 
 import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
 import { canCheck, checkSim } from '../lib/simcheck.js';
+import { queueSimCheck } from '../lib/simrecheck.js';
 import { topicDrift, topicChip } from '../lib/topic.js';
 import { llmLog, gateway } from '../lib/llm.js';
 import { seedDemo } from '../lib/seed.js';
@@ -25,17 +26,6 @@ import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body,
 // no check page and never posts a verdict, so a published fix kept the previous version's failure and
 // the dashboard kept its warning chip for a sim that now passes. Run the check here, off the response
 // path, and write the result the row and the chip read.
-function recheckSim(aid, simId, html) {
-  if (!canCheck()) return;
-  checkSim(wrapSim(html)).then((problems) => {
-    const row = db.prepare('SELECT rounds FROM sims WHERE aid=? AND sim_id=?').get(aid, simId) || {};
-    const note = problems.length ? ('failed the check: ' + String(problems[0]).slice(0, 300)) : 'passed the check';
-    db.prepare('UPDATE sims SET verified=?, rounds=?, vnote=? WHERE aid=? AND sim_id=?')
-      .run(problems.length ? 0 : 1, (Number(row.rounds) || 0) + 1, note, aid, simId);
-    console.log('[simcheck] rechecked', aid, simId, problems.length ? 'fail' : 'pass', problems[0] || '');
-  }).catch((e) => console.warn('[simcheck] recheck failed', aid, simId, String(e && e.message || e).slice(0, 200)));
-}
-
 export default async function (req, res, u, p) {
   let m;
   if ((m = p.match(/^\/api\/resources\/(\w+)\/(\w+)$/))) return json(res, 200, getRes(m[1], m[2]));
@@ -135,7 +125,7 @@ export default async function (req, res, u, p) {
       // A new version is new bytes: the old verdict was about the old bytes, so it goes. The teacher
       // page re-runs the check for a sim with no verdict, which is the same path as a first check.
       db.prepare('UPDATE sims SET html=?, verdict=NULL, verdict_hash=NULL, verdict_at=NULL WHERE aid=? AND sim_id=?').run(v.html, m[1], m[2]);
-      recheckSim(m[1], m[2], v.html);
+      queueSimCheck(m[1], m[2], v.html);
       return json(res, 200, { ok: true });
     }
     let html, note, problems = [];
