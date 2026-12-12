@@ -34,6 +34,8 @@ execFileSync('node', ['test/t-simrecheck.mjs'], { stdio: 'inherit', timeout: 600
 execFileSync('node', ['test/t-simshadow.mjs'], { stdio: 'inherit', timeout: 60000 });
 // Which lane a concept takes: a tested shape or freeform.
 execFileSync('node', ['test/t-routing.mjs'], { stdio: 'inherit', timeout: 60000 });
+// The worked-example verifier reads both block shapes a lesson can use.
+execFileSync('node', ['test/t-workedshape.mjs'], { stdio: 'inherit', timeout: 60000 });
 // Source-level tests that existed but were never in the suite, so a regression in them would have
 // shipped unnoticed. Each was run on its own before being added here.
 execFileSync('node', ['test/t-copy.mjs'], { stdio: 'inherit', timeout: 60000 });
