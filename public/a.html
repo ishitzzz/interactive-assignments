@@ -366,7 +366,7 @@ function paint(n,b,i){
     const A=S.answers[b.bid]||{tries:[],feedback:[],correct:false}, fb=el.querySelector('.fb');
     // A wrong answer closes the item: the right option is marked and the student cannot keep picking
     // at it. That is the difference between an item that ends and a guessing loop.
-    n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!t&&t.correct||(A.closed&&A.reveal===k)); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct||!!A.closed; if(t&&S.members.length>1) x.title='Chosen by '+t.by;x.style.pointerEvents=(A.correct||A.closed)?'none':''; });
+    n.opts.forEach((x,k)=>{const t=A.tries.find(t=>t.option===k); x.classList.toggle('right',!!((!!t&&t.correct)||(A.closed&&A.reveal===k))); x.classList.toggle('wrong',!!t&&!t.correct); x.disabled=!!t||A.correct||!!A.closed; if(t&&S.members.length>1) x.title='Chosen by '+t.by;x.style.pointerEvents=(A.correct||A.closed)?'none':''; });
     if(!el._solvedHook){ el._solvedHook=true; el.addEventListener('click',ev2=>{ const AA=S.answers[b.bid]; if(!AA||!AA.correct||S.members.length<2||!ev2.target.closest||!ev2.target.closest('.ob')) return; const f=(AA.feedback||[]).find(z=>z.correct); const by=(f&&f.by)||'Your partner'; const tt=document.createElement('div'); tt.className='sans'; tt.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw'; tt.textContent=by+' already solved this one'; document.body.append(tt); setTimeout(()=>tt.remove(),2200); }); }
     let wrongsSeen=A.feedback.slice(0,n.fbN).filter(z=>!z.correct).length;
     while(n.fbN<A.feedback.length){const f=A.feedback[n.fbN++];
