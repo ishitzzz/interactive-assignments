@@ -20,6 +20,8 @@ execFileSync('node', ['test/linechart.mjs'], { stdio: 'inherit', timeout: 60000 
 execFileSync('node', ['test/strikes.mjs'], { stdio: 'inherit', timeout: 60000 });
 // Build timing: the stage rows carry their own start and finish, and the numbers are read off them.
 execFileSync('node', ['test/t-stagetimes.mjs'], { stdio: 'inherit', timeout: 60000 });
+// A lesson is served concept by concept: the publisher hands over each finished concept.
+execFileSync('node', ['test/t-partial.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-openrouter-speed.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-simkey.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-simedit.mjs'], { stdio: 'inherit', timeout: 60000 });
