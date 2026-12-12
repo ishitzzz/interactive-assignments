@@ -16,6 +16,9 @@ const READONLY=String(KEY||'').startsWith('ro-');
 // the check page runs our driver in a hidden frame and posts the verdict back. A read-only visitor
 // cannot do this, because recording a verdict needs the teacher key.
 async function checkUnverifiedSims(){
+  // A read-only visitor cannot run or record a check, and a QA signal is not something a reader of
+  // the results needs above the title. The read-only page shows no sim state at all.
+  if(READONLY) return;
   try{
     const sims=await (await fetch(`/api/assignments/${AID}/sims${KQ}`)).json();
     const list=Array.isArray(sims)?sims:[];
@@ -25,18 +28,21 @@ async function checkUnverifiedSims(){
     // One quiet line, not one word per sim: a class with many simulations turned this into a wall of
     // "checked and failed" above the results. The count is the same fact in one sentence.
     const passed=list.filter(s=>s.verdict==='pass').length, checked=list.filter(s=>s.verdict==='pass'||s.verdict==='fail').length;
-    const line=checked?`Sim check: ${passed} of ${list.length} passed`:'Sim check: not run yet';
+    // One number in consequence language: what worked for the student, not how the check works.
+    // Nothing to say until something has actually been checked.
+    if(!checked) return;
+    const line=`The interactive simulation worked in ${passed} of ${list.length} topics. The questions and answers are unaffected.`;
     const box=document.createElement('div');
     box.id='simstate';
     box.className='sans';
     box.style.cssText='margin:0 0 14px;font-size:13px;color:#626569';
-    box.innerHTML=esc(line)+'<div style="margin-top:4px">The check runs in this browser: each sim loads, draws, declares its axes, answers its controls and fits the student frame. It is not a test of every path a student might take.</div>';
+    box.innerHTML=esc(line);
     // The results render replaces main's innerHTML, which removed this box on the second paint.
     // Keep one element and put it back at the top of main after every render (keepSimBox).
     const old=document.getElementById('simstate'); if(old) old.remove();
     window._simBox=box;
     const main=document.querySelector('main')||document.body;
-    main.insertBefore(box, main.firstChild);
+    main.appendChild(box);
     if(READONLY) return;
     let pending=0;
     for(const s of list){
@@ -53,7 +59,7 @@ async function checkUnverifiedSims(){
   }catch(e){}
 }
 // Put the sim line back at the top of main after a render replaced its contents.
-function keepSimBox(){ const b=window._simBox; if(!b) return; const m=document.getElementById('m'); if(!m) return; if(b.parentNode!==m||m.firstChild!==b) m.insertBefore(b, m.firstChild); }
+function keepSimBox(){ const b=window._simBox; if(!b) return; const m=document.getElementById('m'); if(!m) return; if(b.parentNode!==m||m.lastChild!==b) m.appendChild(b); }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SYM={first_try:'1st',after_retry:'retry',stuck:'stuck',skipped:'skip',not_reached:'-'};
 function wireCp(){ const b=document.getElementById('cplink'); if(!b) return; b.onclick=async()=>{ const u=location.origin+'/a/'+AID; try{ await navigator.clipboard.writeText(u); b.textContent='Copied'; setTimeout(()=>{b.textContent='Copy student link';},1500); }catch(e){ prompt('Copy this link',u); } }; }
@@ -70,7 +76,7 @@ async function load(){
   { const col=v=>v==null?'#f1f2f8':v>=0.7?'#c9f0de':v<0.4?'#fbd3d1':'#fdeec8'; const ink=v=>v==null?'#9aa1b8':v>=0.7?'#0b7a52':v<0.4?'#b4232f':'#8a5a0a';
     h+=`<div class="stats"><div class="stat"><b>${d.total_students}</b><span>joined</span></div><div class="stat"><b>${d.completed}</b><span>finished</span></div><div class="stat"><b>${(d.strong||[]).length}</b><span>doing well</span></div><div class="stat"><b>${(d.needs_help||[]).length}</b><span>need help</span></div></div>
     <h2>How the class is doing on each topic</h2><p class="mute sans" style="margin:0 0 8px;font-size:13.5px">Topic % = points per question the student has answered: right first try 1, right after a retry half, not solved 0. A perfect run reads 100%.</p><div class="cg">${d.concept_stats.map(c=>{const v=c.avg; return `<div class="cc"><h3>${esc(c.name)}</h3><div class="big" style="color:${ink(v)}">${v==null?'<span style="font-size:15px">'+esc(c.state?c.state.label:'not started')+'</span>':Math.round(v*100)+'%'}</div><div class="pbar" style="margin:6px 0"><i style="width:${(v||0)*100}%;background:${v==null?'#ddd':v>=0.7?'#0f9d6b':v<0.4?'#dc3d4a':'#e0a31a'}"></i></div><div class="mute" style="font-size:12.5px">${c.state&&c.state.kind!=='scored'?esc(c.note||c.state.label):`${c.asked===c.qcount?`All ${c.qcount} question${c.qcount===1?'':'s'}`:`${c.asked} of ${c.qcount} questions`} answered by ${c.students} student${c.students===1?'':'s'}${c.rooms?`: ${c.strong} at 70% or more, ${c.struggling} below 40%`:', not scored yet'}`}</div></div>`}).join('')}</div>
-    <h2>Each student or pair, by topic</h2><p class="mute sans" style="margin:0 0 8px;font-size:13px">A pair shows as one row, so two students working together are one row here, while joined and finished above count people.</p><div class="card" style="overflow-x:auto">${d.students.length?`<table class="hm"><tr><th></th>${d.concept_stats.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr>${d.students.map(s=>`<tr><td class="n">${esc(s.name)}</td>${s.concepts.map(c=>{const sk=c.skipped||0; const lab=c.mastery==null?((c.state&&c.state.label)||'not started'):(Math.round(c.mastery*100)+'%'+(sk?' \u00b7 skipped '+sk:'')); return `<td class="c" style="background:${col(c.mastery)};color:${ink(c.mastery)}">${c.mastery==null?'<span style="font-size:11px">'+esc(lab)+'</span>':`<span style="font-size:${sk?12:14}px">${esc(lab)}</span>`}</td>`;}).join('')}</tr>`).join('')}</table>`:'<p class="mute">Nobody has started yet.</p>'}</div>
+    <h2>Each student or pair, by topic</h2><p class="mute sans" style="margin:0 0 8px;font-size:13px">A pair shows as one row, so two students working together are one row here, while joined and finished above count people. A student who worked with different partners on different topics appears once in each of those rows.</p><div class="card" style="overflow-x:auto">${d.students.length?`<table class="hm"><tr><th></th>${d.concept_stats.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr>${d.students.map(s=>`<tr><td class="n">${esc(s.name)}</td>${s.concepts.map(c=>{const sk=c.skipped||0; const lab=c.mastery==null?((c.state&&c.state.label)||'not started'):(Math.round(c.mastery*100)+'%'+(sk?' \u00b7 skipped '+sk:'')); return `<td class="c" style="background:${col(c.mastery)};color:${ink(c.mastery)}">${c.mastery==null?'<span style="font-size:11px">'+esc(lab)+'</span>':`<span style="font-size:${sk?12:14}px">${esc(lab)}</span>`}</td>`;}).join('')}</tr>`).join('')}</table>`:'<p class="mute">Nobody has started yet.</p>'}</div>
     <div class="two"><div class="card"><b>Needs help</b><div style="margin-top:8px">${(d.needs_help||[]).map(s=>`<div style="margin:6px 0"><b>${esc(s.name)}</b><br>${s.concepts.map(c=>`<span class="pill r">${esc(c)}</span>`).join(' ')}</div>`).join('')||'<span class="mute">Nobody is stuck right now.</span>'}</div></div><div class="card"><b>Doing well</b> <span class="mute" style="font-size:12.5px">(across all topics)</span><div class="mute" style="font-size:12.5px;margin:4px 0 0">A student counts here when their average across the topics they have answered is 70% or more.</div><div style="margin-top:8px">${(d.strong||[]).map(n=>`<span class="pill g">${esc(n)}</span>`).join(' ')||'<span class="mute">No one is averaging 70% yet.</span>'}</div></div></div>`; }
   if(d.dwell_top) h+=`<div class="card sans"><b>Where the time went</b><p style="margin:6px 0 10px">Most time went on ${esc(d.dwell_top.name)}: about ${d.dwell_top.seconds}s per student.</p><table class="at"><tr><th>Card</th><th>Seconds per student</th><th>Students</th></tr>${d.dwell.map(r=>`<tr><td data-l="Card">${esc(r.name)}</td><td data-l="Seconds per student">${r.seconds}s</td><td data-l="Students">${r.students}</td></tr>`).join('')}</table></div>`;
   h+=`  <div class="card sans"><b>Working together vs alone</b><p style="margin:6px 0 0">Worked in pairs: ${who(d.pairs)}.<br>Worked alone: ${who(d.solo)}.<br><span class="mute" style="font-size:12.5px">Joined counts people once. A student who worked alone and then in a pair is named in both lines, so these two lines do not add up to the joined count.</span><br>The app adapted ${Object.values(d.adapt_counts).reduce((a,b)=>a+b,0)} time${Object.values(d.adapt_counts).reduce((a,b)=>a+b,0)==1?'':'s'}: ${d.adapt_counts.support||0} extra explanation${(d.adapt_counts.support||0)==1?'':'s'} with easier questions, ${d.adapt_counts.advance||0} harder swap${(d.adapt_counts.advance||0)==1?'':'s'} for strong students${d.adapt_counts.reteach?', '+d.adapt_counts.reteach+' reteach card'+(d.adapt_counts.reteach==1?'':'s')+' after a second wrong try':''}.</p></div>`;

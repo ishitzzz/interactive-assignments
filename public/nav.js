@@ -3,7 +3,12 @@
   const n=document.getElementById('nav'); if(!n) return;
   n.innerHTML=`<a class="logo" href="/"><span>Assign<b>Loop</b></span></a><span class="sp"></span>`+(me
     ?`<a href="/dashboard">Dashboard</a><a href="/new" class="btn sm">New</a><a href="#" id="lo">Log out</a>`
-    :new URLSearchParams(location.search).get('key')?`<a href="/login">Log in</a><span class="mute" style="font-size:12.5px">Private teacher link. Do not share it.</span>`:`<a href="/login">Log in</a><a href="/signup" class="btn sm">Sign up free</a>`);
+    :(()=>{const k=new URLSearchParams(location.search).get('key')||'';
+      // "Do not share it" is true of a teacher's own key and false of a read-only link, which the
+      // landing page hands to every visitor. Saying both on the same page contradicted itself.
+      if(!k) return `<a href="/login">Log in</a><a href="/signup" class="btn sm">Sign up free</a>`;
+      if(String(k).startsWith('ro-')) return `<a href="/login">Log in</a>`;
+      return `<a href="/login">Log in</a><span class="mute" style="font-size:12.5px">Private teacher link. Do not share it.</span>`;})());
   const lo=document.getElementById('lo'); if(lo) lo.onclick=async e=>{e.preventDefault();await fetch('/api/logout',{method:'POST'});location.href='/';};
   window.ME=me; document.dispatchEvent(new Event('me'));
 })();
