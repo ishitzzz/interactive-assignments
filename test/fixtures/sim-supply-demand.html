@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Supply and demand</title>
+<style>
+  body{margin:0;font:15px/1.4 system-ui,sans-serif;color:#21242c;background:#fff}
+  .wrap{padding:8px 10px}
+  canvas{display:block;width:100%;height:auto;margin:0 auto}
+  label{display:block;margin:6px 0 2px;color:#626569}
+  input[type=range]{width:100%;height:28px}
+  #out{margin:4px 0 0;font-weight:600}
+</style></head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="400" height="420" role="img" aria-label="Supply and demand: two lines crossing at the equilibrium price and quantity"></canvas>
+  <label for="d">Demand: maximum price buyers pay at zero quantity (£)</label>
+  <input type="range" id="d" min="6" max="14" step="0.5" value="10">
+  <label for="s">Supply: lowest price sellers accept at zero quantity (£)</label>
+  <input type="range" id="s" min="0" max="6" step="0.5" value="2">
+  <p id="out">Equilibrium price £6.00, quantity 4.0 units</p>
+</div>
+<script>
+var cv = document.getElementById('c'), g = cv.getContext('2d');
+var dEl = document.getElementById('d'), sEl = document.getElementById('s'), out = document.getElementById('out');
+var M = 40;                       // margin on all four sides
+var QMAX = 10, PMAX = 16;         // axes: quantity 0..10, price £0..16
+function px(q) { return M + (q / QMAX) * (cv.width - 2 * M); }
+function py(p) { return cv.height - M - (p / PMAX) * (cv.height - 2 * M); }
+function drawAxes(o) {
+  g.strokeStyle = '#9aa0aa'; g.lineWidth = 1; g.beginPath();
+  g.moveTo(M, cv.height - M); g.lineTo(cv.width - M, cv.height - M);
+  g.moveTo(M, cv.height - M); g.lineTo(M, M); g.stroke();
+  g.fillStyle = '#626569'; g.font = '13px system-ui';
+  o.xticks.forEach(function (t) { g.fillText(String(t), px(t) - 4, cv.height - M + 18); });
+  o.yticks.forEach(function (t) { g.fillText(String(t), 8, py(t) + 4); });
+  g.fillText(o.xlabel, cv.width / 2 - 40, cv.height - 10);
+  g.save(); g.translate(12, cv.height / 2 + 40); g.rotate(-Math.PI / 2); g.fillText(o.ylabel, 0, 0); g.restore();
+}
+function draw() {
+  var a = Number(dEl.value), b = Number(sEl.value);
+  // Demand p = a - q, supply p = b + q. They meet where a - q = b + q.
+  var qs = Math.max(0, (a - b) / 2), ps = (a + b) / 2;
+  g.clearRect(0, 0, cv.width, cv.height);
+  drawAxes({ xlabel: 'quantity q (units)', ylabel: 'price p (£/unit)', xticks: [0, 2, 4, 6, 8, 10], yticks: [0, 4, 8, 12, 16] });
+
+  g.lineWidth = 2;
+  g.strokeStyle = '#1865f2'; g.beginPath(); g.moveTo(px(0), py(a)); g.lineTo(px(Math.min(QMAX, a)), py(Math.max(0, a - Math.min(QMAX, a)))); g.stroke();
+  g.fillStyle = '#1865f2'; g.fillText('D (demand)', px(Math.min(QMAX, a)) - 78, py(Math.max(0, a - Math.min(QMAX, a))) - 6);
+
+  g.strokeStyle = '#b3541e'; g.beginPath(); g.moveTo(px(0), py(b)); g.lineTo(px(QMAX), py(b + QMAX)); g.stroke();
+  g.fillStyle = '#b3541e'; g.fillText('S (supply)', px(QMAX) - 66, py(b + QMAX) - 6);
+
+  // The meeting is the point of the whole simulation: draw it, label it, and guide the eye to both axes.
+  g.strokeStyle = '#626569'; g.setLineDash([4, 4]); g.lineWidth = 1;
+  g.beginPath(); g.moveTo(M, py(ps)); g.lineTo(px(qs), py(ps)); g.lineTo(px(qs), cv.height - M); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = '#21242c'; g.beginPath(); g.arc(px(qs), py(ps), 5, 0, Math.PI * 2); g.fill();
+  g.fillText('equilibrium', px(qs) + 8, py(ps) - 8);
+
+  out.textContent = 'Equilibrium price £' + ps.toFixed(2) + ', quantity ' + qs.toFixed(1) + ' units';
+  if (window.axes) window.axes({ xlabel: 'quantity q (units)', ylabel: 'price p (£/unit)' });
+  if (window.report) { window.report('equilibrium price', ps); window.report('equilibrium quantity', qs); }
+}
+dEl.addEventListener('input', draw);
+sEl.addEventListener('input', draw);
+draw();
+</script>
+</body></html>
