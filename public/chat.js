@@ -19,6 +19,7 @@ const css = `
 .cxm span{font-family:Lato,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;display:inline-block;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid #dfe1e5;color:#21242c;word-break:break-word;white-space:pre-wrap}
 .cxm.me{align-self:flex-end;text-align:right}.cxm.me span{background:#1865f2;border-color:#1865f2;color:#fff}
 .cxm.bot span{background:#e6f4ea;border-color:#b6dec2}
+.cxm .cxs{width:100%;height:320px;border:1px solid #b6dec2;border-radius:8px;background:#fff;margin-top:4px;display:block}
 .cs{align-self:center;color:#626569;font-size:13px}
 #cde{display:none;flex-wrap:wrap;gap:2px;padding:6px 8px;border-top:1px solid #dfe1e5;background:#fff;flex:none}
 #cde.show{display:flex}#cde button{border:0;background:transparent;font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:4px}#cde button:hover{background:#eef2fe}
@@ -32,7 +33,8 @@ const css = `
 #cdt{padding:0 12px 6px;color:#626569;font-size:12px;background:#fff;flex:none}
 @media(max-width:600px){#cd{right:0;bottom:0;left:0}#cdb{position:fixed;right:12px;bottom:12px}#cdp{width:100%;height:70vh;border-radius:12px 12px 0 0}}
 `;
-export function initChat({ post, me, rid, strings }) {
+export function initChat({ post, me, rid, strings, aid: aidOf }) {
+  const aid = () => (typeof aidOf === 'function' ? aidOf() : (aidOf || ''));
   const W = (k, d) => String((strings && strings()[k]) || d);
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.id = 'cd';
@@ -66,7 +68,17 @@ export function initChat({ post, me, rid, strings }) {
     const d = document.createElement('div'); const mine = m.from === me();
     d.className = 'cxm' + (mine ? ' me' : '') + (m.bot ? ' bot' : '');
     const s = document.createElement('small'); s.textContent = mine ? W('chat_you','You') : (m.bot ? W('chat_helper','Helper (AI)') : m.from); const sp = document.createElement('span'); sp.textContent = m.text;
-    if (!mine) d.appendChild(s); d.appendChild(sp); const box = $('cdm'); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.appendChild(d);
+    if (!mine) d.appendChild(s); d.appendChild(sp);
+    // A sim the helper built for this request is shown here, in the conversation, as the working
+    // thing itself. It is the same /api/sim route the lesson uses, so it is the same tested sim.
+    if (m.sim && m.sim.id && aid()) {
+      const f = document.createElement('iframe'); f.className = 'cxs';
+      f.title = W('chat_sim_title','Simulation from the helper');
+      f.setAttribute('sandbox', 'allow-scripts');
+      f.src = '/api/sim/' + aid() + '/' + encodeURIComponent(m.sim.id);
+      d.appendChild(f);
+    }
+    const box = $('cdm'); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.appendChild(d);
     if (atEnd || mine) box.scrollTop = box.scrollHeight;
     if (!mine && !quiet && m.kind !== 'proactive' && !root.classList.contains('open')) { unread++; if (rcn()) { rcn().textContent = unread; rcn().hidden = false; } }
   };
