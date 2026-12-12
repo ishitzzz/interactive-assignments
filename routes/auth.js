@@ -60,7 +60,11 @@ export default async function (req, res, u, p) {
       // student is spared it, so the teacher is the one who has to know.
       const sc = db.prepare("SELECT COUNT(*) n FROM sims WHERE aid=? AND verified=0 AND rounds>0").get(r.id);
       const simCheckFailed = !!(sc && sc.n > 0);
-      return { questions_failed: qFailed, sim_failed: simFailed, sim_check_failed: simCheckFailed, build: { link_ms: bt.link_ms, total_ms: bt.total_ms, stages: bt.stages.map((x) => ({ stage: x.stage, ms: x.ms })) }, last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
+      // Freeform is the slow, unreliable lane. A row that used it says so, so the teacher knows which
+      // lesson's simulation was written from scratch rather than filled into a tested shape.
+      const ff = db.prepare("SELECT COUNT(*) n FROM sims WHERE aid=? AND vnote LIKE 'freeform%'").get(r.id);
+      const simFreeform = !!(ff && ff.n > 0);
+      return { questions_failed: qFailed, sim_failed: simFailed, sim_check_failed: simCheckFailed, sim_freeform: simFreeform, build: { link_ms: bt.link_ms, total_ms: bt.total_ms, stages: bt.stages.map((x) => ({ stage: x.stage, ms: x.ms })) }, last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
     }));
   }
   return false;
