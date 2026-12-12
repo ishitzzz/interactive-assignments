@@ -38,6 +38,7 @@ execFileSync('node', ['test/t-routing.mjs'], { stdio: 'inherit', timeout: 60000 
 execFileSync('node', ['test/t-workedshape.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-simpresence.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-closeitem.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-imgblock.mjs'], { stdio: 'inherit', timeout: 90000 });
 // Source-level tests that existed but were never in the suite, so a regression in them would have
 // shipped unnoticed. Each was run on its own before being added here.
 execFileSync('node', ['test/t-copy.mjs'], { stdio: 'inherit', timeout: 60000 });
