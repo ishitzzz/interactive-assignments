@@ -21,9 +21,12 @@ export function renderImageBlock(block) {
     const big = w * h > 0.4;
     const cx = big ? Math.min(1, x + 0.03) : x + w / 2;
     const cy = big ? Math.min(1, y + 0.05) : y + h / 2;
+    // A drawn template knows where its badge should sit: beside a small symbol rather than on top of
+    // it, because a 44px badge centred on a symbol hides the symbol it is labelling.
+    const pin = Array.isArray(a.badge) && a.badge.length === 2 && a.badge.every((v) => isFinite(Number(v))) ? a.badge.map(Number) : null;
     const hot = document.createElement('button');
     hot.type = 'button'; hot.className = 'hot'; hot.dataset.i = String(i);
-    hot.style.left = (cx * 100).toFixed(2) + '%'; hot.style.top = (cy * 100).toFixed(2) + '%';
+    hot.style.left = ((pin ? pin[0] : cx) * 100).toFixed(2) + '%'; hot.style.top = ((pin ? pin[1] : cy) * 100).toFixed(2) + '%';
     hot.setAttribute('aria-label', esc(a.label));
     hot.innerHTML = '<span>' + (i + 1) + '</span>';
     pic.append(ring, hot);
