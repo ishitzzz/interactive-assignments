@@ -13,5 +13,9 @@ t('the student payload carries the mark', /questionsFailed: l\.questionsFailed \
 t('the student page says it in words', /This lesson is missing its practice questions\./.test(page));
 t('the dashboard row says it too', /No questions/.test(dash));
 t('the assignment list computes it from the stage record', /const bj = db\.prepare\("SELECT status FROM jobs WHERE aid=\? AND stage='bank'"\)/.test(auth));
+t('a failed sim stage marks the lesson', /if \(failed\) \{ lesson\.simFailed =/.test(shared));
+t('a passed sim stage clears the mark', /else \{ delete lesson\.simFailed; \}/.test(shared));
+t('the student payload carries the sim mark', /simFailed: l\.simFailed \|\| '',/.test(shared));
+t('the dashboard row says the sim was not built', /Sim not built/.test(dash));
 console.log(`\n${pass}/${pass + fail} passed`);
 if (fail) process.exit(1);
