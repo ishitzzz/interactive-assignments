@@ -24,6 +24,8 @@ execFileSync('node', ['test/t-stagetimes.mjs'], { stdio: 'inherit', timeout: 600
 execFileSync('node', ['test/t-partial.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The planner splits a topic into its real ideas, two to four, and writes them at once.
 execFileSync('node', ['test/t-planner.mjs'], { stdio: 'inherit', timeout: 60000 });
+// Questions are written one concept at a time when a lesson has more than one.
+execFileSync('node', ['test/t-qsplit.mjs'], { stdio: 'inherit', timeout: 60000 });
 // A stage that failed is said out loud, so a lesson never looks finished without its questions.
 execFileSync('node', ['test/t-incomplete.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The verdict is recorded, not obeyed: a failing sim is still served.
