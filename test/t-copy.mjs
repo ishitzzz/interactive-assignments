@@ -13,5 +13,6 @@ t1('one consequence sentence, one number', /The interactive simulation worked in
 t1('nothing is said before anything is checked', /const passed=list\.filter[\s\S]{0,200}?if\(checked\)\{/.test(t));
 t1('the line sits at the bottom of the results', /m\.lastChild!==b\) m\.appendChild\(b\)/.test(t) && /main\.appendChild\(box\)/.test(t));
 t1('the page explains one student in several pair rows', /A student who worked with different partners on different topics appears once in each of those rows\./.test(t));
+t1('the read-only share blurb does not promise a sim check', /Anyone with this link can see the results and cannot change anything\./.test(t));
 console.log(`\n${pass}/${pass + fail} passed`);
 if (fail) process.exit(1);
