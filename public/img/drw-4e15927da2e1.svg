@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="A drawing of a graph with a straight line">
+<rect width="640" height="400" fill="#fff"/>
+<line x1="90" y1="330" x2="580" y2="330" stroke="#2b2f3a" stroke-width="3"/>
+<line x1="90" y1="330" x2="90" y2="60" stroke="#2b2f3a" stroke-width="3"/>
+<g stroke="#cfd6e4" stroke-width="1"><line x1="90" y1="250" x2="580" y2="250"/><line x1="90" y1="170" x2="580" y2="170"/><line x1="90" y1="90" x2="580" y2="90"/><line x1="212" y1="60" x2="212" y2="330"/><line x1="334" y1="60" x2="334" y2="330"/><line x1="456" y1="60" x2="456" y2="330"/></g>
+<line x1="110" y1="300" x2="560" y2="96" stroke="#c2410c" stroke-width="4"/>
+<circle cx="334" cy="199" r="7" fill="#c2410c"/>
+</svg>

@@ -1,0 +1,24 @@
+import { spawn } from 'node:child_process';
+import puppeteer from 'puppeteer-core';
+import { db } from '/home/sandbox/ia/lib/db.js';
+import { addDrawnImage } from '/home/sandbox/ia/lib/shared.js';
+const AID='vcell'+Date.now().toString(36);
+const lesson={title:'Cells',summary:'s',language:'en',concepts:[{id:'c1',name:'A plant cell',reteach:{body:'A plant cell has a stiff wall around it. Inside there is a large vacuole that stores water. The nucleus holds the DNA and controls the cell. Chloroplasts carry out photosynthesis.'}}],
+  blocks:[{id:'t1',type:'text',concept:'c1',heading:'What a cell is',body:'A cell is the smallest living unit, and a plant cell has parts you can point to.'}],bank:[]};
+addDrawnImage(AID, lesson);
+db.prepare("INSERT INTO assignments(id,teacher_key,topic,level,board,language,status,lesson,created_at) VALUES(?,?,?,?,?,?,'ready',?,?)").run(AID,'k','c','High school','CBSE','en',JSON.stringify(lesson),Date.now());
+const PORT=3420;
+const srv=spawn('node',['server.js'],{cwd:'/home/sandbox/ia',env:{...process.env,PORT:String(PORT),IA_SPLIT:'0'},stdio:'ignore'});
+await new Promise(r=>setTimeout(r,2500));
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const p=await br.newPage(); await p.setViewport({width:390,height:1100});
+await p.goto('http://localhost:'+PORT+'/a/'+AID,{waitUntil:'domcontentloaded'});
+await p.type('#nm','Asha'); await p.click('#st');
+await p.waitForSelector('#flow .card',{timeout:15000});
+await p.evaluate(()=>{const b=document.querySelector('.nxt button'); if(b) b.click();});
+await new Promise(r=>setTimeout(r,1800));
+console.log('IMG', JSON.stringify(await p.evaluate(()=>{const i=document.querySelector('.imgb img');return i?{src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0,w:i.naturalWidth,badges:document.querySelectorAll('.imgb .hot').length,legend:[...document.querySelectorAll('.imgb .lb')].map(x=>x.textContent)}:{none:true}})));
+await p.evaluate(()=>{const b=document.querySelectorAll('.imgb .lg')[3]; if(b) b.click();});
+await new Promise(r=>setTimeout(r,300));
+await p.screenshot({path:'/downloads/cell-390.png', fullPage:false});
+await br.close(); srv.kill();
