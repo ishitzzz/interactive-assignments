@@ -1,8 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit</title><link rel="stylesheet" href="/style.css">
 <style>.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}textarea.code{font:12px/1.4 ui-monospace,Menlo,monospace;height:300px;white-space:pre}.v{display:flex;gap:8px;align-items:center;font:14px system-ui;margin:4px 0}.pub{color:var(--ok);font-weight:600}</style><link rel="stylesheet" href="/vendor/katex/katex.min.css"><script defer src="/vendor/katex/katex.min.js"></script><script defer src="/vendor/katex/auto-render.min.js"></script><script defer src="/mathx.js"></script></head>
-<body><main style="max-width:1100px" id="m"><p class="sans mute">Loading...</p></main>
+<body><div class="nav" id="nav"></div><script src="/nav.js"></script><main style="max-width:1100px" id="m"><p class="sans mute">Loading...</p></main>
 <script>
 const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key');
+// A read-only link can change nothing. This page used to render its write controls for anyone who
+// had the key, which is the second read-only hole found by clicking, so every write control below
+// is gated on this one flag rather than on whether the reader happens to be signed in.
+const READONLY=String(KEY||'').startsWith('ro-');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify({key:KEY,...b})}).then(r=>r.json());
@@ -15,6 +19,7 @@ async function load(keepV){
 }
 const STAGE={sims:'Simulations',bank:'Extra practice questions',keys:'Answer check',resources:'Resources'};
 async function showJobs(){
+  if(READONLY) return;
   let j=[];try{j=await (await fetch(`/api/assignments/${AID}/jobs?key=${encodeURIComponent(KEY||"")}`)).json()}catch{}
   const bad=j.filter(x=>x.status==='failed'&&STAGE[x.stage]), run=j.filter(x=>x.status==='running');
   const old=$('jb'); if(old) old.remove();
@@ -24,6 +29,7 @@ async function showJobs(){
   if(run.length&&!bad.length) setTimeout(()=>load(viewV),5000);
 }
 async function showKeys(){
+  if(READONLY) return;
   let r=null;try{r=await (await fetch(`/api/assignments/${AID}/key-review?key=${encodeURIComponent(KEY||"")}`)).json()}catch{}
   const old=$('kc'); if(old) old.remove();
   const oldS=$('ksc'); if(oldS) oldS.remove();
@@ -36,14 +42,14 @@ function render(keepV){render0(keepV);showJobs();showKeys();}
 function render0(keepV){
   const s=sims.find(x=>x.sim_id===cur);
   if(!s){ $('m').innerHTML=`<p class="sans mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Resources</h1><p class="sans mute">This assignment has graphs but no simulation. Students see these links when a concept needs a second explanation.</p><div class="card sans"><div id="res"></div></div>`; resources(); return; }
-  const last=s.versions.length?s.versions.at(-1).v:null; viewV=keepV!=null?keepV:last; const canEdit=s.versions.length>0;
-  $('m').innerHTML=`<p class="sans mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>Edit: ${esc(s.title)}</h1>
+  const last=s.versions.length?s.versions.at(-1).v:null; viewV=keepV!=null?keepV:last; const canEdit=s.versions.length>0&&!READONLY;
+  $('m').innerHTML=`<p class="sans mute" style="margin:0"><a class="backl" href="/t/${AID}?key=${encodeURIComponent(KEY||"")}">Back to results</a></p><h1>${READONLY?'Simulation and resources':'Edit: '+esc(s.title)}</h1>
   <div class="grid"><div>${canEdit?'<iframe class="sim" id="pv" sandbox="allow-scripts" style="height:560px"></iframe>':''}
-  ${s.verified===0?`<p class="sans" style="margin:10px 0 0;color:var(--bad)"><b>Not fully tested.</b> The automatic check did not pass for the first version${s.vnote?': '+esc(s.vnote):''}. Try it yourself before sharing.</p><p class="sans" style="margin:8px 0 0"><button class="ghost" id="regen">Regenerate simulation</button> <span id="rgs" class="mute"></span></p>`:s.verified===1?'<p class="sans mute" style="margin:10px 0 0">Passed the automatic check.</p>':''}
+  ${s.verified===0?`<p class="sans" style="margin:10px 0 0;color:var(--bad)"><b>Not fully tested.</b> The automatic check did not pass for the first version${s.vnote?': '+esc(s.vnote):''}. Try it yourself before sharing.</p>${READONLY?'':'<p class="sans" style="margin:8px 0 0"><button class="ghost" id="regen">Regenerate simulation</button> <span id="rgs" class="mute"></span></p>'}`:s.verified===1?'<p class="sans mute" style="margin:10px 0 0">Passed the automatic check.</p>':''}
   ${canEdit?`<div class="card sans" style="margin-top:12px"><b>Versions</b> <span class="mute">(students see the published one)</span>
    ${s.versions.map(v=>`<div class="v"><span>v${v.v}</span><span class="mute" style="flex:1">${esc(v.note)}</span>${v.published?'<span class="pub">published</span>':`<button class="ghost" onclick="pub(${v.v})">Publish</button>`}<button class="ghost" onclick="viewVer(${v.v})">${viewV==v.v?'viewing':'View'}</button></div>`).join('')}</div>`:''}</div>
   <div>${canEdit?`<div class="card sans"><b>Change it by describing what you want</b><textarea id="ins" rows="3" placeholder="e.g. add a friction slider, make the block bigger, show speed in km/h"></textarea><p><button id="ap">Apply change</button> <span id="st" class="mute"></span></p><p class="mute" style="font-size:13px;margin:0">Makes a new version you can check before publishing. It is tested in a real browser and repaired if it breaks (about 30-90 seconds).</p></div>
-  <div class="card sans"><details><summary><b>Edit the code directly</b></summary><textarea class="code" id="code" spellcheck="false"></textarea><p><button id="sv">Save as new version</button> <span id="st2" class="mute"></span></p><p class="mute" style="font-size:13px;margin:0">The preview on the left updates as you type.</p></details></div>`:'<div class="card sans"><b>No version to edit yet</b><p class="mute" style="margin:6px 0 0">There is no working simulation for this lesson, so there is nothing to preview or change. Use Regenerate simulation to build one, then you can change it here.</p></div>'}
+  <div class="card sans"><details><summary><b>Edit the code directly</b></summary><textarea class="code" id="code" spellcheck="false"></textarea><p><button id="sv">Save as new version</button> <span id="st2" class="mute"></span></p><p class="mute" style="font-size:13px;margin:0">The preview on the left updates as you type.</p></details></div>`:'<div class="card sans"><b>No version to edit yet</b><p class="mute" style="margin:6px 0 0">This simulation has no editable version yet, so there is nothing to preview or change on this page.</p>'+(READONLY?'':'<p class="mute" style="margin:6px 0 0">Use Regenerate simulation to build one, then you can change it here.</p>')+'</div>'}
   <div class="card sans"><b>Resources shown with each concept</b><div id="res"></div></div></div></div>`;
   if($('regen')) $('regen').onclick=async()=>{ const b=$('regen'); b.disabled=true; $('rgs').textContent='Asking the builder to try again...'; const r=await post(`/api/assignments/${AID}/retry`,{key:KEY,stage:'sims'}); if(r.error){ $('rgs').textContent=r.error; b.disabled=false; return; } $('rgs').textContent='Rebuilding. This page will check again in a moment.'; setTimeout(()=>load(viewV),20000); };
   if($('ap')) $('ap').onclick=apply; if($('sv')) $('sv').onclick=save; if($('code')) $('code').oninput=()=>{clearTimeout(window.t);window.t=setTimeout(()=>{$('pv').srcdoc=wrapLocal($('code').value)},500)};
@@ -56,8 +62,8 @@ async function save(){ const r=await post(`/api/assignments/${AID}/sim/${cur}/sa
 async function pub(v){ await post(`/api/assignments/${AID}/sim/${cur}/publish`,{v}); await load(viewV); }
 async function resources(){
   const rs=await (await fetch(`/api/assignments/${AID}/resources?key=${encodeURIComponent(KEY||"")}`)).json();
-  $('res').innerHTML=rs.map((q,i)=>`<div style="margin:10px 0"><div class="mute" style="font-size:13px">${esc(q.concept)}</div>${q.items.map(x=>`<div class="v"><span style="flex:1"><a href="${esc(x.url)}" target="_blank">${esc(x.title)}</a> <span class="mute">${esc(x.kind==='video'?x.duration+' ':'')}${esc(x.channel)}</span></span><button class="ghost" onclick="rm('${q.qid}','${esc(x.url)}')">Remove</button></div>`).join('')||'<span class="mute">none found</span>'}
-   <div class="v"><input id="u-${q.qid}" placeholder="Add a link (https://...)" style="flex:1"><button class="ghost" onclick="addl('${q.qid}')">Add</button></div></div>`).join('');
+  $('res').innerHTML=rs.map((q,i)=>`<div style="margin:10px 0"><div class="mute" style="font-size:13px">${esc(q.concept)}</div>${q.items.map(x=>`<div class="v"><span style="flex:1"><a href="${esc(x.url)}" target="_blank">${esc(x.title)}</a> <span class="mute">${esc(x.kind==='video'?x.duration+' ':'')}${esc(x.channel)}</span></span>${READONLY?'':`<button class="ghost" onclick="rm('${q.qid}','${esc(x.url)}')">Remove</button>`}</div>`).join('')||'<span class="mute">none found</span>'}
+   ${READONLY?'':`<div class="v"><input id="u-${q.qid}" placeholder="Add a link (https://...)" style="flex:1"><button class="ghost" onclick="addl('${q.qid}')">Add</button></div>`}</div>`).join('');
 }
 async function rm(qid,url){await post(`/api/assignments/${AID}/resources`,{qid,remove:url});resources();}
 async function addl(qid){const u=$('u-'+qid).value.trim(); if(!u)return; await post(`/api/assignments/${AID}/resources`,{qid,add:{url:u,title:u}});resources();}

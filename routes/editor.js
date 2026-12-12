@@ -136,9 +136,14 @@ export default async function (req, res, u, p) {
     return json(res, 200, { v, problems });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/resources$/))) {
-    if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
+    // A read-only key may READ this list and may not change it. This POST used authRead, which
+    // accepts the read-only key, so anyone holding a read-only link could remove or add resources on
+    // the assignment: the page rendered the buttons, and the server took them. Reading and writing
+    // are two different grants and the key that only reads must not reach the write path.
     if (req.method === 'POST') {
-      const b = await body(req); const cur = db.prepare('SELECT data FROM resources WHERE aid=? AND qid=?').get(m[1], b.qid);
+      const b = await body(req);
+      if (!authA(req, m[1], b.key)) return json(res, 403, { error: 'wrong key' });
+      const cur = db.prepare('SELECT data FROM resources WHERE aid=? AND qid=?').get(m[1], b.qid);
       if (!cur) return json(res, 404, { error: 'no such question' });
       const d = JSON.parse(cur.data);
       if (b.remove) d.items = d.items.filter((x) => x.url !== b.remove);
@@ -146,6 +151,7 @@ export default async function (req, res, u, p) {
       db.prepare('UPDATE resources SET data=? WHERE aid=? AND qid=?').run(JSON.stringify(d), m[1], b.qid);
       return json(res, 200, { ok: true });
     }
+    if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
     const lesson = JSON.parse(getA(m[1]).lesson);
     return json(res, 200, lesson.concepts.map((c) => ({ qid: 'c:' + c.id, stem: c.name, concept: c.name, items: getRes(m[1], 'c:' + c.id) })));
   }
