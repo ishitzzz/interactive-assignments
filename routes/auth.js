@@ -18,6 +18,7 @@ import { groupView } from '../lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
 import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
+import { buildTiming } from '../lib/stagetimes.js';
 
 export default async function (req, res, u, p) {
   let m;
@@ -48,7 +49,8 @@ export default async function (req, res, u, p) {
       // One deterministic check per row, no model call: does the lesson still
       // teach what its title says? A mismatch gets a chip, the lesson still serves.
       let topicFlag = '', topicChipLabel = ''; if (L) { try { const d = topicDrift(L, L.title || r.topic); if (d.drift) { topicFlag = d.message; topicChipLabel = topicChip(L); } } catch {} }
-      return { last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
+      const bt = buildTiming(db, r.id);
+      return { build: { link_ms: bt.link_ms, total_ms: bt.total_ms, stages: bt.stages.map((x) => ({ stage: x.stage, ms: x.ms })) }, last_active: la && la.t ? Number(la.t) : null, id: r.id, title: L ? (L.title || r.topic) : r.topic, topic: r.topic, level: r.level, status: r.status, created_at: r.created_at, students: st.n, completed: st.c, archived: !!r.archived, topic_flag: topicFlag, topic_chip: topicChipLabel, error: r.error || '', error_detail: r.error_detail || '' };
     }));
   }
   return false;

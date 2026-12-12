@@ -18,6 +18,7 @@ import { groupView } from '../lib/collab.js';
 import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, groupOf, canEnter, findGroupRoom } from '../lib/collab.js';
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
 import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log, authRead } from '../lib/shared.js';
+import { buildTiming } from '../lib/stagetimes.js';
 
 export default async function (req, res, u, p) {
   let m;
@@ -54,7 +55,9 @@ export default async function (req, res, u, p) {
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/jobs$/))) {
     if (!authRead(req, m[1], u.searchParams.get('key'))) return json(res, 403, { error: 'wrong key' });
-    return json(res, 200, db.prepare('SELECT stage, status, attempts, error, updated FROM jobs WHERE aid=?').all(m[1]));
+    const rows = db.prepare('SELECT stage, status, attempts, error, updated, started_at, finished_at FROM jobs WHERE aid=?').all(m[1])
+      .map((r) => ({ ...r, ms: r.started_at && r.finished_at ? Number(r.finished_at) - Number(r.started_at) : null }));
+    return json(res, 200, { stages: rows, timing: buildTiming(db, m[1]) });
   }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/retry$/))) {
     const b = await body(req);
