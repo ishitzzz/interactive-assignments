@@ -51,6 +51,10 @@ execFileSync('node', ['test/t-simserved.mjs'], { stdio: 'inherit', timeout: 6000
 execFileSync('node', ['test/t-simshapes.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The watchdog stops a hung sim, not a slow one.
 execFileSync('node', ['test/t-watchdog.mjs'], { stdio: 'inherit', timeout: 60000 });
+// The sim beats and the page decides: a sim waiting for the student is never stopped.
+execFileSync('node', ['test/t-heartbeat.mjs'], { stdio: 'inherit', timeout: 60000 });
+// Slow on purpose: a sim that idles for a minute must still be running at the end of it.
+execFileSync('node', ['test/t-simidle.mjs'], { stdio: 'inherit', timeout: 180000 });
 // A sim that draws is kept even when the check never came back clean.
 execFileSync('node', ['test/t-simkept.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-openrouter-speed.mjs'], { stdio: 'inherit', timeout: 60000 });
