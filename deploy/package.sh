@@ -27,5 +27,5 @@ if grep -Eq '(^|/)(\.env([./]|$)|[^/]*\.(sqlite3?|db)([./-]|$)|public/img/|\.git
   printf '%s\n' 'Unsafe entry in package; nothing exported.' >&2; exit 1
 fi
 install -m 600 "$work/package.tgz" "$out/1-ia-code-$build.tgz"
-install -m 600 "$work/src/deploy/host-Dockerfile" "$out/Dockerfile"
+sed "s/__BUILD__/$build/g" "$work/src/deploy/host-Dockerfile" > "$out/Dockerfile"
 printf 'Local only: %s (build %s, %s)\n' "$out/1-ia-code-$build.tgz" "$build" "$sha"
