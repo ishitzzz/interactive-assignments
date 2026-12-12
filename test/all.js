@@ -49,6 +49,8 @@ execFileSync('node', ['test/t-incomplete.mjs'], { stdio: 'inherit', timeout: 600
 execFileSync('node', ['test/t-simserved.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The static sim gate is shape-aware: plots need axes, other drawings need readable output.
 execFileSync('node', ['test/t-simshapes.mjs'], { stdio: 'inherit', timeout: 60000 });
+// The watchdog stops a hung sim, not a slow one.
+execFileSync('node', ['test/t-watchdog.mjs'], { stdio: 'inherit', timeout: 60000 });
 // A sim that draws is kept even when the check never came back clean.
 execFileSync('node', ['test/t-simkept.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-openrouter-speed.mjs'], { stdio: 'inherit', timeout: 60000 });
