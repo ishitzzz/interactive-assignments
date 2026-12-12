@@ -10,18 +10,18 @@
 </style></head>
 <body>
 <div class="wrap">
-  <canvas id="c" width="400" height="420" role="img" aria-label="Supply and demand: two lines crossing at the equilibrium price and quantity"></canvas>
-  <label for="d">Demand: maximum price buyers pay at zero quantity (£)</label>
+  <canvas id="c" width="400" height="396" role="img" aria-label="Supply and demand: two lines crossing at the equilibrium price and quantity"></canvas>
+  <label for="d">Demand: maximum price buyers pay at zero quantity (GBP)</label>
   <input type="range" id="d" min="6" max="14" step="0.5" value="10">
-  <label for="s">Supply: lowest price sellers accept at zero quantity (£)</label>
+  <label for="s">Supply: lowest price sellers accept at zero quantity (GBP)</label>
   <input type="range" id="s" min="0" max="6" step="0.5" value="2">
-  <p id="out">Equilibrium price £6.00, quantity 4.0 units</p>
+  <p id="out">Equilibrium price GBP 6.00, quantity 4.0 units</p>
 </div>
 <script>
 var cv = document.getElementById('c'), g = cv.getContext('2d');
 var dEl = document.getElementById('d'), sEl = document.getElementById('s'), out = document.getElementById('out');
 var M = 40;                       // margin on all four sides
-var QMAX = 10, PMAX = 16;         // axes: quantity 0..10, price £0..16
+var QMAX = 10, PMAX = 16;         // axes: quantity 0..10, price GBP 0..16
 function px(q) { return M + (q / QMAX) * (cv.width - 2 * M); }
 function py(p) { return cv.height - M - (p / PMAX) * (cv.height - 2 * M); }
 function drawAxes(o) {
@@ -39,7 +39,7 @@ function draw() {
   // Demand p = a - q, supply p = b + q. They meet where a - q = b + q.
   var qs = Math.max(0, (a - b) / 2), ps = (a + b) / 2;
   g.clearRect(0, 0, cv.width, cv.height);
-  drawAxes({ xlabel: 'quantity q (units)', ylabel: 'price p (£/unit)', xticks: [0, 2, 4, 6, 8, 10], yticks: [0, 4, 8, 12, 16] });
+  drawAxes({ xlabel: 'quantity q (units)', ylabel: 'price p (GBP/unit)', xticks: [0, 2, 4, 6, 8, 10], yticks: [0, 4, 8, 12, 16] });
 
   g.lineWidth = 2;
   g.strokeStyle = '#1865f2'; g.beginPath(); g.moveTo(px(0), py(a)); g.lineTo(px(Math.min(QMAX, a)), py(Math.max(0, a - Math.min(QMAX, a)))); g.stroke();
@@ -55,8 +55,8 @@ function draw() {
   g.fillStyle = '#21242c'; g.beginPath(); g.arc(px(qs), py(ps), 5, 0, Math.PI * 2); g.fill();
   g.fillText('equilibrium', px(qs) + 8, py(ps) - 8);
 
-  out.textContent = 'Equilibrium price £' + ps.toFixed(2) + ', quantity ' + qs.toFixed(1) + ' units';
-  if (window.axes) window.axes({ xlabel: 'quantity q (units)', ylabel: 'price p (£/unit)' });
+  out.textContent = 'Equilibrium price GBP ' + ps.toFixed(2) + ', quantity ' + qs.toFixed(1) + ' units';
+  if (window.axes) window.axes({ xlabel: 'quantity q (units)', ylabel: 'price p (GBP/unit)' });
   if (window.report) { window.report('equilibrium price', ps); window.report('equilibrium quantity', qs); }
 }
 dEl.addEventListener('input', draw);
