@@ -10,7 +10,7 @@ t1('a teacher key still gets "Do not share it"', /Private teacher link\. Do not 
 t1('read-only visitors get no sim box at all', /async function checkUnverifiedSims\(\)\{\n[^}]*?if\(READONLY\) return;/.test(t));
 t1('the "Sim check: N of M passed" line is gone', !/Sim check:/.test(t));
 t1('one consequence sentence, one number', /The interactive simulation worked in \$\{passed\} of \$\{list\.length\} topics\. The questions and answers are unaffected\./.test(t));
-t1('nothing is said before anything is checked', /if\(!checked\) return;/.test(t));
+t1('nothing is said before anything is checked', /const passed=list\.filter[\s\S]{0,200}?if\(checked\)\{/.test(t));
 t1('the line sits at the bottom of the results', /m\.lastChild!==b\) m\.appendChild\(b\)/.test(t) && /main\.appendChild\(box\)/.test(t));
 t1('the page explains one student in several pair rows', /A student who worked with different partners on different topics appears once in each of those rows\./.test(t));
 console.log(`\n${pass}/${pass + fail} passed`);

@@ -36,20 +36,20 @@ const d1 = await run([{ sim_id: 'sim1', verdict: 'pass' }]);
 const doc = d1.window.document;
 const box = doc.getElementById('simstate');
 ok(!!box, 'a passing verdict shows a sim line on the teacher page');
-ok(box && /Sim check: 1 of 1 passed/.test(box.textContent), 'the line counts the passing sims in one sentence', box && box.textContent.slice(0, 80));
-ok(box && box.parentNode === doc.querySelector('main') && doc.querySelector('main').firstChild === box, 'the sim line sits at the top of <main>', box && box.parentNode && box.parentNode.tagName);
+ok(box && /The interactive simulation worked in 1 of 1 topics\. The questions and answers are unaffected\./.test(box.textContent), 'the line is one consequence sentence with one number', box && box.textContent.slice(0, 90));
+ok(box && box.parentNode === doc.querySelector('main') && doc.querySelector('main').lastChild === box, 'the sim line sits at the bottom of <main>', box && box.parentNode && box.parentNode.tagName);
 ok(/No students yet/.test(doc.querySelector('main').textContent), 'the results still rendered under it');
 // A second render replaces main's contents; the line must come back, at the top, exactly once.
 await d1.window.load();
 await sleep(200);
 const again = doc.getElementById('simstate');
-ok(again && again === box && doc.querySelector('main').firstChild === again, 'the sim line survives a second render, once', again ? again.parentNode.tagName : 'gone');
+ok(again && again === box && doc.querySelector('main').lastChild === again, 'the sim line survives a second render, once', again ? again.parentNode.tagName : 'gone');
 ok(doc.querySelectorAll('#simstate').length === 1, 'only one sim line after two renders');
 ok(doc.querySelectorAll('iframe').length === 0, 'a passing sim starts no check frame');
 
 const d2 = await run([{ sim_id: 'sim1', verdict: null }]);
 const doc2 = d2.window.document;
-ok(!!doc2.getElementById('simstate') && /Sim check: not run yet/.test(doc2.getElementById('simstate').textContent), 'an unchecked sim says so, in one line');
+ok(!doc2.getElementById('simstate'), 'an unchecked sim says nothing until it has been checked');
 const f = doc2.querySelector('iframe');
 ok(!!f && /\/sim\/sim1\/checkpage/.test(f.src), 'an unchecked sim starts its check frame', f && f.src);
 

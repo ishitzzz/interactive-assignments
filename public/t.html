@@ -23,27 +23,23 @@ async function checkUnverifiedSims(){
     const sims=await (await fetch(`/api/assignments/${AID}/sims${KQ}`)).json();
     const list=Array.isArray(sims)?sims:[];
     if(!list.length) return;
-    // Every sim's state in words, so "not checked yet" is visible instead of a mystery. A check
-    // that could not run says so; it does not blame the simulation.
-    // One quiet line, not one word per sim: a class with many simulations turned this into a wall of
-    // "checked and failed" above the results. The count is the same fact in one sentence.
+    // One quiet line at the end of the results, in consequence language and with one number: what
+    // worked for the student, not how the check works. Nothing is said until something has actually
+    // been checked, and an unchecked sim still gets its check started below.
     const passed=list.filter(s=>s.verdict==='pass').length, checked=list.filter(s=>s.verdict==='pass'||s.verdict==='fail').length;
-    // One number in consequence language: what worked for the student, not how the check works.
-    // Nothing to say until something has actually been checked.
-    if(!checked) return;
-    const line=`The interactive simulation worked in ${passed} of ${list.length} topics. The questions and answers are unaffected.`;
-    const box=document.createElement('div');
-    box.id='simstate';
-    box.className='sans';
-    box.style.cssText='margin:0 0 14px;font-size:13px;color:#626569';
-    box.innerHTML=esc(line);
-    // The results render replaces main's innerHTML, which removed this box on the second paint.
-    // Keep one element and put it back at the top of main after every render (keepSimBox).
-    const old=document.getElementById('simstate'); if(old) old.remove();
-    window._simBox=box;
-    const main=document.querySelector('main')||document.body;
-    main.appendChild(box);
-    if(READONLY) return;
+    if(checked){
+      const box=document.createElement('div');
+      box.id='simstate';
+      box.className='sans';
+      box.style.cssText='margin:14px 0 0;font-size:13px;color:#626569';
+      box.innerHTML=esc(`The interactive simulation worked in ${passed} of ${list.length} topics. The questions and answers are unaffected.`);
+      // The results render replaces main's innerHTML, which removed this box on the second paint.
+      // Keep one element and put it back at the end of main after every render (keepSimBox).
+      const old=document.getElementById('simstate'); if(old) old.remove();
+      window._simBox=box;
+      const main=document.querySelector('main')||document.body;
+      main.appendChild(box);
+    }
     let pending=0;
     for(const s of list){
       if(s.verdict==='pass') continue;
