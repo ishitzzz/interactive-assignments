@@ -1,4 +1,6 @@
-// The gate: a sim is served only when a check came back as a pass for exactly those bytes.
+// The verdict is recorded, not obeyed. A sim is served whatever the check said about it; only a sim
+// with nothing to show (still being built, or never built) is replaced by the notice. This used to
+// assert the opposite, and the opposite was wrong: the check called working sims failures.
 const { spawn } = await import('node:child_process');
 const { mkdtempSync } = await import('node:fs');
 const { tmpdir } = await import('node:os');
@@ -29,32 +31,35 @@ try {
   const body = async () => (await fetch(B + '/api/sim/g1/s1')).text();
 
   const none = await body();
-  ok(/Interactive part unavailable/.test(none), 'a sim with no verdict is not served', none.slice(0, 80));
-  ok(!none.includes('axes({xlabel'), 'the unverified sim html never reaches the student');
+  ok(none.includes('axes({xlabel'), 'a sim with no verdict is served', none.slice(0, 80));
 
   db.prepare("UPDATE sims SET verdict='pass', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
   const good = await body();
-  ok(good.includes('axes({xlabel'), 'a sim with a passing verdict for its own bytes is served', good.slice(0, 80));
+  ok(good.includes('axes({xlabel'), 'a sim with a passing verdict is served', good.slice(0, 80));
 
   db.prepare("UPDATE sims SET verdict='pass', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html + ' '), 'g1', 's1');
   const wrongHash = await body();
-  ok(/Interactive part unavailable/.test(wrongHash), 'a pass recorded for different bytes is not trusted');
+  ok(wrongHash.includes('axes({xlabel'), 'a pass recorded for different bytes does not hide the sim');
 
   db.prepare("UPDATE sims SET verdict='fail', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
   const failed = await body();
-  ok(/Interactive part unavailable/.test(failed), 'a failing verdict is not served');
+  ok(failed.includes('axes({xlabel'), 'a failing verdict is served');
+  ok(db.prepare('SELECT verdict FROM sims WHERE aid=? AND sim_id=?').get('g1', 's1').verdict === 'fail', 'the failing verdict is still recorded');
 
-  // The verdict is what decides a rebuild: a sim that passed must not count as needing one.
+  db.prepare("UPDATE sims SET verdict='unknown', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
+  ok((await body()).includes('axes({xlabel'), 'an unknown verdict is served');
+
+  // Nothing to show is the only thing that is refused.
+  db.prepare("UPDATE sims SET html=? WHERE aid=? AND sim_id=?").run('<!doctype html><html><body><p>This simulation is being built. It appears here in about a minute.</p></body></html>', 'g1', 's1');
+  ok(/Interactive part unavailable/.test(await body()), 'a sim still being built is replaced by the notice');
+
+  // The verdict no longer decides a rebuild either: only a sim with nothing to show needs one.
   const { simsNeedingBuild } = await import('../lib/shared.js');
   const lesson = { blocks: [{ type: 'sim', id: 's1' }] };
-  db.prepare("UPDATE sims SET verdict='pass', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
+  db.prepare("UPDATE sims SET html=?, verdict='pass', verdict_hash=? WHERE aid=? AND sim_id=?").run(html, simHash(html), 'g1', 's1');
   ok(simsNeedingBuild('g1', lesson).length === 0, 'a sim that passed does not count as needing a build');
   db.prepare("UPDATE sims SET verdict='fail' WHERE aid=? AND sim_id=?").run('g1', 's1');
-  ok(simsNeedingBuild('g1', lesson).length === 1, 'a sim that failed does count as needing one');
-
-  // A check that could not run in the teacher's browser is not a pass and not a served sim.
-  db.prepare("UPDATE sims SET verdict='unknown', verdict_hash=? WHERE aid=? AND sim_id=?").run(simHash(html), 'g1', 's1');
-  ok(/Interactive part unavailable/.test(await body()), 'an unknown verdict is not served');
+  ok(simsNeedingBuild('g1', lesson).length === 0, 'a sim that failed does not count as needing one either');
 } catch (e) {
   ok(false, 'the run completed without an error', e.message);
 }

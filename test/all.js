@@ -26,6 +26,23 @@ execFileSync('node', ['test/t-partial.mjs'], { stdio: 'inherit', timeout: 60000 
 execFileSync('node', ['test/t-planner.mjs'], { stdio: 'inherit', timeout: 60000 });
 // Questions are written one concept at a time when a lesson has more than one.
 execFileSync('node', ['test/t-qsplit.mjs'], { stdio: 'inherit', timeout: 60000 });
+// Source-level tests that existed but were never in the suite, so a regression in them would have
+// shipped unnoticed. Each was run on its own before being added here.
+execFileSync('node', ['test/t-copy.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-readonly.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-simstate.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-conceptsplit.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-lessonspecimen.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-lessonbudget.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-prompts.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-specimens.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-simloop.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-simloop2.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-plain.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-specsanity.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-demonames.mjs'], { stdio: 'inherit', timeout: 60000 });
+execFileSync('node', ['test/t-lesson-depth.mjs'], { stdio: 'inherit', timeout: 60000 });
+
 // A stage that failed is said out loud, so a lesson never looks finished without its questions.
 execFileSync('node', ['test/t-incomplete.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The verdict is recorded, not obeyed: a failing sim is still served.
