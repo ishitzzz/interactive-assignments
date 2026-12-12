@@ -21,6 +21,21 @@ import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, g
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
 import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, authRead, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log } from '../lib/shared.js';
 
+// New bytes make the old verdict meaningless, and nothing else re-runs the check: the editor page has
+// no check page and never posts a verdict, so a published fix kept the previous version's failure and
+// the dashboard kept its warning chip for a sim that now passes. Run the check here, off the response
+// path, and write the result the row and the chip read.
+function recheckSim(aid, simId, html) {
+  if (!canCheck()) return;
+  checkSim(wrapSim(html)).then((problems) => {
+    const row = db.prepare('SELECT rounds FROM sims WHERE aid=? AND sim_id=?').get(aid, simId) || {};
+    const note = problems.length ? ('failed the check: ' + String(problems[0]).slice(0, 300)) : 'passed the check';
+    db.prepare('UPDATE sims SET verified=?, rounds=?, vnote=? WHERE aid=? AND sim_id=?')
+      .run(problems.length ? 0 : 1, (Number(row.rounds) || 0) + 1, note, aid, simId);
+    console.log('[simcheck] rechecked', aid, simId, problems.length ? 'fail' : 'pass', problems[0] || '');
+  }).catch((e) => console.warn('[simcheck] recheck failed', aid, simId, String(e && e.message || e).slice(0, 200)));
+}
+
 export default async function (req, res, u, p) {
   let m;
   if ((m = p.match(/^\/api\/resources\/(\w+)\/(\w+)$/))) return json(res, 200, getRes(m[1], m[2]));
@@ -120,6 +135,7 @@ export default async function (req, res, u, p) {
       // A new version is new bytes: the old verdict was about the old bytes, so it goes. The teacher
       // page re-runs the check for a sim with no verdict, which is the same path as a first check.
       db.prepare('UPDATE sims SET html=?, verdict=NULL, verdict_hash=NULL, verdict_at=NULL WHERE aid=? AND sim_id=?').run(v.html, m[1], m[2]);
+      recheckSim(m[1], m[2], v.html);
       return json(res, 200, { ok: true });
     }
     let html, note, problems = [];
@@ -133,6 +149,8 @@ export default async function (req, res, u, p) {
     if (m[3] === 'save' && canCheck()) { try { problems = await checkSim(wrapSim(html)); } catch { problems = ['The check could not run right now, so this version was not tested.']; } }
     const v = nextV();
     db.prepare('INSERT INTO sim_versions(aid,sim_id,v,html,note,ts) VALUES(?,?,?,?,?,?)').run(m[1], m[2], v, html, note, Date.now());
+    // A saved version is not the one students see until it is published, so this only records what
+    // the check says about these bytes; the publish above is what makes them live and re-checked.
     return json(res, 200, { v, problems });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/resources$/))) {

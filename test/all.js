@@ -28,6 +28,8 @@ execFileSync('node', ['test/t-planner.mjs'], { stdio: 'inherit', timeout: 60000 
 execFileSync('node', ['test/t-qsplit.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The reference sim for a two-things-meet topic: both curves, the intersection, a control that moves it.
 execFileSync('node', ['test/t-simref.mjs'], { stdio: 'inherit', timeout: 90000 });
+// Publishing a version re-runs the check on the new bytes.
+execFileSync('node', ['test/t-simrecheck.mjs'], { stdio: 'inherit', timeout: 60000 });
 // Source-level tests that existed but were never in the suite, so a regression in them would have
 // shipped unnoticed. Each was run on its own before being added here.
 execFileSync('node', ['test/t-copy.mjs'], { stdio: 'inherit', timeout: 60000 });
