@@ -72,7 +72,10 @@ const frames=new WeakMap(), frameEls=new Map();
 const CQ=new URLSearchParams(location.search).get('c'); let chInfo=null, clockOff=0, tmr=null, lbT=null;
 let pcShown='',pcDismiss=new Set();
 const FRESH=!!qs.get('fresh');
-let me=WATCH?'Teacher':localStorage.getItem('ia-name'), RID=qs.get('r')||(FRESH?(localStorage.removeItem('ia-room-'+AID),null):localStorage.getItem('ia-room-'+AID)), S=null, board, es;
+// A name is not resumed from storage: a shared or demo browser kept a previous person's name and
+// showed it in the student header as if it were a label. The gate asks every time, so the only name
+// on the page is the one the student typed in this session.
+let me=WATCH?'Teacher':null, RID=qs.get('r')||(FRESH?(localStorage.removeItem('ia-room-'+AID),null):localStorage.getItem('ia-room-'+AID)), S=null, board, es;
 const TK=()=>{try{return WATCH?'':(localStorage.getItem('ia-tok-'+RID+'-'+me)||'')}catch(e){return ''}};
 const saveTok=d=>{try{if(d&&d.tok&&!WATCH)localStorage.setItem('ia-tok-'+RID+'-'+me,d.tok)}catch(e){}};
 const post=(p,b)=>fetch('/api/room/'+RID+'/'+p,{method:'POST',headers:{'x-ia-token':TK()},body:JSON.stringify({name:me,...(WATCH?{key:KEYQ}:{}),...b}),keepalive:true});
