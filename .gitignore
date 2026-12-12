@@ -3,3 +3,4 @@ data/*
 !data/fixture.json
 .env
 test/out/
+.demo-account.txt
