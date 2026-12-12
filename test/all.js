@@ -26,6 +26,8 @@ execFileSync('node', ['test/t-partial.mjs'], { stdio: 'inherit', timeout: 60000 
 execFileSync('node', ['test/t-incomplete.mjs'], { stdio: 'inherit', timeout: 60000 });
 // The verdict is recorded, not obeyed: a failing sim is still served.
 execFileSync('node', ['test/t-simserved.mjs'], { stdio: 'inherit', timeout: 60000 });
+// A sim that draws is kept even when the check never came back clean.
+execFileSync('node', ['test/t-simkept.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-openrouter-speed.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-simkey.mjs'], { stdio: 'inherit', timeout: 60000 });
 execFileSync('node', ['test/t-simedit.mjs'], { stdio: 'inherit', timeout: 60000 });
