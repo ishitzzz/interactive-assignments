@@ -103,6 +103,21 @@ export default async function (req, res, u, p) {
     for (const x of db.prepare('SELECT id FROM rooms WHERE aid=?').all(m[1])) rooms += db.prepare('DELETE FROM rooms WHERE id=?').run(x.id).changes;
     return json(res, 200, { ok: true, events: ev, rooms });
   }
+  // Withdraw a simulation: the block, the stored HTML and any verdict go, and the lesson says on its
+  // own page that it has no simulation rather than leaving a gap where one used to be. A sim that is
+  // wrong on a live lesson is worse than no sim, and until this existed the only way to remove one was
+  // to edit the row by hand.
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/withdraw-sim$/))) {
+    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
+    const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
+    const l = JSON.parse(a.lesson || '{"blocks":[]}');
+    const before = (l.blocks || []).length;
+    l.blocks = (l.blocks || []).filter((b) => !(b && b.type === 'sim'));
+    l.noSimNote = 'No simulation for this topic yet.';
+    const sims = db.prepare('DELETE FROM sims WHERE aid=?').run(m[1]).changes;
+    db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
+    return json(res, 200, { ok: true, blocks_removed: before - l.blocks.length, sims_removed: sims, note: l.noSimNote });
+  }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/(cancel|archive|delete)$/))) {
     const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
     const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
