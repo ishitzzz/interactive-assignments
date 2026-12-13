@@ -4,6 +4,41 @@
 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><h1 style="font:700 28px/1.2 Lato,system-ui,sans-serif;margin:0">Your assignments</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="at" type="button">Show archived</button><a class="btn sm" href="/new">New assignment</a></div></div>
 <div id="l" class="card sans" style="padding:6px 20px;margin-top:16px">Loading...</div></div>
 <script src="/nav.js"></script><script>
+
+// An in-page confirmation instead of window.confirm. A native dialog cannot be driven or tested by
+// any browser automation, so every destructive control behind one stayed unproven, and a browser
+// that blocks dialogs made the control do nothing at all while looking like it had asked. This one
+// is part of the page: it can be clicked, read and tested, and it says what will be lost.
+function iaConfirm(message, actionLabel) {
+  return new Promise((resolve) => {
+    const back = document.createElement('div');
+    back.setAttribute('role', 'dialog');
+    back.setAttribute('aria-modal', 'true');
+    back.style.cssText = 'position:fixed;inset:0;background:rgba(16,18,24,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;color:#21242c;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);font:16px/1.45 Lato,system-ui,sans-serif';
+    const p = document.createElement('p');
+    p.style.cssText = 'margin:0 0 18px';
+    p.textContent = message;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap';
+    const no = document.createElement('button');
+    no.type = 'button'; no.textContent = 'Keep it';
+    no.style.cssText = 'min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #cfd3dc;background:#fff;font-weight:700;cursor:pointer';
+    const yes = document.createElement('button');
+    yes.type = 'button'; yes.textContent = actionLabel || 'Remove it';
+    yes.style.cssText = 'min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#c0392b;color:#fff;font-weight:700;cursor:pointer';
+    const done = (v) => { back.remove(); document.removeEventListener('keydown', key); resolve(v); };
+    const key = (e) => { if (e.key === 'Escape') done(false); };
+    no.onclick = () => done(false);
+    yes.onclick = () => done(true);
+    back.onclick = (e) => { if (e.target === back) done(false); };
+    document.addEventListener('keydown', key);
+    row.append(no, yes); box.append(p, row); back.append(box); document.body.append(back);
+    yes.focus();
+  });
+}
+
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const l=document.getElementById('l'),at=document.getElementById('at');
 let arch=false,menu=null;
@@ -35,7 +70,7 @@ l.querySelectorAll('.cp').forEach(b=>b.onclick=async e=>{ e.stopPropagation(); c
    ev.stopPropagation();
    const what=ev.target.dataset.a; if(!what)return;
    closeMenu();
-   if(what==='delete'){ if(!confirm(`Delete "${b.dataset.title}"? Students will no longer be able to open it, and its results will be removed. This cannot be undone.`)) return; await act(b.dataset.id,'delete'); }
+   if(what==='delete'){ if(!(await iaConfirm(`Delete "${b.dataset.title}"? Students will no longer be able to open it, and its results will be removed. This cannot be undone.`, 'Delete it'))) return; await act(b.dataset.id,'delete'); }
    else await act(b.dataset.id,'archive',{archived:b.dataset.arch!=='1'});
    load();
   };

@@ -8,6 +8,41 @@
 </style></head><body><div class="nav" id="nav"></div><main style="max-width:860px"><div id="m"><p class="mute">Loading...</p></div></main>
 <script src="/nav.js"></script>
 <script>
+
+// An in-page confirmation instead of window.confirm. A native dialog cannot be driven or tested by
+// any browser automation, so every destructive control behind one stayed unproven, and a browser
+// that blocks dialogs made the control do nothing at all while looking like it had asked. This one
+// is part of the page: it can be clicked, read and tested, and it says what will be lost.
+function iaConfirm(message, actionLabel) {
+  return new Promise((resolve) => {
+    const back = document.createElement('div');
+    back.setAttribute('role', 'dialog');
+    back.setAttribute('aria-modal', 'true');
+    back.style.cssText = 'position:fixed;inset:0;background:rgba(16,18,24,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;color:#21242c;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);font:16px/1.45 Lato,system-ui,sans-serif';
+    const p = document.createElement('p');
+    p.style.cssText = 'margin:0 0 18px';
+    p.textContent = message;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap';
+    const no = document.createElement('button');
+    no.type = 'button'; no.textContent = 'Keep it';
+    no.style.cssText = 'min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #cfd3dc;background:#fff;font-weight:700;cursor:pointer';
+    const yes = document.createElement('button');
+    yes.type = 'button'; yes.textContent = actionLabel || 'Remove it';
+    yes.style.cssText = 'min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#c0392b;color:#fff;font-weight:700;cursor:pointer';
+    const done = (v) => { back.remove(); document.removeEventListener('keydown', key); resolve(v); };
+    const key = (e) => { if (e.key === 'Escape') done(false); };
+    no.onclick = () => done(false);
+    yes.onclick = () => done(true);
+    back.onclick = (e) => { if (e.target === back) done(false); };
+    document.addEventListener('keydown', key);
+    row.append(no, yes); box.append(p, row); back.append(box); document.body.append(back);
+    yes.focus();
+  });
+}
+
 const AID=location.pathname.split('/').pop(), KEY=new URLSearchParams(location.search).get('key')||'', KQ=KEY?'?key='+encodeURIComponent(KEY):'';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let C=null, msg='';
@@ -40,10 +75,10 @@ function draw(){
   $('#auto').onclick=()=>save({auto:{n:Number($('#an').value)}});
   $('#add').onclick=()=>save({groups:[...groupsOut(),{name:'Group '+(C.groups.length+1),members:[]}]});
   $('#nb').onclick=()=>{ const v=$('#nn').value.trim(); if(!v) return; (async()=>{ try{ C=await api('/collab',{invite:v}); }catch(e){ msg=e.message; draw(); return; } const gs=groupsOut(); const t=gs.find(g=>g.members.length<4); if(t){ t.members.push(v); save({groups:gs}); } else { msg=v+' was added to the list. No group has room, so add a group or free a spot to place them.'; draw(); } })(); };
-  document.querySelectorAll('.rmn').forEach(b=>b.onclick=()=>{ if(!confirm('Remove '+b.dataset.n+' from the class list?')) return; save({uninvite:b.dataset.n}); });
+  document.querySelectorAll('.rmn').forEach(b=>b.onclick=async()=>{ if(!(await iaConfirm('Remove '+b.dataset.n+' from the class list?', 'Remove them'))) return; save({uninvite:b.dataset.n}); });
   document.querySelectorAll('[data-g]').forEach(box=>{ const i=Number(box.dataset.g);
     box.querySelector('.gn').onchange=e=>{ const gs=groupsOut(); gs[i].name=e.target.value; save({groups:gs}); };
-    box.querySelector('.gdel').onclick=()=>{ if(!confirm('Delete this group? Its students go back to the unassigned list.')) return; const gs=groupsOut(); gs.splice(i,1); save({groups:gs}); };
+    box.querySelector('.gdel').onclick=async()=>{ if(!(await iaConfirm('Delete this group? Its students go back to the unassigned list.', 'Delete it'))) return; const gs=groupsOut(); gs.splice(i,1); save({groups:gs}); };
     box.querySelectorAll('.mv').forEach(s=>s.onchange=()=>{ if(s.value==='') return; const gs=groupsOut(); gs[i].members=gs[i].members.filter(x=>x!==s.dataset.n); if(s.value!=='x') gs[Number(s.value)].members.push(s.dataset.n); save({groups:gs}); });
     const fa=box.querySelector('.fa'); if(fa) fa.onchange=()=>{ if(!fa.value) return; const gs=groupsOut(); gs[i].members.push(fa.value); save({groups:gs}); };
     box.querySelectorAll('.mod').forEach(b=>b.onclick=async()=>{ try{ await api('/collab/mod',{gid:C.groups[i].id,name:b.dataset.n,action:b.dataset.a}); }catch(e){ msg=e.message; } load(); });
