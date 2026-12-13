@@ -82,7 +82,10 @@ export default async function (req, res, u, p) {
     const r = getA(b.aid); if (!r || !b.student) return json(res, 400, { error: 'bad answer' });
     const q = JSON.parse(r.lesson).blocks.find((x) => x.type === 'question' && x.id === b.qid);
     const o = q?.options[b.option]; if (!o) return json(res, 400, { error: 'bad option' });
-    log(b.aid, String(b.student).slice(0, 60), 'answer', q.id, { option: b.option, correct: !!o.correct, ms: b.ms, misconception: o.misconception || '' });
+    // The room rides on the answer, the same as it does on every other event the student page sends.
+    // Without it an answer is filed under no room at all, and the teacher's "worked together vs alone"
+    // line then counts people who answered in a pair as if they had no room.
+    log(b.aid, String(b.student).slice(0, 60), 'answer', q.id, { option: b.option, correct: !!o.correct, ms: b.ms, misconception: o.misconception || '', room: typeof b.room === 'string' ? b.room.slice(0, 64) : null });
     return json(res, 200, o.correct ? { correct: true, explanation: q.explanation } : { correct: false, remedial: o.remedial, resources: getRes(b.aid, q.id) });
   }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/student-delete$/))) {
