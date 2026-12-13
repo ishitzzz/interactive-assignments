@@ -46,6 +46,20 @@ export default async function (req, res, u, p) {
     db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
     return json(res, 200, { ok: true, id: nb.id });
   }
+  // Undo for a removed block. The delete used to be deferred eight seconds in the page so that Undo
+  // could cancel it, which meant leaving the page silently kept the block: the control said it had
+  // removed something it never removed. The delete is immediate now, and this puts the block back
+  // where it was.
+  if ((m = p.match(/^\/api\/assignments\/([\w-]+)\/block-restore$/)) && req.method === 'POST') {
+    const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+    const nb = b.block; if (!nb || !nb.id || !nb.type) return json(res, 400, { error: 'no block to restore' });
+    const l = JSON.parse(a.lesson);
+    if ((l.blocks || []).some((x) => x && x.id === nb.id)) return json(res, 200, { ok: true, already: true });
+    const at = Math.max(0, Math.min((l.blocks || []).length, Number.isFinite(+b.index) ? +b.index : (l.blocks || []).length));
+    l.blocks.splice(at, 0, nb);
+    db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]);
+    return json(res, 200, { ok: true });
+  }
   if ((m = p.match(/^\/api\/assignments\/([\w-]+)\/block\/([\w-]+)\/(improve|save|delete)$/)) && req.method === 'POST') {
     const b = await body(req); const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
     const l = JSON.parse(a.lesson); let dirty = false; l.blocks.forEach((x, k) => { if (!x.id || typeof x.id !== 'string') { x.id = 'b' + (k + 1); dirty = true; } });
