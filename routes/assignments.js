@@ -111,9 +111,11 @@ export default async function (req, res, u, p) {
   // nothing else. Clearing a lesson's whole activity would do it too, and would also wipe the rest of
   // the class, which is not what "remove this one name" means.
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/student-remove$/))) {
-    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
-    const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
     const b = await body(req);
+    const me = userFrom(req);
+    const a = getA(m[1]);
+    if (!(me && a && a.owner_id === me.id) && !authA(req, m[1], b.key)) return json(res, 403, { error: 'not yours' });
+    if (!a) return json(res, 404, { error: 'no such lesson' });
     const name = String(b.name || '').trim().slice(0, 80);
     if (!name) return json(res, 400, { error: 'say which student' });
     const ev = db.prepare('DELETE FROM events WHERE aid=? AND lower(student)=lower(?)').run(m[1], name).changes;
@@ -126,8 +128,14 @@ export default async function (req, res, u, p) {
     return json(res, 200, { ok: true, student: name, events: ev, rooms });
   }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/withdraw-sim$/))) {
-    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
-    const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
+    const b = await body(req);
+    const me = userFrom(req);
+    const a = getA(m[1]);
+    // The teacher key is how every other edit to a lesson is made, and it is what a teacher actually
+    // holds; requiring a browser session meant this one action could not be done from the link that
+    // owns the lesson. Either credential is enough.
+    if (!(me && a && a.owner_id === me.id) && !authA(req, m[1], b.key)) return json(res, 403, { error: 'not yours' });
+    if (!a) return json(res, 404, { error: 'no such lesson' });
     const l = JSON.parse(a.lesson || '{"blocks":[]}');
     const before = (l.blocks || []).length;
     l.blocks = (l.blocks || []).filter((b) => !(b && b.type === 'sim'));
