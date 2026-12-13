@@ -92,6 +92,17 @@ export default async function (req, res, u, p) {
     runGeneration(m[1], { topic: a.topic || '', level: a.level || '', board: a.board || '', language: a.language || '' });
     return json(res, 200, { ok: true, id: m[1] });
   }
+  // Clear a lesson's activity: every event and every room, keeping the lesson itself. A teacher
+  // showing a class what the dashboard looks like needs a way to start from nothing, and deleting
+  // students one by one leaves rooms behind because a room only goes when its last member is removed.
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/clear-activity$/))) {
+    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
+    const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
+    const ev = db.prepare('DELETE FROM events WHERE aid=?').run(m[1]).changes;
+    let rooms = 0;
+    for (const x of db.prepare('SELECT id FROM rooms WHERE aid=?').all(m[1])) rooms += db.prepare('DELETE FROM rooms WHERE id=?').run(x.id).changes;
+    return json(res, 200, { ok: true, events: ev, rooms });
+  }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/(cancel|archive|delete)$/))) {
     const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
     const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
