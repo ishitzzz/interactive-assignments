@@ -102,4 +102,28 @@ document.getElementById('m').addEventListener('click',async e=>{ const a=e.targe
 // them. So the page prints its own read-only address, taken from the results payload.
 async function showReadLink(){ try{ const d=await (await fetch(`/api/assignments/${AID}/results${KQ}`)).json(); if(!d||!d.read_url) return; const box=document.createElement('div'); box.className='sans'; box.style.cssText='margin:0 0 14px;font-size:13px;color:#626569'; const u=location.origin+d.read_url; box.innerHTML='<b style="color:#21242c;font-weight:600">Read-only teacher link</b> <a href="'+u+'">'+u+'</a><div style="margin-top:4px">Anyone with this link can see the results and cannot change anything.</div>'; const main=document.querySelector('main')||document.body; main.insertBefore(box, main.firstChild); }catch(e){} }
 load(); checkUnverifiedSims(); showReadLink(); setInterval(()=>{ if(!document.hidden) load(); },6000);
-</script></body></html>
+</script>
+<script>
+// Every student row on this page can be removed, not only the rows in the attempts table: a student
+// who joined and answered nothing still needs taking off a teacher's results, and the attempts table
+// does not render for them. The same endpoint and the same confirmation as the existing control.
+(function () {
+  var add = function () {
+    if (typeof READONLY !== 'undefined' && READONLY) return;
+    document.querySelectorAll('table.hm tr').forEach(function (tr) {
+      var n = tr.querySelector('td.n'); if (!n) return;
+      if (tr.querySelector('[data-delstu]')) return;
+      var td = document.createElement('td');
+      var a = document.createElement('a');
+      a.href = '#'; a.className = 'mute rmv'; a.dataset.delstu = n.textContent.trim();
+      a.setAttribute('aria-label', 'Remove ' + n.textContent.trim() + ' from these results');
+      a.textContent = 'remove';
+      td.appendChild(a); tr.appendChild(td);
+    });
+  };
+  var host = document.getElementById('m') || document.body;
+  new MutationObserver(add).observe(host, { childList: true, subtree: true });
+  add();
+})();
+</script>
+</body></html>
