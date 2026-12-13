@@ -8,6 +8,7 @@ import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
 import { canCheck, checkSim } from '../lib/simcheck.js';
 import { queueSimCheck } from '../lib/simrecheck.js';
+import { renderSim } from '../lib/simspec.mjs';
 import { topicDrift, topicChip } from '../lib/topic.js';
 import { llmLog, gateway } from '../lib/llm.js';
 import { seedDemo } from '../lib/seed.js';
@@ -128,6 +129,27 @@ export default async function (req, res, u, p) {
     if (u.searchParams.get('raw')) return json(res, 200, { html: v.html });
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:" });
     return res.end(wrapSim(v.html));
+  }
+  // Rebuild a sim from its own spec, with no model in the loop. A sim block that carries a
+  // structured spec (a meet, a table, a graph) is arithmetic plus a renderer: the crossing, the
+  // slopes and the readouts are derived, so re-rendering it is deterministic and costs nothing. The
+  // only way to rebuild a sim used to be to ask a model to write it again, which is how a picture
+  // and the prose above it ended up stating two different equilibria.
+  if ((m = p.match(/^\/api\/assignments\/(\w+)\/sim\/(\w+)\/rerender$/)) && req.method === 'POST') {
+    const b = await body(req);
+    const a = authA(req, m[1], b.key); if (!a) return json(res, 403, { error: 'wrong key' });
+    const l = JSON.parse(a.lesson);
+    const block = (l.blocks || []).find((x) => x && x.type === 'sim' && x.id === m[2]);
+    if (!block) return json(res, 404, { error: 'no sim block' });
+    const spec = block.spec;
+    if (!spec || typeof spec !== 'object' || !spec.type) {
+      return json(res, 400, { error: 'this simulation has no structured spec to rebuild from, so it can only be rebuilt by a model' });
+    }
+    const html = renderSim(spec);
+    if (!html || html.length < 2000) return json(res, 500, { error: 'the renderer produced nothing usable' });
+    db.prepare('UPDATE sims SET html=?, verdict=NULL, verdict_hash=NULL, verdict_at=NULL WHERE aid=? AND sim_id=?').run(html, m[1], m[2]);
+    queueSimCheck(m[1], m[2], html);
+    return json(res, 200, { ok: true, bytes: html.length });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)\/sim\/(\w+)\/(edit|save|publish)$/)) && req.method === 'POST') {
     const b = await body(req);
