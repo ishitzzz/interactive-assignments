@@ -335,7 +335,10 @@ function nextBtn(n,b,i,enabled){
   n.el.append(w);
   // The bar floats over the bottom of the page, so give the block room to scroll its last control
   // clear of it. Measured from the real bar so a longer line in another language still fits.
-  if(b.type==='sim'){ const room=Math.round(w.getBoundingClientRect().height)+28; if(room>0) n.el.style.paddingBottom=room+'px'; fitSimFrame(n.el, room); addEventListener('resize',()=>fitSimFrame(n.el, room)); }
+  // The sticky Continue bar sits over the bottom of the card, and at phone width it wraps to two
+  // lines: reserving its measured height plus a thin margin left the stage caption and the readouts
+  // half hidden behind it.
+  if(b.type==='sim'){ const room=Math.round(w.getBoundingClientRect().height)+64; if(room>0) n.el.style.paddingBottom=room+'px'; fitSimFrame(n.el, room); addEventListener('resize',()=>fitSimFrame(n.el, room)); }
   // A reteach card's picture arrives a moment later; open the gate then rather than leaving the
   // card without a way forward. Sims are never auto-opened: the student is told what to do instead.
   if(gate&&b.type==='reteach'){ setTimeout(()=>{ const bt=w.firstChild; if(bt&&!bt.dataset.done){ bt.disabled=false; const h=w.querySelector('.nh'); if(h) h.remove(); } },8000); if(b.pending){ const t0=Date.now(); const iv=setInterval(()=>{ const bt=w.firstChild; const cur=S.blocks[S.idx]; const done=!bt||bt.dataset.done||Date.now()-t0>8000||(cur&&cur.bid===b.bid&&!cur.pending); if(!done) return; clearInterval(iv); if(bt&&!bt.dataset.done){ bt.disabled=false; const h=w.querySelector('.nh'); if(h) h.remove(); } },700); } }
