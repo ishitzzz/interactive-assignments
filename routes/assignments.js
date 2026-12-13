@@ -107,6 +107,24 @@ export default async function (req, res, u, p) {
   // own page that it has no simulation rather than leaving a gap where one used to be. A sim that is
   // wrong on a live lesson is worse than no sim, and until this existed the only way to remove one was
   // to edit the row by hand.
+  // Remove one student from a lesson: their events, their place in every room of this lesson, and
+  // nothing else. Clearing a lesson's whole activity would do it too, and would also wipe the rest of
+  // the class, which is not what "remove this one name" means.
+  if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/student-remove$/))) {
+    const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
+    const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
+    const b = await body(req);
+    const name = String(b.name || '').trim().slice(0, 80);
+    if (!name) return json(res, 400, { error: 'say which student' });
+    const ev = db.prepare('DELETE FROM events WHERE aid=? AND lower(student)=lower(?)').run(m[1], name).changes;
+    let rooms = 0;
+    for (const x of db.prepare('SELECT id FROM rooms WHERE aid=?').all(m[1])) {
+      const st = getRoom(x.id);
+      const hit = Object.keys((st && st.members) || {}).find((n) => n.toLowerCase() === name.toLowerCase());
+      if (hit && dropMember(x.id, hit)) rooms++;
+    }
+    return json(res, 200, { ok: true, student: name, events: ev, rooms });
+  }
   if (req.method === 'POST' && (m = p.match(/^\/api\/assignments\/(\w+)\/withdraw-sim$/))) {
     const me = userFrom(req); if (!me) return json(res, 401, { error: 'not logged in' });
     const a = getA(m[1]); if (!a || a.owner_id !== me.id) return json(res, 403, { error: 'not yours' });
