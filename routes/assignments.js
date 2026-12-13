@@ -80,18 +80,23 @@ export default async function (req, res, u, p) {
     // the lesson, so there was no block to iterate: the stage finished in 12 ms, no model was asked,
     // and the page still said it was rebuilding. Put the block back from the topic first, so the
     // button does the work it claims, and if no shape fits say so instead of pretending.
-    let note = '';
+    let note = '', lessonJson = a.lesson;
     if (b.stage === 'sims') {
       const l = JSON.parse(a.lesson);
       if (!(l.blocks || []).some((x) => x && x.type === 'sim')) {
         const simb = simBlockFor(l);
-        if (simb) { l.blocks.push(simb); db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]); }
-        else note = 'No shape fits this lesson, so there is no simulation to rebuild.';
+        if (simb) {
+          l.blocks.push(simb);
+          lessonJson = JSON.stringify(l);
+          db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(lessonJson, m[1]);
+        } else note = 'No shape fits this lesson, so there is no simulation to rebuild.';
       }
       if (note) return json(res, 200, { ok: true, stages: [], note });
     }
     runningJobs.add(m[1]);
-    runStages(m[1], JSON.parse(a.lesson), { level: a.level, forceSims: b.stage === 'sims' }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
+    // The stage must run against the lesson as it is now: a sim block put back a moment ago lives in
+    // lessonJson, and passing the row's older string ran the stage over a lesson with nothing in it.
+    runStages(m[1], JSON.parse(lessonJson), { level: a.level, forceSims: b.stage === 'sims' }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
     return json(res, 200, { ok: true, stages: failed });
   }
   // A failed generation used to be a dead end: the stage retry below needs a lesson that already
