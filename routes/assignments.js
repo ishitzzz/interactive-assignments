@@ -19,6 +19,7 @@ import { inviteName, uninviteName, getCollab, setFlags, setGroups, autoGroups, g
 import { signup, loginAsync, hashPwAsync, purgeSessions, startSession, cookieFor, clearCookie, userFrom, endSession } from '../lib/auth.js';
 import { cleanName, cleanStudent, PORT, PUB, MIME, tries, throttled, json, body, getRes, authA, CEV, iceCache, iceServers, studentNames, getA, setJob, runStages, statsCache, statsFor, runningJobs, runGeneration, studentView, log, authRead } from '../lib/shared.js';
 import { buildTiming } from '../lib/stagetimes.js';
+import { withInlineSvg } from '../lib/diagram.js';
 
 export default async function (req, res, u, p) {
   let m;
@@ -48,6 +49,9 @@ export default async function (req, res, u, p) {
       const base = { bid, type: b.type, concept: names[b.concept] || '' };
       if (b.type === 'question') return { ...base, stem: b.stem, hint: b.hint, explanation: b.explanation, options: (b.options || []).map((o) => ({ text: o.text, correct: !!o.correct, misconception: o.misconception || '' })) };
       if (b.type === 'sim') return { ...base, title: b.title, prompt: b.explore_prompt, sim: b.id };
+      // A teacher previewing the lesson they are about to send must see the picture, drawn the same
+      // way a student sees it: the block carries its own markup, so it goes through the same fill.
+      if (b.type === 'image') { const ib = withInlineSvg(b); return { ...base, type: 'image', title: ib.title || ib.caption || '', caption: ib.caption || '', alt: ib.alt || '', svg: ib.svg || '', annotations: ib.annotations || [] }; }
       if (b.type === 'graph' || b.type === 'viz') return { ...base, title: b.title, caption: b.caption || b.explore_prompt || '' };
       return { ...base, heading: b.heading || b.title || '', body: b.body || b.text || '' };
     });

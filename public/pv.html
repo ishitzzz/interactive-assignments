@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title><link rel="stylesheet" href="/style.css"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/imgblock.css"><style>
 .pvbar{position:sticky;top:0;z-index:30;background:#fff8e6;border-bottom:1px solid #f0d9a8;padding:10px 16px;font:600 13.5px Lato,system-ui,sans-serif;color:#7a5a12;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pvbar a{margin-left:auto;color:#1865f2;text-decoration:none}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px}
@@ -11,7 +11,7 @@
 .tag{display:inline-block;background:#eef2fb;color:#1865f2;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .nxt{margin:16px 0 0}
 .pvsim{width:100%;height:360px;border:1px solid #dcdee0;border-radius:12px;background:#fff;display:block}
-</style><link rel="stylesheet" href="/vendor/katex/katex.min.css"><script defer src="/vendor/katex/katex.min.js"></script><script defer src="/vendor/katex/auto-render.min.js"></script><script defer src="/mathx.js"></script></head><body>
+</style><link rel="stylesheet" href="/vendor/katex/katex.min.css"><script defer src="/vendor/katex/katex.min.js"></script><script defer src="/vendor/katex/auto-render.min.js"></script><script defer src="/mathx.js"></script><script type="module">import { renderImageBlock } from '/imgblock.js'; window.IAB = { renderImageBlock };</script></head><body>
 <div class="pvbar"><span>Preview only. Nothing here is counted, no room is created, and no student sees it.</span><a id="back" href="#">Back to results</a></div>
 <div class="wrap" id="pvapp"><p class="mute">Loading the lesson...</p></div>
 <script>
@@ -37,6 +37,9 @@ function show(){
     parts.push('<h2>'+esc(b.title||'Table')+'</h2>');
     if(b.caption) parts.push('<p class="mute">'+esc(b.caption)+'</p>');
     parts.push('<div class="tbl"><table><thead><tr>'+(b.head||[]).map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+(b.rows||[]).map(r=>'<tr>'+(r||[]).map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');
+  } else if(b.type==='image'){
+    parts.push('<h2>'+esc(b.title||b.caption||'Picture')+'</h2>');
+    parts.push('<div class="imgb" id="pvimg"></div>');
   } else if(b.type==='graph'||b.type==='viz'){
     parts.push('<h2>'+esc(b.title||'')+'</h2>');
     if(b.caption) parts.push('<p class="mute">'+esc(b.caption)+'</p>');
@@ -48,6 +51,7 @@ function show(){
   parts.push('<p class="nxt"><button class="btn" id="nx">'+(i+1<blocks.length?'Next card':'Finish')+'</button> <span class="mute">'+(i+1)+' of '+blocks.length+'</span></p>');
   app.innerHTML='<div class="card">'+parts.join('')+'</div>';
   document.getElementById('nx').onclick=()=>{ i++; show(); window.scrollTo(0,0); };
+  { const holder=app.querySelector('#pvimg'); if(holder){ if(window.IAB) holder.append(window.IAB.renderImageBlock(b)); else if(b.svg) holder.innerHTML=b.svg; } }
   { const f=app.querySelector('iframe.pvsim'); if(f){ const t0=Date.now();
       const iv=setInterval(()=>{ const box=app.querySelector('iframe.pvsim'); if(!box){ clearInterval(iv); return; }
         if(box.dataset.h==='1'){ clearInterval(iv); return; }
