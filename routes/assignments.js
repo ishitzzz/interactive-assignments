@@ -83,14 +83,18 @@ export default async function (req, res, u, p) {
     let note = '', lessonJson = a.lesson;
     if (b.stage === 'sims') {
       const l = JSON.parse(a.lesson);
-      if (!(l.blocks || []).some((x) => x && x.type === 'sim')) {
-        const simb = simBlockFor(l);
-        if (simb) {
-          l.blocks.push(simb);
-          lessonJson = JSON.stringify(l);
-          db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(lessonJson, m[1]);
-        } else note = 'No shape fits this lesson, so there is no simulation to rebuild.';
-      }
+      const existing = (l.blocks || []).find((x) => x && x.type === 'sim');
+      // The brief is regenerated from the concept every time, not only when the block is missing: a
+      // brief written by an older router can ask for buttons on a crossing concept, and that block
+      // would be refused for the rest of its life. The concept decides the shape, so the brief is
+      // rebuilt from the concept.
+      const fresh = simBlockFor(l);
+      if (fresh) {
+        if (existing) { existing.goal = fresh.goal; existing.spec = fresh.spec; existing.explore_prompt = fresh.explore_prompt; existing.title = existing.title || fresh.title; }
+        else l.blocks.push(fresh);
+        lessonJson = JSON.stringify(l);
+        db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(lessonJson, m[1]);
+      } else if (!existing) note = 'No shape fits this lesson, so there is no simulation to rebuild.';
       if (note) return json(res, 200, { ok: true, stages: [], note });
     }
     runningJobs.add(m[1]);
