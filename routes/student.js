@@ -49,7 +49,21 @@ export default async function (req, res, u, p) {
     });
   }
   if ((m = p.match(/^\/api\/assignments\/(\w+)$/)) && req.method === 'GET') {
-    const r = getA(m[1]); if (!r || r.status !== 'ready') return json(res, 404, { error: 'not ready' });
+    const r = getA(m[1]); if (!r) return json(res, 404, { error: 'not ready' });
+    // A build that stopped is failed here too, not only on the progress poll. A teacher opening the
+    // lesson, or any page asking whether it is ready, used to get "not ready" forever while nothing
+    // was running behind it: a lesson that hangs is worse than one that fails, because the teacher
+    // waits and nothing tells them.
+    if (r.status === 'generating') {
+      const runningNow = db.prepare("SELECT max(updated) u FROM jobs WHERE aid=? AND status='running'").get(m[1]);
+      const stageAlive = !!(runningNow && runningNow.u && Date.now() - Number(runningNow.u) < 120000);
+      if (!stageAlive && Date.now() - Number(r.gen_started_at || r.created_at || 0) > 8 * 60000) {
+        const why = 'This build ran past 8 minutes and stopped. Nothing you typed is lost, and Retry on the assignment will run it again.';
+        db.prepare("UPDATE assignments SET status='failed', error=? WHERE id=? AND status='generating'").run(why, m[1]);
+        return json(res, 409, { error: 'not ready', status: 'failed', error_message: why });
+      }
+    }
+    if (r.status !== 'ready') return json(res, 404, { error: 'not ready' });
     return json(res, 200, studentView(r));
   }
   if ((m = p.match(/^\/api\/sim\/(\w+)\/(\w+)$/))) {
