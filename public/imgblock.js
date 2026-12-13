@@ -8,9 +8,19 @@ export function renderImageBlock(block) {
   const fig = document.createElement('figure');
   fig.className = 'iab';
   const pic = document.createElement('div'); pic.className = 'pic';
-  const img = document.createElement('img');
-  img.src = block.src; img.alt = block.alt || ''; img.loading = 'lazy'; img.decoding = 'async';
-  pic.append(img);
+  // The picture is inline markup when the block carries it. A file under /img/ lived on the deploy
+  // host's disk, which a redeploy wipes: every generated diagram 404'd while the lesson still showed
+  // its legend, so the labels sat under nothing. The SVG is text, stored with the assignment.
+  if (block.svg && String(block.svg).indexOf('<svg') >= 0) {
+    const holder = document.createElement('div');
+    holder.className = 'svgpic';
+    holder.innerHTML = String(block.svg);
+    pic.append(holder);
+  } else {
+    const img = document.createElement('img');
+    img.src = block.src; img.alt = block.alt || ''; img.loading = 'lazy'; img.decoding = 'async';
+    pic.append(img);
+  }
   const list = Array.isArray(block.annotations) ? block.annotations : [];
   list.forEach((a, i) => {
     const [x, y, w, h] = (a.box || [0, 0, 0, 0]).map(Number);
