@@ -63,7 +63,11 @@ export default async function (req, res, u, p) {
         return json(res, 409, { error: 'not ready', status: 'failed', error_message: why });
       }
     }
-    if (r.status !== 'ready') return json(res, 404, { error: 'not ready' });
+    // A failed build must not look like one that is still working. This endpoint said "not ready"
+    // for both, so a teacher watching a lesson that had already stopped saw the same answer as one
+    // still being written, and the reason it stopped was only on the progress poll.
+    if (r.status === 'failed') return json(res, 409, { error: 'not ready', status: 'failed', error_message: r.error || 'This build stopped.' });
+    if (r.status !== 'ready') return json(res, 404, { error: 'not ready', status: r.status });
     return json(res, 200, studentView(r));
   }
   if ((m = p.match(/^\/api\/sim\/(\w+)\/(\w+)$/))) {
