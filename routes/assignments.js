@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { db, newId } from '../lib/db.js';
-import { generateLesson, pickLanguage, generateBank, buildSim, wrapSim, editSim, improveBlock, lessonLanguage, fitsLanguage } from '../lib/generate.js';
+import { generateLesson, pickLanguage, generateBank, buildSim, wrapSim, editSim, improveBlock, lessonLanguage, fitsLanguage, simBlockFor } from '../lib/generate.js';
 import { fixSummaryLanguage, stringsFor } from '../lib/lang.js';
 import { findResources } from '../lib/resources.js';
 import { verifyKeys, review, questionsOf } from '../lib/keycheck.js';
@@ -76,6 +76,20 @@ export default async function (req, res, u, p) {
     // may be recorded as a finished job. Asking for the stage explicitly must still rebuild it.
     if (b.stage === 'sims' && !failed.includes('sims')) failed.push('sims');
     if (!failed.length) return json(res, 200, { ok: true, stages: [] });
+    // Regenerate used to iterate the lesson's sim blocks. A sim that was refused is withdrawn from
+    // the lesson, so there was no block to iterate: the stage finished in 12 ms, no model was asked,
+    // and the page still said it was rebuilding. Put the block back from the topic first, so the
+    // button does the work it claims, and if no shape fits say so instead of pretending.
+    let note = '';
+    if (b.stage === 'sims') {
+      const l = JSON.parse(a.lesson);
+      if (!(l.blocks || []).some((x) => x && x.type === 'sim')) {
+        const simb = simBlockFor(l);
+        if (simb) { l.blocks.push(simb); db.prepare('UPDATE assignments SET lesson=? WHERE id=?').run(JSON.stringify(l), m[1]); }
+        else note = 'No shape fits this lesson, so there is no simulation to rebuild.';
+      }
+      if (note) return json(res, 200, { ok: true, stages: [], note });
+    }
     runningJobs.add(m[1]);
     runStages(m[1], JSON.parse(a.lesson), { level: a.level, forceSims: b.stage === 'sims' }, failed).catch((e) => console.error('[retry]', e.message)).finally(() => runningJobs.delete(m[1]));
     return json(res, 200, { ok: true, stages: failed });
