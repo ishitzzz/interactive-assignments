@@ -64,6 +64,8 @@ run('test/t-workedshape.mjs', { stdio: 'inherit' });
 run('test/t-simpresence.mjs', { stdio: 'inherit' });
 // Where a student lands on entry: a newcomer starts at the beginning, a returning student resumes.
 run('test/t-roomentry.mjs', { stdio: 'inherit' });
+// The room's order comes from the lesson, not from a copy taken when the room was created.
+run('test/t-roomseq.mjs', { stdio: 'inherit' });
 run('test/t-closeitem.mjs', { stdio: 'inherit' });
 run('test/t-imgblock.mjs', { stdio: 'inherit' });
 // Source-level tests that existed but were never in the suite, so a regression in them would have

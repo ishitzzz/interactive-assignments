@@ -21,6 +21,16 @@ try {
   const state = async (name) => (await j('GET', `/api/room/${rid}/state?name=${encodeURIComponent(name)}&join=1`))[1];
   const next = async (name) => j('POST', `/api/room/${rid}/act`, { name, type: 'next', skip: true });
 
+  // The order the room serves must be the lesson's order, by id and by heading. This is the other
+  // half of the bug: a room built mid-build served the right lesson in the wrong order.
+  const [, lesson] = await j('GET', `/api/assignments/${sd.id}`);
+  const fresh = await state('Zoe');
+  const want = lesson.blocks[0];
+  const got = (fresh?.blocks || [])[0];
+  const wantId = want.id || want.bid;
+  ok('the first block a student sees is the lesson\'s first block', !!got && (!wantId || got.bid === wantId), 'got ' + (got && got.bid) + ' want ' + wantId);
+  ok('and it carries the lesson\'s first heading', got && String(got.heading || got.title || '') === String(want.heading || want.title || ''), 'got ' + (got && (got.heading || got.title)) + ' want ' + (want.heading || want.title));
+
   // Ana walks to block 4 (index 3) and stops there. Her own position is now 3.
   let ana = await state('Ana');
   for (let i = 0; i < 3; i++) { await next('Ana'); ana = await state('Ana'); }
