@@ -25,7 +25,7 @@ export default async function (req, res, u, p) {
     const name = cleanStudent(u.searchParams.get('name'));
     const tok = String(u.searchParams.get('tok') || req.headers['x-ia-token'] || '');
     if (name && !u.searchParams.get('watch') && (m[2] === 'state' || m[2] === 'stream')) { const g = tokens.gate(st, name, tok); if (g) return json(res, g.status, { error: g.error }); }
-    if (m[2] === 'state') { if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1' && !joinRoom(st, name)) return json(res, 403, { error: 'You are not part of this group room.' }); let v; try { v = viewOf(st); } catch (e) { console.error('[room] view failed for', m[1], e.message); return json(res, 404, { error: 'no such room' }); } if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1') { const t = tokens.issue(st, name); if (t) v = { ...v, tok: t }; } return json(res, 200, v); }
+    if (m[2] === 'state') { if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1' && !joinRoom(st, name)) return json(res, 403, { error: 'You are not part of this group room.' }); let v; try { v = viewOf(st, name); } catch (e) { console.error('[room] view failed for', m[1], e.message); return json(res, 404, { error: 'no such room' }); } if (name && !u.searchParams.get('watch') && u.searchParams.get('join') === '1') { const t = tokens.issue(st, name); if (t) v = { ...v, tok: t }; } return json(res, 200, v); }
     if (m[2] === 'stream') {
       const watch = u.searchParams.get('watch');
       if (watch && !authA(req, st.aid, u.searchParams.get('key'))) return json(res, 403, { error: 'only the teacher can watch' });
