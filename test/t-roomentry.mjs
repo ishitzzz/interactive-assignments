@@ -41,10 +41,14 @@ try {
   ok('a newcomer lands on block 1 with the cursor at block 4', ben?.idx === 0, 'idx=' + ben?.idx);
   ok('joining did not move the room cursor', ben?.roomIdx === 3, 'roomIdx=' + ben?.roomIdx);
 
-  // Ben is present, so advancing moves him with the room.
-  await next('Ben');
+  // Ben is present and behind the room. Advancing brings him up to the room instead of refusing: the
+  // room's block is a question he was never shown, and judging it left him with a page he could not
+  // move off. This is the demo-room deadlock: idx 0, roomIdx 4, "answer the question first", nothing
+  // on screen to answer.
+  const benNext = await next('Ben');
+  ok('a newcomer behind the room is not refused', benNext[0] === 200 && !benNext[1]?.error, JSON.stringify(benNext[1]));
   const ben2 = await state('Ben');
-  ok('a student present moves with the room', ben2?.idx === 4, 'idx=' + ben2?.idx);
+  ok('a student behind the room is brought up to it', ben2?.idx === 3, 'idx=' + ben2?.idx);
 
   // Ana was away while the room moved on. She comes back to her own block.
   const ana2 = await state('Ana');
@@ -53,7 +57,9 @@ try {
   // And a third student who has never been here still starts at the beginning.
   const carla = await state('Carla');
   ok('a second newcomer also starts at block 1', carla?.idx === 0, 'idx=' + carla?.idx);
-  ok('the room cursor is still where the group left it', carla?.roomIdx === 4, 'roomIdx=' + carla?.roomIdx);
+  // The room's cursor is where the group left it: Ana walked it to 3, and Ben catching up did not
+  // move it, because a student joining the room at the room's block is not the room advancing.
+  ok('the room cursor is still where the group left it', carla?.roomIdx === 3, 'roomIdx=' + carla?.roomIdx);
 } catch (e) {
   fail++; console.log('FAIL threw ' + e.message);
 } finally {
