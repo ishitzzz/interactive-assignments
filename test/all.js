@@ -121,10 +121,10 @@ if (skipWhy) {
 } else {
   let simFail = 0;
   try { run('test/t-sim-liveness.mjs', { stdio: 'inherit' }); } catch { simFail = 1; }
-  run('test/room.js', { env: { ...env, AID: aid }, stdio: 'inherit', timeout: 120000 }); code = 0; } catch {}
+  run('test/room.js', { env: { ...env, AID: aid }, stdio: 'inherit', timeout: 120000 }); code = 0;
   // A reteach card has to be passable on a phone: the test walks two wrong tries and fails unless
   // the card's Continue is actually on screen.
-  try { execFileSync('node', ['test/t-panel.mjs'], { env: { ...env, PN_PORT: '3495', PN_SHOT: '/tmp/shots/panel-phone-menu.png', PN_SHOT_RESULTS: '/tmp/shots/panel-demo-results.png' }, stdio: 'inherit', timeout: 120000 });
+  run('test/t-panel.mjs', { env: { ...env, PN_PORT: '3495', PN_SHOT: '/tmp/shots/panel-phone-menu.png', PN_SHOT_RESULTS: '/tmp/shots/panel-demo-results.png' }, stdio: 'inherit', timeout: 120000 });
   // A failed generation keeps its dashboard row and shows the provider's own words; the editor's
   // "Make it better" stays inert until there is something to act on.
   // The demo teacher link on the front page must work on a running install, not only after a fresh
