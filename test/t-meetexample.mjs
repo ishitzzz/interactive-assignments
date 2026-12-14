@@ -9,12 +9,12 @@ const base = (d0, d1, s0, s1) => ({
   lines: [{ name: 'Demand', role: 'demand', atMin: d0, atMax: d1 }, { name: 'Supply', role: 'supply', atMin: s0, atMax: s1 }],
   shift: { line: 'Demand', by: 'price', min: -20, max: 20, step: 5, value: 0 },
 });
-const ex = checkMeet(base(90, 10, 20, 60));
-ok('the example\'s four prices are refused', ex.problems.some((p) => p.code === 'example-numbers'), JSON.stringify(ex.problems.map((p) => p.code)));
-ok('and the reason says they are the example', /worked example/.test((ex.problems.find((p) => p.code === 'example-numbers') || {}).msg || ''));
+const ex = checkMeet(base(9, 1, 3, 5));
+ok('the placeholder four prices are refused', ex.problems.some((p) => p.code === 'example-numbers'), JSON.stringify(ex.problems.map((p) => p.code)));
+ok('and the reason says they are placeholders', /placeholder/.test((ex.problems.find((p) => p.code === 'example-numbers') || {}).msg || ''));
 const own = checkMeet(base(40, 8, 6, 26));
 ok('prices that suit the topic are accepted', !own.problems.some((p) => p.code === 'example-numbers'), JSON.stringify(own.problems.map((p) => p.code)));
-const near = checkMeet(base(90, 10, 20, 61));
-ok('one number off is not the example', !near.problems.some((p) => p.code === 'example-numbers'));
+const near = checkMeet(base(9, 1, 3, 6));
+ok('one number off is not the placeholder set', !near.problems.some((p) => p.code === 'example-numbers'));
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
