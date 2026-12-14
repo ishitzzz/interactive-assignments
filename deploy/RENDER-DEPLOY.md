@@ -17,12 +17,19 @@ Live: https://ia-demo-host.onrender.com - confirm with `GET /api/build`.
 
 ## The Settings edit (the only step that touches the dashboard)
 
-Go to `https://dashboard.render.com/web/srv-dcc5j6p5efls73afl50g/settings`.
+Go to `https://dashboard.render.com/web/srv-dcc5j6p5efls73afl50g/settings#image`.
 
-Find the section headed **"Last successfully deployed image"**. It shows a link to
-`https://ghcr.io/dijlastname-svg/ia-demo-host` with the current tag beside it, and an **Edit** control in that section.
-Open it, replace the tag with the new build number, and retype the whole image URL rather than only the tag,
-so the validator re-checks it. Confirm.
+The editable control is in the section headed **"Image"**, under the label **"Source"**: it shows a link to
+`https://ghcr.io/dijlastname-svg/ia-demo-host` with the current tag beside it and an **Edit** button.
+Click Edit; a modal headed **"Update Source"** opens with a field **"Image URL"** holding
+`ghcr.io/dijlastname-svg/ia-demo-host:<n>`. Clear the field, type the whole URL again with the new tag (not just
+the tag, so the validator re-checks it), then press the **Connect** button inside that modal.
+
+The deploy then appears on the Deploys page as the new build number with trigger "Image updated" and takes about
+50 seconds. This exact path set 356 -> 357 on December 14 2026.
+
+A **"Deploy Hook"** field is also on this page with a masked value, so a hook exists. Revealing or using it has not
+been tried; if it can be copied, one `POST` replaces this whole step.
 
 ## Two dead ends, do not spend time on them again
 
