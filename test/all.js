@@ -5,14 +5,23 @@ const env = { ...process.env, IA_DB: '/tmp/ia-test.sqlite', PORT: '3400' };
 rmSync('/tmp/ia-test.sqlite', { force: true });
 // The packaging guard runs first: if a build could carry data or a credential,
 // nothing below matters.
-run('test/packguard.mjs', { stdio: 'inherit' });
 // A failing file must not hide the files after it. This runner used to throw on the first red file,
 // so one stale test stopped the run and the last nineteen files were never executed - which is
 // exactly how a stale watchdog test sat red for weeks while nobody could see the rest was green.
 // Every file is run, every failure is recorded, and the run ends with one summary line.
+// The whole suite does not fit in one shell call on this box: it was still running when a 112 s cap
+// killed it, and a detached process does not survive the call. So the run splits in two halves by
+// call order: IA_SUITE_PART=1 runs files 1-30, IA_SUITE_PART=2 runs the rest, and with no part set it
+// runs everything (which needs a shell window longer than 120 s). Each half prints its own summary.
+const PART = Number(process.env.IA_SUITE_PART || 0);
+const HALF = 30;
+let fileIndex = 0;
 let filesRun = 0;
+let filesSkipped = 0;
 const failedFiles = [];
 const run = (file, opts = {}) => {
+  fileIndex++;
+  if ((PART === 1 && fileIndex > HALF) || (PART === 2 && fileIndex <= HALF)) { filesSkipped++; return 'skipped'; }
   filesRun++;
   try { execFileSync('node', [file], { stdio: 'inherit', ...opts }); return true; }
   catch (e) {
@@ -21,6 +30,7 @@ const run = (file, opts = {}) => {
     return false;
   }
 };
+run('test/packguard.mjs', { stdio: 'inherit' });
 const seed = execFileSync('node', ['test/seed.js'], { env, encoding: 'utf8', timeout: 300000 });
 const aid = seed.match(/ID (\w+)/)[1];
 const srv = spawn('node', ['server.js'], { env, stdio: 'inherit' });
@@ -143,5 +153,5 @@ srv.kill();
 // The one line that matters: how many files ran and how many failed. A red file is named above and
 // again here, so a failure can never be missed by reading only the tail of the output.
 console.log('');
-console.log('SUITE: ' + filesRun + ' files run, ' + failedFiles.length + ' failed' + (failedFiles.length ? ': ' + failedFiles.join(', ') : ''));
+console.log('SUITE' + (PART ? ' part ' + PART : '') + ': ' + filesRun + ' files run, ' + failedFiles.length + ' failed' + (filesSkipped ? ', ' + filesSkipped + ' skipped by the split' : '') + (failedFiles.length ? ': ' + failedFiles.join(', ') : ''));
 process.exit((code || topicFail || failedFiles.length) ? 1 : 0);
