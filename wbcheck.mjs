@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
-import { stringsFor } from '/home/sandbox/ia/lib/lang.js';
+import { stringsFor } from process.cwd() + '/lib/lang.js';
 const hi = stringsFor('Hindi');
 // simulate the real bug shape: a language table that is missing the whiteboard keys
 const miss = { ...hi }; for (const k of ['wb_pen','wb_note','wb_clear','wb_eraser','wb_hint','wb_your_colour','wb_area']) delete miss[k];

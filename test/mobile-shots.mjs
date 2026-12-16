@@ -1,4 +1,4 @@
-import puppeteer from '/home/sandbox/ia/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js';
+import puppeteer from 'puppeteer-core';
 const AID=process.argv[2], B='http://localhost:3402';
 const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
 const p=await br.newPage(); await p.setViewport({width:390,height:800,isMobile:true,hasTouch:true}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));

@@ -10,7 +10,7 @@ const env = { ...process.env, IA_DB: DB, PORT, IA_SEED: '1', IA_NO_OTF: '1' };
 delete env.DEMO_TEACHER_KEY;
 rmSync(DB, { force: true });
 const log = openSync('/tmp/panel-srv.log', 'w');
-const srv = spawn('node', ['server.js'], { cwd: '/home/sandbox/ia', env, stdio: ['ignore', log, log] });
+const srv = spawn('node', ['server.js'], { cwd: process.cwd() + '', env, stdio: ['ignore', log, log] });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (c, n, x) => { if (c) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n + (x ? ' | ' + x : '')); } };

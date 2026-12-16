@@ -15,7 +15,7 @@ const sha = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
 const mime = /\.png$/i.test(p) ? 'image/png' : 'image/jpeg';
 const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' && v.length > 200 ? '<' + v.length + ' chars, sha ' + sha + '>' : v));
 const ask = 'Answer with JSON only: {"colour":"the colour that fills this image, as a single English word"}';
-const home = process.env.HOME || '/home/sandbox';
+const home = process.env.HOME || '.';
 const rd = (f) => { try { return fs.readFileSync(f, 'utf8').trim(); } catch { return ''; } };
 
 const real = await askMarks(p, { concept: 'solid colour probe', timeoutMs: 20000 });

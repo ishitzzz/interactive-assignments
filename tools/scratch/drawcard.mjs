@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { cardCSS, cardHTML } from './lib/card.js';
-const css = fs.readFileSync('/home/sandbox/ia/public/style.css', 'utf8');
+const css = fs.readFileSync(process.cwd() + '/public/style.css', 'utf8');
 // render the app's own viz module at card width and screenshot only the diagram, not the controls
 const shot = async (mod, data, sel, out) => {
   const html = `<!doctype html><meta charset="utf-8"><style>${css}
   body{margin:0;background:#fff;width:312px;font-family:system-ui,'Noto Sans Devanagari'}
   .vz{width:312px !important}</style><div id="root"></div>
   <script type="module">
-  import { mount } from '/home/sandbox/ia/public/viz/${mod}.js';
+  import { mount } from process.cwd() + '/public/viz/${mod}.js';
   mount(document.getElementById('root'), ${JSON.stringify(data)}, { strings: () => ({ viz_parts_shaded: 'Parts shaded ', viz_equal_parts: 'Equal parts ' }), changed: () => {} });
   window.__done = true;</script>`;
   const f = '/tmp/draw-' + mod + '.html'; fs.writeFileSync(f, html);

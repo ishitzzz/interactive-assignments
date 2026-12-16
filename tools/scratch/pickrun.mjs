@@ -1,5 +1,5 @@
 process.env.IA_DATA_DIR = '/tmp/picdata2';
-const { findPicture, recordPath, pathReport } = await import('/home/sandbox/ia/lib/pictures.js');
+const { findPicture, recordPath, pathReport } = await import(process.cwd() + '/lib/pictures.js');
 const cases = [
   ['Evaporation and condensation', 'Water Cycle'],
   ['Chlorophyll and light', 'Photosynthesis'],

@@ -17,7 +17,7 @@ const boot = (seed) => {
   const env = { ...process.env, IA_DB: DB, PORT, IA_NO_OTF: '1' };
   if (seed) env.IA_SEED = '1'; else delete env.IA_SEED;
   const log = openSync('/tmp/demokey-srv.log', 'a');
-  return spawn('node', ['server.js'], { cwd: '/home/sandbox/ia', env, stdio: ['ignore', log, log] });
+  return spawn('node', ['server.js'], { cwd: process.cwd() + '', env, stdio: ['ignore', log, log] });
 };
 
 try {
@@ -30,7 +30,7 @@ try {
   await wait(1200);
 
   // Make the row look like a restored snapshot from before the key had a default.
-  const dbmod = await import('/home/sandbox/ia/lib/db.js');
+  const dbmod = await import(process.cwd() + '/lib/db.js');
   const db = dbmod.default || dbmod.db;
   db.prepare("UPDATE assignments SET teacher_key=? WHERE id='demo0001'").run('stale-random-key');
   const stale = db.prepare("SELECT teacher_key FROM assignments WHERE id='demo0001'").get();

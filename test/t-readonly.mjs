@@ -10,12 +10,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (c, n, x) => { if (c) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n + (x ? ' | ' + x : '')); } };
 const log = openSync('/tmp/readonly-srv.log', 'a');
-const srv = spawn('node', ['server.js'], { cwd: '/home/sandbox/ia', env: { ...process.env, IA_DB: DB, PORT, IA_NO_OTF: '1', IA_SEED: '1' }, stdio: ['ignore', log, log] });
+const srv = spawn('node', ['server.js'], { cwd: process.cwd() + '', env: { ...process.env, IA_DB: DB, PORT, IA_NO_OTF: '1', IA_SEED: '1' }, stdio: ['ignore', log, log] });
 try {
   await wait(5000);
-  const dbmod = await import('/home/sandbox/ia/lib/db.js');
+  const dbmod = await import(process.cwd() + '/lib/db.js');
   const db = dbmod.default || dbmod.db;
-  const { readKey } = await import('/home/sandbox/ia/lib/shared.js');
+  const { readKey } = await import(process.cwd() + '/lib/shared.js');
   const row = db.prepare("SELECT teacher_key FROM assignments WHERE id='demo0001'").get();
   ok(!!row && !!row.teacher_key, 'the demo row has a teacher key');
   const RO = readKey(row);

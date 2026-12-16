@@ -37,7 +37,7 @@ const d = renderPartsDiagram('A plant cell', [{ label: 'nucleus', note: 'Holds t
 t('the diagram returns one box per part', d.boxes.length === 3, String(d.boxes.length));
 t('diagram boxes sit inside the picture', d.boxes.every((b) => b.box[0] >= 0 && b.box[1] >= 0 && b.box[0] + b.box[2] <= 1 && b.box[1] + b.box[3] <= 1));
 t('a diagram block passes the geometry checks', validateAnnotations({ type: 'image', src: '/' + d.file, alt: 'A diagram of a plant cell with its parts', annotations: d.boxes }).length === 0);
-t('the diagram file was written', (await import('node:fs')).existsSync('/home/sandbox/ia/public/' + d.file));
+t('the diagram file was written', (await import('node:fs')).existsSync(process.cwd() + '/public/' + d.file));
 
 console.log('\n' + pass + '/' + (pass + fail) + ' passed');
 process.exit(fail ? 1 : 0);

@@ -12,7 +12,7 @@ process.env.IA_DB = DB;
 const env = { ...process.env, IA_DB: DB, PORT, IA_SEED: '1', IA_NO_OTF: '1' };
 rmSync(DB, { force: true });
 const log = openSync('/tmp/reteach-srv.log', 'w');
-const srv = spawn('node', ['server.js'], { cwd: '/home/sandbox/ia', env, stdio: ['ignore', log, log] });
+const srv = spawn('node', ['server.js'], { cwd: process.cwd() + '', env, stdio: ['ignore', log, log] });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (c, n, x) => { if (c) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n + (x ? ' | ' + x : '')); } };
@@ -20,7 +20,7 @@ const ok = (c, n, x) => { if (c) { pass++; console.log('PASS ' + n); } else { fa
 try {
   await wait(4000);
   const sd = await (await fetch(`http://127.0.0.1:${PORT}/api/dev/seed`, { method: 'POST' })).json();
-  const dbmod = await import('/home/sandbox/ia/lib/db.js');
+  const dbmod = await import(process.cwd() + '/lib/db.js');
   const db = dbmod.default || dbmod.db;
   const lesson = JSON.parse(db.prepare('SELECT lesson FROM assignments WHERE id=?').get(sd.id).lesson);
   const wrong = new Set();

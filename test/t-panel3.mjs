@@ -18,7 +18,7 @@ delete env.CF_API_TOKEN; delete env.CF_ACCOUNT_ID; delete env.GEMINI_API_KEY; de
 delete env.IA_NO_OTF;
 rmSync(DB, { force: true });
 const log = openSync('/tmp/panel3-srv.log', 'w');
-const srv = spawn('node', ['server.js'], { cwd: '/home/sandbox/ia', env, stdio: ['ignore', log, log] });
+const srv = spawn('node', ['server.js'], { cwd: process.cwd() + '', env, stdio: ['ignore', log, log] });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (c, n, x) => { if (c) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n + (x ? ' | ' + x : '')); } };
