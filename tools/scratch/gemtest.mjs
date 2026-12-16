@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const KEY = fs.readFileSync('/home/sandbox/.vault/ia-gemini-aistudio-free-0bf4a4/password', 'utf8').trim();
+const KEY = fs.readFileSync((process.env.HOME || '.') + '/.vault/ia-gemini-aistudio-free-0bf4a4/password', 'utf8').trim();
 const img = fs.readFileSync('/tmp/shots/wc-c1.jpg');
 const prompt = 'Return JSON only: {"parts":[{"part":"evaporation","box":[ymin,xmin,ymax,xmax],"on":"what you see"}]} box on a 0-1000 scale tight around the visible thing showing that process. Allowed part names only: evaporation, condensation, precipitation, runoff. Omit a part you cannot see.';
 const body = { contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: img.toString('base64') } }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } };

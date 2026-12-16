@@ -1,0 +1,5 @@
+AssignLoop demo teacher (fixed account: use this one every time, never generate a throwaway)
+vault login item: 'AssignLoop demo teacher login' (sites: ia-demo-host.onrender.com)
+also available: 'AssignLoop live test teacher', 'AssignLoop QA panel teacher'
+email: see the vault item's username field; fill it, do not retype it
+note: the orphan 'Chat Check QA' teacher (generated email, pid unknown) cannot be deleted without its login; the parent decided to live with it.

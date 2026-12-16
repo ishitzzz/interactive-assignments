@@ -16,8 +16,8 @@ const fr = [
 const cards = [
   cardHTML({ imgSrc: b64('/tmp/shots/blank.jpg', 'jpeg'), marks: wc, labels: EN, caption: 'Warm the sea: vapour rises, forms clouds, and falls back as rain.' }),
   cardHTML({ imgSrc: b64('/tmp/shots/blank.jpg', 'jpeg'), marks: wc, labels: HI, caption: 'समुद्र गरम होता है: वाष्प ऊपर उठती है, बादल बनते हैं और बारिश लौटती है।' }),
-  cardHTML({ imgSrc: b64('/home/sandbox/ia/public/img/a6d679d4ccaa.png', 'png'), marks: fr, labels: EN, caption: 'Same value, different numbers: half and two quarters.' }),
-  cardHTML({ imgSrc: b64('/home/sandbox/ia/public/img/a6d679d4ccaa.png', 'png'), marks: fr, labels: HI, caption: 'एक ही मान, अलग संख्याएँ: आधा और दो चौथाई।' }),
+  cardHTML({ imgSrc: b64(process.cwd() + '/public/img/a6d679d4ccaa.png', 'png'), marks: fr, labels: EN, caption: 'Same value, different numbers: half and two quarters.' }),
+  cardHTML({ imgSrc: b64(process.cwd() + '/public/img/a6d679d4ccaa.png', 'png'), marks: fr, labels: HI, caption: 'एक ही मान, अलग संख्याएँ: आधा और दो चौथाई।' }),
 ];
 const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:10px;background:#fff;font-family:system-ui,'Noto Sans Devanagari'}${cardCSS()}
 h4{font:600 11px system-ui;margin:0 0 6px}</style>` + cards.map((c, i) => `<h4>card ${i + 1}</h4>${c}`).join('');
